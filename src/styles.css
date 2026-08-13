@@ -1,0 +1,206 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: lofi --default;
+}
+
+@theme {
+  --font-sans: "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #111111;
+  --color-panel: #f3f3f3;
+  --color-card: #ffffff;
+  --color-line: #e0e0e0;
+  --color-paper: #111111;
+  --color-muted: #737373;
+  --color-accent: #111111;
+  --color-warn: #111111;
+  --color-preview: #ececec;
+  --color-dark: #ffffff;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply m-0 bg-base-200 font-sans;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+}
+
+/* A4 简历排版：需要固定像素与分页裁切，不走工具类 */
+.resume-page {
+  width: 794px;
+  min-height: 1123px;
+  background: #fff;
+  color: #111;
+}
+
+.resume-page.measure {
+  min-height: auto;
+}
+
+.page-clip {
+  width: 794px;
+  height: 1123px;
+  overflow: hidden;
+}
+
+.page-shift {
+  width: 794px;
+}
+
+.cv-sheet {
+  padding: 38px 42px 28px;
+  font-size: 12px;
+  line-height: 18px;
+  color: #222;
+}
+
+.cv-header {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.cv-avatar {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.cv-user {
+  width: 90%;
+}
+
+.cv-name {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #111;
+}
+
+.cv-profile-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+  margin-bottom: 4px;
+}
+
+.cv-profile-row label {
+  color: #111;
+  font-weight: 700;
+}
+
+.cv-section h2 {
+  margin: 16px 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border-bottom: 1.5px solid #111;
+  padding-bottom: 10px;
+  color: #111;
+}
+
+.cv-item-title {
+  font-weight: 700;
+  color: #111;
+}
+
+.cv-item {
+  margin-bottom: 8px;
+}
+
+.cv-item-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cv-item-row.sub {
+  color: #333;
+  margin: 2px 0 4px;
+}
+
+.cv-date {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cv-date i {
+  width: 6px;
+  height: 6px;
+  background: #111;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.cv-html ul,
+.rich-area ul,
+.module-preview-html ul {
+  list-style-type: disc;
+  list-style-position: outside;
+  margin: 4px 0 0;
+  padding-left: 1.25rem;
+}
+
+.cv-html ol,
+.rich-area ol,
+.module-preview-html ol {
+  list-style-type: decimal;
+  list-style-position: outside;
+  margin: 4px 0 0;
+  padding-left: 1.25rem;
+}
+
+.cv-html li,
+.rich-area li,
+.module-preview-html li {
+  display: list-item;
+  margin: 0 0 4px;
+}
+
+.cv-html p {
+  margin: 0 0 4px;
+}
+
+.cv-html strong {
+  font-weight: 700;
+  color: #111;
+}
+
+.cv-html a {
+  color: #111;
+  text-decoration: underline;
+}
+
+@media (min-width: 1024px) {
+  .editor-pane {
+    width: var(--editor-w, 440px);
+  }
+}
+
+@media print {
+  .print-hide {
+    display: none !important;
+  }
+
+  .print-show {
+    overflow: visible !important;
+    background: #fff !important;
+  }
+}

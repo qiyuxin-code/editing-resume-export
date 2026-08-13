@@ -1,0 +1,53 @@
+import html2canvas from "html2canvas";
+import { jsPDF } from "jspdf";
+import { PAGE_H } from "./paginate";
+
+export async function exportResumePdf(filename: string) {
+  const el = document.querySelector<HTMLElement>(".resume-page.measure");
+  if (!el) return;
+
+  const starts = (el.dataset.pageStarts || "0")
+    .split(",")
+    .map((n) => Number(n))
+    .filter((n) => Number.isFinite(n));
+
+  const canvas = await html2canvas(el, {
+    scale: 2,
+    useCORS: true,
+    backgroundColor: "#ffffff",
+  });
+
+  const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+  const pageW = 210;
+  const pageH = 297;
+  const ratio = canvas.width / el.offsetWidth;
+
+  for (let i = 0; i < starts.length; i++) {
+    const start = starts[i];
+    const next = starts[i + 1] ?? start + PAGE_H;
+    const clipH = Math.min(PAGE_H, next - start);
+    const slice = document.createElement("canvas");
+    slice.width = canvas.width;
+    slice.height = Math.round(PAGE_H * ratio);
+    const ctx = slice.getContext("2d");
+    if (!ctx) continue;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, slice.width, slice.height);
+    ctx.drawImage(
+      canvas,
+      0,
+      Math.round(start * ratio),
+      canvas.width,
+      Math.round(clipH * ratio),
+      0,
+      0,
+      canvas.width,
+      Math.round(clipH * ratio),
+    );
+    if (i > 0) pdf.addPage();
+    pdf.addImage(slice.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, pageW, pageH);
+  }
+
+  const name = filename.endsWith(".pdf") ? filename : `${filename}.pdf`;
+  pdf.save(name);
+}
