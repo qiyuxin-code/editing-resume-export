@@ -2,6 +2,34 @@ import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
 import { PAGE_H } from "./paginate";
 
+function withoutModernColors(css: string) {
+  return css
+    .replace(/oklch\((?:[^()]|\([^()]*\))*\)/gi, "#111111")
+    .replace(/oklab\((?:[^()]|\([^()]*\))*\)/gi, "#111111")
+    .replace(/color-mix\((?:[^()]|\([^()]*\))*\)/gi, "#111111");
+}
+
+function neutralizeModernColors(doc: Document) {
+  doc.querySelectorAll("style").forEach((node) => {
+    node.textContent = withoutModernColors(node.textContent || "");
+  });
+  for (const sheet of [...doc.styleSheets]) {
+    try {
+      for (const rule of [...sheet.cssRules]) {
+        if (!(rule instanceof CSSStyleRule)) continue;
+        for (const prop of [...rule.style]) {
+          const value = rule.style.getPropertyValue(prop);
+          if (!/oklch|oklab|color-mix/.test(value)) continue;
+          const next = /background|shadow/i.test(prop) ? "#ffffff" : "#111111";
+          rule.style.setProperty(prop, next, rule.style.getPropertyPriority(prop));
+        }
+      }
+    } catch {
+      /* ignore cross-origin sheets */
+    }
+  }
+}
+
 export async function exportResumePdf(filename: string) {
   const el = document.querySelector<HTMLElement>(".resume-page.measure");
   if (!el) return;
@@ -15,6 +43,7 @@ export async function exportResumePdf(filename: string) {
     scale: 2,
     useCORS: true,
     backgroundColor: "#ffffff",
+    onclone: (doc) => neutralizeModernColors(doc),
   });
 
   const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
