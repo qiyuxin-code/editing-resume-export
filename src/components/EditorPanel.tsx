@@ -216,28 +216,28 @@ export function EditorPanel({ data, onChange }: Props) {
         onOpenChange={setPickerOpen}
         className="mb-3"
         trigger={
-          <button type="button" className="btn btn-sm" onClick={() => setPickerOpen((v) => !v)}>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => setPickerOpen((v) => !v)}>
             模块
           </button>
         }
       >
         <div className="dropdown-content card card-border bg-base-100 z-30 w-72 shadow-lg">
           <div className="card-body grid gap-2 p-2">
-            {MODULE_CATALOG.map((m) => {
-              const on = presentKinds.has(m.kind);
-              return (
+          {MODULE_CATALOG.map((m) => {
+            const on = presentKinds.has(m.kind);
+            return (
                 <div key={m.kind} className="card card-border bg-base-100">
                   <div className="card-body flex-row items-center justify-between gap-2 p-2">
                     <span className={`min-w-0 truncate ${on ? "font-bold" : "opacity-60"}`}>{m.title}</span>
-                    {m.required ? null : on ? (
-                      <IconButton label="删除模块" onClick={() => removeCatalogModule(m.kind)} />
-                    ) : (
-                      <IconButton label="添加模块" icon="plus" onClick={() => addCatalogModule(m.kind)} />
-                    )}
-                  </div>
+                  {m.required ? null : on ? (
+                    <IconButton label="删除模块" onClick={() => removeCatalogModule(m.kind)} />
+                  ) : (
+                    <IconButton label="添加模块" icon="plus" onClick={() => addCatalogModule(m.kind)} />
+                  )}
                 </div>
-              );
-            })}
+                </div>
+            );
+          })}
           </div>
         </div>
       </Popover>
@@ -362,7 +362,7 @@ function ProfileModule({ data, onChange }: { data: ResumeData; onChange: Props["
             <option key={s}>{s}</option>
           ))}
         </Select>
-        <span>至</span>
+        <span>-</span>
         <Select value={p.salaryMax} onChange={(salaryMax) => setP({ salaryMax })}>
           <option value="">最高薪资</option>
           {SALARY.map((s) => (
