@@ -8,15 +8,15 @@
 
 顶栏会按本地简历文件生成切换按钮；「重置当前版本」回到当前这份文件的初始内容；「导出 PDF」按预览分页下载。
 
-![整体界面：左侧表单、右侧 A4 预览](docs/screenshots/overview.png)
+![整体界面：左侧表单、右侧 A4 预览](https://cdn.jsdelivr.net/gh/qiyuxin-code/editing-resume-export@main/docs/screenshots/overview.png)
 
 左侧各模块始终展开，输入即同步到右侧，无需保存。可增删工作 / 教育 / 项目经历，技能与经历支持简单富文本。
 
-![左侧基本信息编辑](docs/screenshots/editor.png)
+![左侧基本信息编辑](https://cdn.jsdelivr.net/gh/qiyuxin-code/editing-resume-export@main/docs/screenshots/editor.png)
 
 右侧是分页后的纸张预览，宽度变化时会缩放，版式接近最终 PDF。
 
-![右侧 A4 预览](docs/screenshots/preview.png)
+![右侧 A4 预览](https://cdn.jsdelivr.net/gh/qiyuxin-code/editing-resume-export@main/docs/screenshots/preview.png)
 
 ## 功能
 
