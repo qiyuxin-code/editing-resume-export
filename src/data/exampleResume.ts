@@ -13,7 +13,7 @@ export const EXAMPLE_RESUME: ResumeData = {
     salaryMin: "20k",
     salaryMax: "30k",
     avatar: "",
-    social: { website: "https://example.com" },
+    social: { website: { text: "https://example.com", url: "https://example.com" } },
     extra: {},
   },
   skills: [

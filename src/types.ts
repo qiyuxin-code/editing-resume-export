@@ -1,4 +1,17 @@
-export type SocialKey = "website" | "wechat" | "linkedin";
+export type SocialKey =
+  | "website"
+  | "wechat"
+  | "linkedin"
+  | "github"
+  | "gitee"
+  | "juejin"
+  | "csdn"
+  | "cnblogs";
+
+export interface SocialEntry {
+  text: string;
+  url?: string;
+}
 export type ExtraKey =
   | "gender"
   | "height"
@@ -22,7 +35,7 @@ export interface Profile {
   salaryMin: string;
   salaryMax: string;
   avatar: string;
-  social: Partial<Record<SocialKey, string>>;
+  social: Partial<Record<SocialKey, SocialEntry>>;
   extra: Partial<Record<ExtraKey, string>>;
 }
 
@@ -123,11 +136,56 @@ export const MODULE_CATALOG: { kind: Exclude<SectionKind, "custom">; title: stri
   { kind: "portfolio", title: "作品集" },
 ];
 
-export const SOCIAL_FIELDS: { key: SocialKey; label: string }[] = [
-  { key: "website", label: "个人网站" },
-  { key: "wechat", label: "微信" },
-  { key: "linkedin", label: "LinkedIn" },
+export const SOCIAL_FIELDS: {
+  key: SocialKey;
+  label: string;
+  linkable?: boolean;
+  textPlaceholder?: string;
+  urlPlaceholder?: string;
+}[] = [
+  { key: "website", label: "个人网站", linkable: true, textPlaceholder: "展示文案或网址", urlPlaceholder: "https://example.com" },
+  { key: "wechat", label: "微信", textPlaceholder: "微信号" },
+  { key: "linkedin", label: "LinkedIn", linkable: true, textPlaceholder: "用户名或主页", urlPlaceholder: "https://linkedin.com/in/..." },
+  { key: "github", label: "GitHub", linkable: true, textPlaceholder: "用户名或主页", urlPlaceholder: "https://github.com/..." },
+  { key: "gitee", label: "Gitee", linkable: true, textPlaceholder: "用户名或主页", urlPlaceholder: "https://gitee.com/..." },
+  { key: "juejin", label: "掘金", linkable: true, textPlaceholder: "用户名或主页", urlPlaceholder: "https://juejin.cn/user/..." },
+  { key: "csdn", label: "CSDN", linkable: true, textPlaceholder: "用户名或主页", urlPlaceholder: "https://blog.csdn.net/..." },
+  { key: "cnblogs", label: "博客园", linkable: true, textPlaceholder: "用户名或主页", urlPlaceholder: "https://www.cnblogs.com/..." },
 ];
+
+export function emptySocialEntry(): SocialEntry {
+  return { text: "" };
+}
+
+export function hasSocialEntry(entry: SocialEntry | undefined): boolean {
+  return Boolean(entry && (entry.text.trim() || entry.url?.trim()));
+}
+
+export function toAbsoluteUrl(value: string): string {
+  const t = value.trim();
+  if (/^https?:\/\//i.test(t)) return t;
+  return `https://${t}`;
+}
+
+export function socialHref(entry: SocialEntry | undefined, linkable?: boolean): string | undefined {
+  if (!entry || !linkable) return undefined;
+  const raw = entry.url?.trim();
+  if (!raw) return undefined;
+  return toAbsoluteUrl(raw);
+}
+
+export function normalizeSocial(
+  raw: Partial<Record<SocialKey, string | SocialEntry>> | undefined,
+): Partial<Record<SocialKey, SocialEntry>> {
+  if (!raw) return {};
+  const out: Partial<Record<SocialKey, SocialEntry>> = {};
+  for (const key of Object.keys(raw) as SocialKey[]) {
+    const v = raw[key];
+    if (typeof v === "string") out[key] = { text: v };
+    else if (v && typeof v === "object") out[key] = { text: v.text ?? "", url: v.url };
+  }
+  return out;
+}
 
 export const EXTRA_FIELDS: { key: ExtraKey; label: string }[] = [
   { key: "gender", label: "性别" },

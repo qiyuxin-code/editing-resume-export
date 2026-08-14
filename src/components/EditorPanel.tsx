@@ -10,12 +10,15 @@ import {
   emptyPortfolio,
   emptyProject,
   emptyWork,
+  emptySocialEntry,
   sectionsOf,
   type EducationItem,
   type ExperienceItem,
   type ResumeData,
   type ResumeSection,
   type SectionKind,
+  type SocialEntry,
+  type SocialKey,
 } from "../types";
 import { grid2Class } from "../ui";
 import { moveItem } from "../lib/reorder";
@@ -370,12 +373,13 @@ function ProfileModule({ data, onChange }: { data: ResumeData; onChange: Props["
           ))}
         </Select>
       </div>
-      <ChipGroup
-        title="社交信息"
-        fields={SOCIAL_FIELDS}
+      <SocialChipGroup
         values={p.social}
-        onAdd={(key) => setP({ social: { ...p.social, [key]: p.social[key] ?? "" } })}
-        onChange={(key, v) => setP({ social: { ...p.social, [key]: v } })}
+        onAdd={(key) => setP({ social: { ...p.social, [key]: p.social[key] ?? emptySocialEntry() } })}
+        onChange={(key, patch) => {
+          const prev = p.social[key] ?? emptySocialEntry();
+          setP({ social: { ...p.social, [key]: { ...prev, ...patch } } });
+        }}
         onRemove={(key) => {
           const next = { ...p.social };
           delete next[key];
@@ -394,6 +398,56 @@ function ProfileModule({ data, onChange }: { data: ResumeData; onChange: Props["
           setP({ extra: next });
         }}
       />
+    </div>
+  );
+}
+
+function SocialChipGroup({
+  values,
+  onAdd,
+  onChange,
+  onRemove,
+}: {
+  values: Partial<Record<SocialKey, SocialEntry>>;
+  onAdd: (key: SocialKey) => void;
+  onChange: (key: SocialKey, patch: Partial<SocialEntry>) => void;
+  onRemove: (key: SocialKey) => void;
+}) {
+  return (
+    <div>
+      <div className="mt-4 mb-2 text-xs font-bold">社交信息</div>
+      <div className="flex flex-wrap gap-2">
+        {SOCIAL_FIELDS.map((f) =>
+          f.key in values ? (
+            <div key={f.key} className="flex w-full items-end gap-1">
+              <Field label={f.label} className="min-w-0 flex-1">
+                <TextInput
+                  value={values[f.key]?.text || ""}
+                  onChange={(text) => onChange(f.key, { text })}
+                  placeholder={f.textPlaceholder}
+                />
+              </Field>
+              {f.linkable ? (
+                <Field label="链接" className="min-w-0 flex-1">
+                  <TextInput
+                    value={values[f.key]?.url || ""}
+                    onChange={(url) => onChange(f.key, { url })}
+                    placeholder={f.urlPlaceholder}
+                  />
+                </Field>
+              ) : null}
+              <IconButton label="移除" icon="x" onClick={() => onRemove(f.key)} />
+            </div>
+          ) : (
+            <button key={f.key} type="button" className="btn btn-dash btn-sm" onClick={() => onAdd(f.key)}>
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden>
+                <path fill="currentColor" d="M11 5a1 1 0 112 0v6h6a1 1 0 110 2h-6v6a1 1 0 11-2 0v-6H5a1 1 0 110-2h6V5z" />
+              </svg>
+              {f.label}
+            </button>
+          ),
+        )}
+      </div>
     </div>
   );
 }

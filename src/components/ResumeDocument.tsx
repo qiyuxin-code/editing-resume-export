@@ -1,4 +1,17 @@
-import { EXTRA_FIELDS, SOCIAL_FIELDS, sectionsOf, type ExperienceItem, type EducationItem, type PortfolioItem, type ResumeData, type ResumeSection } from "../types";
+import {
+  EXTRA_FIELDS,
+  SOCIAL_FIELDS,
+  hasSocialEntry,
+  sectionsOf,
+  socialHref,
+  toAbsoluteUrl,
+  type ExperienceItem,
+  type EducationItem,
+  type PortfolioItem,
+  type ResumeData,
+  type ResumeSection,
+  type SocialEntry,
+} from "../types";
 
 function formatMonth(value: string) {
   if (!value) return "";
@@ -14,10 +27,22 @@ function range(start: string, end: string) {
   return `${a} - ${b}`;
 }
 
+function SocialValue({ entry, linkable }: { entry: SocialEntry; linkable?: boolean }) {
+  const href = socialHref(entry, linkable);
+  const display = entry.text.trim() || href || "";
+  if (!display) return null;
+  if (!href) return <>{display}</>;
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {display}
+    </a>
+  );
+}
+
 export function ResumeDocument({ data }: { data: ResumeData }) {
   const { profile } = data;
   const extras = EXTRA_FIELDS.filter((f) => profile.extra[f.key]);
-  const otherSocials = SOCIAL_FIELDS.filter((f) => f.key !== "website" && profile.social[f.key]);
+  const otherSocials = SOCIAL_FIELDS.filter((f) => f.key !== "website" && hasSocialEntry(profile.social[f.key]));
 
   return (
     <div className="cv-sheet">
@@ -58,10 +83,10 @@ export function ResumeDocument({ data }: { data: ResumeData }) {
                 {profile.intention}
               </span>
             ) : null}
-            {profile.social.website ? (
+            {hasSocialEntry(profile.social.website) ? (
               <span>
                 <label>个人网站：</label>
-                {profile.social.website}
+                <SocialValue entry={profile.social.website!} linkable />
               </span>
             ) : null}
           </div>
@@ -86,7 +111,7 @@ export function ResumeDocument({ data }: { data: ResumeData }) {
               {otherSocials.map((s) => (
                 <span key={s.key}>
                   <label>{s.label}：</label>
-                  {profile.social[s.key]}
+                  <SocialValue entry={profile.social[s.key]!} linkable={s.linkable} />
                 </span>
               ))}
             </div>
@@ -201,7 +226,13 @@ function PortfolioSection({ title, items }: { title: string; items: PortfolioIte
           <div className="cv-item-row">
             <strong className="cv-item-title">{item.title}</strong>
           </div>
-          {item.url ? <div className="cv-item-row sub">{item.url}</div> : null}
+          {item.url ? (
+            <div className="cv-item-row sub">
+              <a href={toAbsoluteUrl(item.url)} target="_blank" rel="noopener noreferrer">
+                {item.url}
+              </a>
+            </div>
+          ) : null}
         </article>
       ))}
     </section>
