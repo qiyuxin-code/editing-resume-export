@@ -3,3 +3,8 @@ dist
 .DS_Store
 .pnpm-store
 src/data/localResume*.ts
+
+# Legacy offline PDF tooling (not used by the Vite app)
+.py-packages/
+src/lib/export_resume_pdf.py
+*.pdf
