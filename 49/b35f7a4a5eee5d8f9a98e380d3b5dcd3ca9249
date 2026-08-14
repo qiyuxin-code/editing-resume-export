@@ -1,0 +1,29 @@
+src/styles.css
+  caf5a226ed4dc490 102-106
+src/lib/exportPdf.ts
+  caf5a226ed4dc490 33-50,59,72,98-101
+src/components/ResumeDocument.tsx
+  caf5a226ed4dc490 1-14,30-41,45,86,89,114,229-235
+src/hooks/useResume.ts
+  caf5a226ed4dc490 8,41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.4",
+  "base_commit_sha": "49b35f7a4a5eee5d8f9a98e380d3b5dcd3ca9249",
+  "prompts": {
+    "caf5a226ed4dc490": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "790c6bc0-029e-4ad9-a7b3-ab116bc20e10",
+        "model": "grok-4.6"
+      },
+      "human_author": "jack.wan2",
+      "messages": [],
+      "total_additions": 70,
+      "total_deletions": 18,
+      "accepted_lines": 638,
+      "overriden_lines": 0
+    }
+  }
+}
