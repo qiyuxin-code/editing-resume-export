@@ -1,0 +1,21 @@
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.4",
+  "base_commit_sha": "82f5e2d4971afe00de2dac0d91c9f4ebdb96baa0",
+  "prompts": {
+    "d0f9fc2e5b8fe1f0": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "2f501076-2a71-4014-bc68-1be4659b5950",
+        "model": "default"
+      },
+      "human_author": "jack.wan2",
+      "messages": [],
+      "total_additions": 5,
+      "total_deletions": 0,
+      "accepted_lines": 10,
+      "overriden_lines": 0
+    }
+  }
+}
