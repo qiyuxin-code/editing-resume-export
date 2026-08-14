@@ -30,6 +30,24 @@ function neutralizeModernColors(doc: Document) {
   }
 }
 
+function collectHttpLinks(root: HTMLElement) {
+  const origin = root.getBoundingClientRect();
+  return [...root.querySelectorAll<HTMLAnchorElement>("a[href]")].flatMap((a) => {
+    const href = a.href?.trim();
+    if (!href || !/^https?:\/\//i.test(href)) return [];
+    const r = a.getBoundingClientRect();
+    return [
+      {
+        href,
+        x: r.left - origin.left,
+        y: r.top - origin.top,
+        w: r.width,
+        h: r.height,
+      },
+    ];
+  });
+}
+
 export async function exportResumePdf(filename: string) {
   const el = document.querySelector<HTMLElement>(".resume-page.measure");
   if (!el) return;
@@ -38,6 +56,7 @@ export async function exportResumePdf(filename: string) {
     .split(",")
     .map((n) => Number(n))
     .filter((n) => Number.isFinite(n));
+  const links = collectHttpLinks(el);
 
   const canvas = await html2canvas(el, {
     scale: 2,
@@ -50,6 +69,7 @@ export async function exportResumePdf(filename: string) {
   const pageW = 210;
   const pageH = 297;
   const ratio = canvas.width / el.offsetWidth;
+  const mmPerPx = pageW / el.offsetWidth;
 
   for (let i = 0; i < starts.length; i++) {
     const start = starts[i];
@@ -75,6 +95,10 @@ export async function exportResumePdf(filename: string) {
     );
     if (i > 0) pdf.addPage();
     pdf.addImage(slice.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, pageW, pageH);
+    for (const link of links) {
+      if (link.y + link.h <= start || link.y >= start + clipH) continue;
+      pdf.link(link.x * mmPerPx, (link.y - start) * mmPerPx, link.w * mmPerPx, link.h * mmPerPx, { url: link.href });
+    }
   }
 
   const name = filename.endsWith(".pdf") ? filename : `${filename}.pdf`;

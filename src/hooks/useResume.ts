@@ -5,7 +5,7 @@ import {
   LOCAL_RESUME_LIST,
   resumeById,
 } from "../data/defaultResume";
-import { sectionsOf, type ResumeData } from "../types";
+import { normalizeSocial, sectionsOf, type ResumeData } from "../types";
 
 const VARIANT_KEY = "resume-editor-variant-v1";
 const LEGACY_KEY = "resume-editor-data-v1";
@@ -38,7 +38,7 @@ function parseResume(raw: string | null, fallback: ResumeData): ResumeData {
       profile: {
         ...fallback.profile,
         ...parsed.profile,
-        social: { ...fallback.profile.social, ...parsed.profile?.social },
+        social: normalizeSocial({ ...fallback.profile.social, ...parsed.profile?.social }),
         extra: { ...fallback.profile.extra, ...parsed.profile?.extra },
       },
       sections: parsed.sections?.length ? parsed.sections : sectionsOf(fallback),
