@@ -9,3 +9,6 @@ src/data/localResume*.ts
 src/lib/export_resume_pdf.py
 *.pdf
 docs/screenshots/.video-tmp/
+docs/screenshots/demo.mp4
+docs/screenshots/demo.gif
+docs/screenshots/ai-chat-pending.png

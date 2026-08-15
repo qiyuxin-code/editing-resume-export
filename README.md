@@ -2,29 +2,25 @@
 
 A local-first resume editor: fill in the form on the left, see a live **A4 preview** on the right, then export a PDF. Edits stay in this browser’s `localStorage` and are never uploaded.
 
-Screenshots and the demo use placeholder data (not real personal information).
+Screenshots use placeholder data (not real personal information).
 
 ## Demo
 
-Edit on the left, preview on the right. The demo also shows the **AI assistant** (right-click to optimize, review suggestions, then export PDF). PDF export is **free**, runs entirely in the browser, and does not upload your file.
+Edit on the left, preview on the right. The workflow includes the **AI assistant** (right-click to optimize, review suggestions, then export PDF). PDF export is **free**, runs entirely in the browser, and does not upload your file.
 
-![Demo](docs/screenshots/demo.gif)
-
-Full video: [demo.mp4](docs/screenshots/demo.mp4)
+![Overview: form on the left, A4 preview on the right](https://cdn.jsdelivr.net/gh/qiyuxin-code/editing-resume-export@main/docs/screenshots/overview.png)
 
 ## UI
 
 The top bar can switch between local resume files. **Reset current version** restores that file’s initial content. **Export PDF** downloads the paginated preview.
 
-![Overview: form on the left, A4 preview on the right](docs/screenshots/overview.png)
-
 Modules stay open. Changes sync to the preview immediately—no save button. You can add or remove work, education, and project entries. Skills and experience support simple rich text.
 
-![Profile editor](docs/screenshots/editor.png)
+![Profile editor](https://cdn.jsdelivr.net/gh/qiyuxin-code/editing-resume-export@main/docs/screenshots/editor.png)
 
 The right pane is a paginated paper preview. It scales with the pane width and matches the exported PDF layout.
 
-![A4 preview](docs/screenshots/preview.png)
+![A4 preview](https://cdn.jsdelivr.net/gh/qiyuxin-code/editing-resume-export@main/docs/screenshots/preview.png)
 
 ## Features
 
@@ -39,11 +35,11 @@ The right pane is a paginated paper preview. It scales with the pane width and m
 
 The yellow floating button opens a chat panel. You can also select text in the left editor; a popover offers **Optimize**, **Translate**, and **Proofread**.
 
-![AI context menu after right-clicking selected text](docs/screenshots/ai-context.png)
+![AI context menu after right-clicking selected text](https://cdn.jsdelivr.net/gh/qiyuxin-code/editing-resume-export@main/docs/screenshots/ai-context.png)
 
-![AI chat panel with diff suggestions](docs/screenshots/ai-chat.png)
+![AI chat panel with diff suggestions](https://cdn.jsdelivr.net/gh/qiyuxin-code/editing-resume-export@main/docs/screenshots/ai-chat.png)
 
-![Editor with AI assistant panel open](docs/screenshots/ai-agent.png)
+![Editor with AI assistant panel open](https://cdn.jsdelivr.net/gh/qiyuxin-code/editing-resume-export@main/docs/screenshots/ai-agent.png)
 
 How it works:
 
@@ -108,3 +104,9 @@ Use these to check the production build.
 ## Tech stack
 
 Vite + React + TypeScript. The editor uses **Tailwind CSS v4 + daisyUI 5** (default `lofi` theme). The A4 sheet uses fixed CSS so the PDF does not follow the UI theme. PDF is generated from the preview DOM with html2canvas + jsPDF. The optional agent talks to a local HTTP API through the Vite `/api` proxy.
+
+Regenerate README screenshots (requires [Playwright](https://playwright.dev/) under `/tmp/pw-capture` and `VITE_AI_MOCK=1 npm run dev`):
+
+```bash
+APP_URL=http://localhost:5173/ node scripts/capture-readme.mjs
+```
