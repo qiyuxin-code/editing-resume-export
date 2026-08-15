@@ -1,13 +1,20 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { EditorPanel } from "./components/EditorPanel";
 import { ResumePreview } from "./components/ResumePreview";
 import { SplitPane } from "./components/SplitPane";
+import { AIContextMenu } from "./components/AIContextMenu";
+import { AIFloatingButton } from "./components/AIFloatingButton";
+import { AIChatPanel } from "./components/AIChatPanel";
 import { useResume } from "./hooks/useResume";
 import { exportResumePdf } from "./lib/exportPdf";
+import type { SelectionContext } from "./ai/types";
 
 export default function App() {
-  const { data, variant, variants, update, reset, switchVariant } = useResume();
+  const { data, variant, variants, update, switchVariant } = useResume();
   const [exporting, setExporting] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [pendingContext, setPendingContext] = useState<SelectionContext | undefined>(undefined);
+  const [fabPos, setFabPos] = useState<{ x: number; y: number } | undefined>(undefined);
 
   async function handleExport() {
     setExporting(true);
@@ -18,6 +25,11 @@ export default function App() {
       setExporting(false);
     }
   }
+
+  const handleOptimize = useCallback((ctx: SelectionContext) => {
+    setPendingContext(ctx);
+    setChatOpen(true);
+  }, []);
 
   return (
     <div className="flex h-full flex-col">
@@ -41,9 +53,6 @@ export default function App() {
               ))}
             </div>
           ) : null}
-          <button type="button" className="btn btn-ghost btn-sm" onClick={reset}>
-            重置当前版本
-          </button>
           <button type="button" className="btn btn-neutral btn-sm" disabled={exporting} onClick={handleExport}>
             {exporting ? "导出中…" : "导出 PDF"}
           </button>
@@ -52,6 +61,21 @@ export default function App() {
       <SplitPane
         left={<EditorPanel data={data} onChange={update} />}
         right={<ResumePreview data={data} />}
+      />
+      <AIContextMenu data={data} onOptimize={handleOptimize} />
+      <AIChatPanel
+        open={chatOpen}
+        onClose={() => setChatOpen(false)}
+        pendingContext={pendingContext}
+        onPendingContextConsumed={() => setPendingContext(undefined)}
+        anchor={fabPos}
+        data={data}
+        onChange={update}
+      />
+      <AIFloatingButton
+        open={chatOpen}
+        onToggle={() => setChatOpen((v) => !v)}
+        onPositionChange={setFabPos}
       />
     </div>
   );

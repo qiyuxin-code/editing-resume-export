@@ -5,7 +5,7 @@ export function IconButton({
 }: {
   label: string;
   onClick: () => void;
-  icon?: "trash" | "x" | "edit" | "plus";
+  icon?: "trash" | "x" | "edit" | "plus" | "settings";
 }) {
   const kind = icon ?? "trash";
   return (
@@ -16,7 +16,15 @@ export function IconButton({
       className="btn btn-ghost btn-square btn-sm shrink-0"
       onClick={onClick}
     >
-      {kind === "x" ? (
+      {kind === "settings" ? (
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden>
+          <path
+            fill="currentColor"
+            fillRule="evenodd"
+            d="M11.2 2a1 1 0 00-.9.7l-.2 1.6a7 7 0 00-1.7.7l-1.4-.8a1 1 0 00-1.2.2L4.4 5.8a1 1 0 00-.2 1.2l.8 1.4a7 7 0 00-.7 1.7l-1.6.2A1 1 0 002 11.2v1.6a1 1 0 00.7.9l1.6.2c.1.6.4 1.2.7 1.7l-.8 1.4a1 1 0 00.2 1.2l1.4 1.4a1 1 0 001.2.2l1.4-.8c.5.3 1.1.6 1.7.7l.2 1.6a1 1 0 00.9.7h1.6a1 1 0 00.9-.7l.2-1.6a7 7 0 001.7-.7l1.4.8a1 1 0 001.2-.2l1.4-1.4a1 1 0 00.2-1.2l-.8-1.4c.3-.5.6-1.1.7-1.7l1.6-.2a1 1 0 00.7-.9v-1.6a1 1 0 00-.7-.9l-1.6-.2a7 7 0 00-.7-1.7l.8-1.4a1 1 0 00-.2-1.2L18.2 4.4a1 1 0 00-1.2-.2l-1.4.8a7 7 0 00-1.7-.7l-.2-1.6A1 1 0 0012.8 2h-1.6zM12 9a3 3 0 100 6 3 3 0 000-6z"
+          />
+        </svg>
+      ) : kind === "x" ? (
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden>
           <path
             fill="currentColor"

@@ -3,6 +3,8 @@ import { useEffect, useRef } from "react";
 interface Props {
   value: string;
   onChange: (html: string) => void;
+  /** AI 右键定位用:形如 "works.<id>.html" / "skills.0.html" */
+  fieldPath?: string;
 }
 
 const toolBtn = "btn btn-ghost btn-square btn-xs";
@@ -63,9 +65,10 @@ function Tool({
   );
 }
 
-export function RichText({ value, onChange }: Props) {
+export function RichText({ value, onChange, fieldPath }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const focused = useRef(false);
+  const dirty = useRef(false);
 
   useEffect(() => {
     if (focused.current) return;
@@ -76,6 +79,7 @@ export function RichText({ value, onChange }: Props) {
 
   function run(command: string, commandValue?: string) {
     ref.current?.focus();
+    dirty.current = true;
     document.execCommand(command, false, commandValue);
     onChange(ref.current?.innerHTML || "");
   }
@@ -112,14 +116,25 @@ export function RichText({ value, onChange }: Props) {
         className="rich-area min-h-40 bg-base-100 px-3 py-2.5 text-[13px] leading-relaxed outline-none"
         contentEditable
         suppressContentEditableWarning
+        data-field-path={fieldPath}
         onFocus={() => {
           focused.current = true;
         }}
         onBlur={() => {
           focused.current = false;
+          if (dirty.current) {
+            // 用户真的编辑过:写回 DOM 内容
+            dirty.current = false;
+            onChange(ref.current?.innerHTML || "");
+          } else if (ref.current && ref.current.innerHTML !== value) {
+            // 外部更新了 value 但 DOM 未同步(focused 保护期间):同步 DOM,不写回
+            ref.current.innerHTML = value || "";
+          }
+        }}
+        onInput={() => {
+          dirty.current = true;
           onChange(ref.current?.innerHTML || "");
         }}
-        onInput={() => onChange(ref.current?.innerHTML || "")}
       />
     </div>
   );

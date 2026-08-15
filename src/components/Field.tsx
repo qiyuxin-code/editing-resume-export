@@ -70,16 +70,20 @@ export function TextInput({
   value,
   onChange,
   placeholder,
+  fieldPath,
 }: {
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
+  /** AI 右键定位用:形如 "profile.name" / "works.<id>.title" */
+  fieldPath?: string;
 }) {
   return (
     <input
       className={inputClass}
       value={value}
       placeholder={placeholder || "请输入"}
+      data-field-path={fieldPath}
       onChange={(e) => onChange(e.target.value)}
     />
   );
@@ -89,10 +93,12 @@ export function MonthInput({
   value,
   onChange,
   placeholder,
+  fieldPath,
 }: {
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
+  fieldPath?: string;
 }) {
   return (
     <input
@@ -100,6 +106,7 @@ export function MonthInput({
       type="month"
       value={value}
       placeholder={placeholder}
+      data-field-path={fieldPath}
       onChange={(e) => onChange(e.target.value)}
     />
   );
@@ -115,10 +122,12 @@ export function Select({
   value,
   onChange,
   children,
+  fieldPath,
 }: {
   value: string;
   onChange: (v: string) => void;
   children: ReactNode;
+  fieldPath?: string;
 }) {
   const [open, setOpen] = useState(false);
   const options = Children.toArray(children).flatMap((child) => {
@@ -134,7 +143,7 @@ export function Select({
       onOpenChange={setOpen}
       className="w-full"
       trigger={
-        <button type="button" className={`${selectClass} justify-between font-normal`} onClick={() => setOpen((v) => !v)}>
+        <button type="button" className={`${selectClass} justify-between font-normal`} data-field-path={fieldPath} onClick={() => setOpen((v) => !v)}>
           <span className={`truncate ${value ? "" : "opacity-50"}`}>{shown}</span>
         </button>
       }

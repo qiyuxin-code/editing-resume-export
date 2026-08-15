@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import {
-  DEGREE_OPTIONS,
   EXTRA_FIELDS,
   MODULE_CATALOG,
   SOCIAL_FIELDS,
@@ -300,7 +299,7 @@ function sectionBody(
   if (section.kind === "portfolio") return <PortfolioModule data={data} onChange={onChange} {...itemUi} />;
   return (
     <div className="px-4 pb-4">
-      <RichText value={section.html || ""} onChange={(html) => onChange((prev) => ({
+      <RichText value={section.html || ""} fieldPath={`sections.${section.id}.html`} onChange={(html) => onChange((prev) => ({
         ...prev,
         sections: sectionsOf(prev).map((s) => (s.id === section.id ? { ...s, html } : s)),
       }))} />
@@ -318,7 +317,7 @@ function ProfileModule({ data, onChange }: { data: ResumeData; onChange: Props["
     <div className="px-4 pb-4">
       <div className={grid2Class}>
         <Field label="姓名">
-          <TextInput value={p.name} onChange={(name) => setP({ name })} />
+          <TextInput value={p.name} onChange={(name) => setP({ name })} fieldPath="profile.name" />
         </Field>
         <Field label="添加头像">
           <FileInput
@@ -331,19 +330,19 @@ function ProfileModule({ data, onChange }: { data: ResumeData; onChange: Props["
           />
         </Field>
         <Field label="电话">
-          <TextInput value={p.phone} onChange={(phone) => setP({ phone })} />
+          <TextInput value={p.phone} onChange={(phone) => setP({ phone })} fieldPath="profile.phone" />
         </Field>
         <Field label="邮箱">
-          <TextInput value={p.email} onChange={(email) => setP({ email })} />
+          <TextInput value={p.email} onChange={(email) => setP({ email })} fieldPath="profile.email" />
         </Field>
         <Field label="现居城市">
-          <TextInput value={p.city} onChange={(city) => setP({ city })} placeholder="如：杭州" />
+          <TextInput value={p.city} onChange={(city) => setP({ city })} placeholder="如：杭州" fieldPath="profile.city" />
         </Field>
       </div>
       <h3 className="mt-4 mb-2 text-xs font-bold">求职意向</h3>
       <div className={grid2Class}>
         <Field label="状态">
-          <Select value={p.status} onChange={(status) => setP({ status })}>
+          <Select value={p.status} onChange={(status) => setP({ status })} fieldPath="profile.status">
             <option value="">请选择</option>
             {statusOptions.map((s) => (
               <option key={s}>{s}</option>
@@ -351,22 +350,22 @@ function ProfileModule({ data, onChange }: { data: ResumeData; onChange: Props["
           </Select>
         </Field>
         <Field label="意向城市">
-          <TextInput value={p.targetCity} onChange={(targetCity) => setP({ targetCity })} />
+          <TextInput value={p.targetCity} onChange={(targetCity) => setP({ targetCity })} fieldPath="profile.targetCity" />
         </Field>
         <Field label="期望职位">
-          <TextInput value={p.intention} onChange={(intention) => setP({ intention })} />
+          <TextInput value={p.intention} onChange={(intention) => setP({ intention })} fieldPath="profile.intention" />
         </Field>
       </div>
       <div className="mt-3 grid grid-cols-[auto_1fr_auto_1fr] items-center gap-2">
         <span className="label-text text-xs">期望薪资</span>
-        <Select value={p.salaryMin} onChange={(salaryMin) => setP({ salaryMin })}>
+        <Select value={p.salaryMin} onChange={(salaryMin) => setP({ salaryMin })} fieldPath="profile.salaryMin">
           <option value="">最低薪资</option>
           {SALARY.map((s) => (
             <option key={s}>{s}</option>
           ))}
         </Select>
         <span>-</span>
-        <Select value={p.salaryMax} onChange={(salaryMax) => setP({ salaryMax })}>
+        <Select value={p.salaryMax} onChange={(salaryMax) => setP({ salaryMax })} fieldPath="profile.salaryMax">
           <option value="">最高薪资</option>
           {SALARY.map((s) => (
             <option key={s}>{s}</option>
@@ -425,6 +424,7 @@ function SocialChipGroup({
                   value={values[f.key]?.text || ""}
                   onChange={(text) => onChange(f.key, { text })}
                   placeholder={f.textPlaceholder}
+                  fieldPath={`profile.social.${f.key}.text`}
                 />
               </Field>
               {f.linkable ? (
@@ -433,6 +433,7 @@ function SocialChipGroup({
                     value={values[f.key]?.url || ""}
                     onChange={(url) => onChange(f.key, { url })}
                     placeholder={f.urlPlaceholder}
+                    fieldPath={`profile.social.${f.key}.url`}
                   />
                 </Field>
               ) : null}
@@ -475,7 +476,7 @@ function ChipGroup<K extends string>({
           f.key in values ? (
             <div key={f.key} className="flex w-full items-end gap-1">
               <Field label={f.label} className="min-w-0 flex-1">
-                <TextInput value={values[f.key] || ""} onChange={(v) => onChange(f.key, v)} />
+                <TextInput value={values[f.key] || ""} onChange={(v) => onChange(f.key, v)} fieldPath={`profile.extra.${f.key}`} />
               </Field>
               <IconButton label="移除" icon="x" onClick={() => onRemove(f.key)} />
             </div>
@@ -499,6 +500,7 @@ function SkillModule({ data, onChange }: { data: ResumeData; onChange: Props["on
     <div className="px-4 pb-4">
       <RichText
         value={skill?.html || ""}
+        fieldPath="skills.0.html"
         onChange={(html) =>
           onChange((prev) => ({
             ...prev,
@@ -559,18 +561,21 @@ function WorkFields({ item, onChange }: { item: ExperienceItem; onChange: Props[
         <Field label="公司名称">
           <TextInput
             value={item.title}
+            fieldPath={`works.${item.id}.title`}
             onChange={(title) => onChange((prev) => ({ ...prev, works: patchList(prev.works, item.id, { title }) }))}
           />
         </Field>
         <Field label="职位名称">
           <TextInput
             value={item.role}
+            fieldPath={`works.${item.id}.role`}
             onChange={(role) => onChange((prev) => ({ ...prev, works: patchList(prev.works, item.id, { role }) }))}
           />
         </Field>
         <Field label="所在部门">
           <TextInput
             value={item.department}
+            fieldPath={`works.${item.id}.department`}
             onChange={(department) =>
               onChange((prev) => ({ ...prev, works: patchList(prev.works, item.id, { department }) }))
             }
@@ -580,24 +585,28 @@ function WorkFields({ item, onChange }: { item: ExperienceItem; onChange: Props[
         <Field label="所在城市">
           <TextInput
             value={item.city}
+            fieldPath={`works.${item.id}.city`}
             onChange={(city) => onChange((prev) => ({ ...prev, works: patchList(prev.works, item.id, { city }) }))}
           />
         </Field>
         <Field label="开始时间">
           <MonthInput
             value={item.start}
+            fieldPath={`works.${item.id}.start`}
             onChange={(start) => onChange((prev) => ({ ...prev, works: patchList(prev.works, item.id, { start }) }))}
           />
         </Field>
         <Field label="结束时间">
           <MonthInput
             value={item.end}
+            fieldPath={`works.${item.id}.end`}
             onChange={(end) => onChange((prev) => ({ ...prev, works: patchList(prev.works, item.id, { end }) }))}
           />
         </Field>
       </div>
       <RichText
         value={item.html}
+        fieldPath={`works.${item.id}.html`}
         onChange={(html) => onChange((prev) => ({ ...prev, works: patchList(prev.works, item.id, { html }) }))}
       />
     </>
@@ -636,18 +645,21 @@ function EduFields({ item, onChange }: { item: EducationItem; onChange: Props["o
         <Field label="学校名称">
           <TextInput
             value={item.school}
+            fieldPath={`edus.${item.id}.school`}
             onChange={(school) => onChange((prev) => ({ ...prev, edus: patchList(prev.edus, item.id, { school }) }))}
           />
         </Field>
         <Field label="专业">
           <TextInput
             value={item.major}
+            fieldPath={`edus.${item.id}.major`}
             onChange={(major) => onChange((prev) => ({ ...prev, edus: patchList(prev.edus, item.id, { major }) }))}
           />
         </Field>
         <Field label="学历">
           <Select
             value={item.degree}
+            fieldPath={`edus.${item.id}.degree`}
             onChange={(degree) =>
               onChange((prev) => ({ ...prev, edus: patchList(prev.edus, item.id, { degree }) }))
             }
@@ -660,6 +672,7 @@ function EduFields({ item, onChange }: { item: EducationItem; onChange: Props["o
         <Field label="类型">
           <Select
             value={item.studyType}
+            fieldPath={`edus.${item.id}.studyType`}
             onChange={(studyType) =>
               onChange((prev) => ({
                 ...prev,
@@ -675,30 +688,35 @@ function EduFields({ item, onChange }: { item: EducationItem; onChange: Props["o
         <Field label="学院">
           <TextInput
             value={item.college}
+            fieldPath={`edus.${item.id}.college`}
             onChange={(college) => onChange((prev) => ({ ...prev, edus: patchList(prev.edus, item.id, { college }) }))}
           />
         </Field>
         <Field label="所在城市">
           <TextInput
             value={item.city}
+            fieldPath={`edus.${item.id}.city`}
             onChange={(city) => onChange((prev) => ({ ...prev, edus: patchList(prev.edus, item.id, { city }) }))}
           />
         </Field>
         <Field label="开始时间">
           <MonthInput
             value={item.start}
+            fieldPath={`edus.${item.id}.start`}
             onChange={(start) => onChange((prev) => ({ ...prev, edus: patchList(prev.edus, item.id, { start }) }))}
           />
         </Field>
         <Field label="结束时间">
           <MonthInput
             value={item.end}
+            fieldPath={`edus.${item.id}.end`}
             onChange={(end) => onChange((prev) => ({ ...prev, edus: patchList(prev.edus, item.id, { end }) }))}
           />
         </Field>
       </div>
       <RichText
         value={item.html}
+        fieldPath={`edus.${item.id}.html`}
         onChange={(html) => onChange((prev) => ({ ...prev, edus: patchList(prev.edus, item.id, { html }) }))}
       />
     </>
@@ -739,6 +757,7 @@ function ProjectFields({ item, onChange }: { item: ExperienceItem; onChange: Pro
         <Field label="经历名称" className="col-span-2">
           <TextInput
             value={item.title}
+            fieldPath={`projects.${item.id}.title`}
             onChange={(title) =>
               onChange((prev) => ({ ...prev, projects: patchList(prev.projects, item.id, { title }) }))
             }
@@ -747,6 +766,7 @@ function ProjectFields({ item, onChange }: { item: ExperienceItem; onChange: Pro
         <Field label="你的角色">
           <TextInput
             value={item.role}
+            fieldPath={`projects.${item.id}.role`}
             onChange={(role) =>
               onChange((prev) => ({ ...prev, projects: patchList(prev.projects, item.id, { role }) }))
             }
@@ -755,6 +775,7 @@ function ProjectFields({ item, onChange }: { item: ExperienceItem; onChange: Pro
         <Field label="所在部门">
           <TextInput
             value={item.department}
+            fieldPath={`projects.${item.id}.department`}
             onChange={(department) =>
               onChange((prev) => ({ ...prev, projects: patchList(prev.projects, item.id, { department }) }))
             }
@@ -764,6 +785,7 @@ function ProjectFields({ item, onChange }: { item: ExperienceItem; onChange: Pro
         <Field label="所在城市">
           <TextInput
             value={item.city}
+            fieldPath={`projects.${item.id}.city`}
             onChange={(city) =>
               onChange((prev) => ({ ...prev, projects: patchList(prev.projects, item.id, { city }) }))
             }
@@ -772,6 +794,7 @@ function ProjectFields({ item, onChange }: { item: ExperienceItem; onChange: Pro
         <Field label="开始时间">
           <MonthInput
             value={item.start}
+            fieldPath={`projects.${item.id}.start`}
             onChange={(start) =>
               onChange((prev) => ({ ...prev, projects: patchList(prev.projects, item.id, { start }) }))
             }
@@ -780,6 +803,7 @@ function ProjectFields({ item, onChange }: { item: ExperienceItem; onChange: Pro
         <Field label="结束时间">
           <MonthInput
             value={item.end}
+            fieldPath={`projects.${item.id}.end`}
             onChange={(end) =>
               onChange((prev) => ({ ...prev, projects: patchList(prev.projects, item.id, { end }) }))
             }
@@ -788,6 +812,7 @@ function ProjectFields({ item, onChange }: { item: ExperienceItem; onChange: Pro
       </div>
       <RichText
         value={item.html}
+        fieldPath={`projects.${item.id}.html`}
         onChange={(html) => onChange((prev) => ({ ...prev, projects: patchList(prev.projects, item.id, { html }) }))}
       />
     </>
@@ -812,6 +837,7 @@ function OrgModule({ data, onChange, closedItems, startItemDrag, draggingId }: {
         >
           <NamedExpFields
             item={item}
+            collection="orgs"
             nameLabel="组织/活动名称"
             onPatch={(patch) => onChange((prev) => ({ ...prev, orgs: patchList(prev.orgs ?? [], item.id, patch) }))}
           />
@@ -844,6 +870,7 @@ function ResearchModule({ data, onChange, closedItems, startItemDrag, draggingId
         >
           <NamedExpFields
             item={item}
+            collection="research"
             nameLabel="经历名称"
             onPatch={(patch) =>
               onChange((prev) => ({ ...prev, research: patchList(prev.research ?? [], item.id, patch) }))
@@ -860,36 +887,39 @@ function ResearchModule({ data, onChange, closedItems, startItemDrag, draggingId
 
 function NamedExpFields({
   item,
+  collection,
   nameLabel,
   onPatch,
 }: {
   item: ExperienceItem;
+  collection: "orgs" | "research";
   nameLabel: string;
   onPatch: (patch: Partial<ExperienceItem>) => void;
 }) {
+  const path = (field: string) => `${collection}.${item.id}.${field}`;
   return (
     <>
       <div className={grid2Class}>
         <Field label={nameLabel} className="col-span-2">
-          <TextInput value={item.title} onChange={(title) => onPatch({ title })} />
+          <TextInput value={item.title} fieldPath={path("title")} onChange={(title) => onPatch({ title })} />
         </Field>
         <Field label="你的角色">
-          <TextInput value={item.role} onChange={(role) => onPatch({ role })} />
+          <TextInput value={item.role} fieldPath={path("role")} onChange={(role) => onPatch({ role })} />
         </Field>
         <Field label="所在部门">
-          <TextInput value={item.department} onChange={(department) => onPatch({ department })} placeholder="选填" />
+          <TextInput value={item.department} fieldPath={path("department")} onChange={(department) => onPatch({ department })} placeholder="选填" />
         </Field>
         <Field label="所在城市">
-          <TextInput value={item.city} onChange={(city) => onPatch({ city })} />
+          <TextInput value={item.city} fieldPath={path("city")} onChange={(city) => onPatch({ city })} />
         </Field>
         <Field label="开始时间">
-          <MonthInput value={item.start} onChange={(start) => onPatch({ start })} />
+          <MonthInput value={item.start} fieldPath={path("start")} onChange={(start) => onPatch({ start })} />
         </Field>
         <Field label="结束时间">
-          <MonthInput value={item.end} onChange={(end) => onPatch({ end })} />
+          <MonthInput value={item.end} fieldPath={path("end")} onChange={(end) => onPatch({ end })} />
         </Field>
       </div>
-      <RichText value={item.html} onChange={(html) => onPatch({ html })} />
+      <RichText value={item.html} fieldPath={path("html")} onChange={(html) => onPatch({ html })} />
     </>
   );
 }
@@ -916,6 +946,7 @@ function PortfolioModule({ data, onChange, closedItems, startItemDrag, draggingI
             <Field label="作品名称" className="col-span-2">
               <TextInput
                 value={item.title}
+                fieldPath={`portfolio.${item.id}.title`}
                 onChange={(title) =>
                   onChange((prev) => ({ ...prev, portfolio: patchList(prev.portfolio ?? [], item.id, { title }) }))
                 }
@@ -924,6 +955,7 @@ function PortfolioModule({ data, onChange, closedItems, startItemDrag, draggingI
             <Field label="作品链接" className="col-span-2">
               <TextInput
                 value={item.url}
+                fieldPath={`portfolio.${item.id}.url`}
                 onChange={(url) =>
                   onChange((prev) => ({ ...prev, portfolio: patchList(prev.portfolio ?? [], item.id, { url }) }))
                 }

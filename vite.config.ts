@@ -6,5 +6,12 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     allowedHosts: [".ngrok-free.dev", ".ngrok.io", ".ngrok.app"],
+    proxy: {
+      // AI 后端:转发到本地 DSH 运行时(127.0.0.1:3080)
+      "/api": {
+        target: "http://127.0.0.1:3080",
+        changeOrigin: true,
+      },
+    },
   },
 });

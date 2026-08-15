@@ -46,8 +46,22 @@ function htmlWithTextBullets(html: string) {
   return root.innerHTML;
 }
 
-function CvHtml({ html }: { html: string }) {
-  return <div className="cv-html" dangerouslySetInnerHTML={{ __html: htmlWithTextBullets(html) }} />;
+function CvHtml({ html, fieldPath }: { html: string; fieldPath?: string }) {
+  return (
+    <div
+      className="cv-html"
+      data-field-path={fieldPath}
+      dangerouslySetInnerHTML={{ __html: htmlWithTextBullets(html) }}
+    />
+  );
+}
+
+function metaFieldPath(key: string) {
+  if (key === "salary") return "profile.salaryMin";
+  if (key === "website") return "profile.social.website.text";
+  if (SOCIAL_FIELDS.some((s) => s.key === key)) return `profile.social.${key}.text`;
+  if (EXTRA_FIELDS.some((s) => s.key === key)) return `profile.extra.${key}`;
+  return `profile.${key}`;
 }
 
 function SocialValue({ entry, linkable }: { entry: SocialEntry; linkable?: boolean }) {
@@ -96,13 +110,17 @@ export function ResumeDocument({ data }: { data: ResumeData }) {
   return (
     <div className="cv-sheet">
       <header className="cv-header">
-        {profile.avatar ? <img className="cv-avatar" src={profile.avatar} alt="" /> : null}
+        {profile.avatar ? (
+          <img className="cv-avatar" src={profile.avatar} alt="" data-field-path="profile.avatar" />
+        ) : null}
         <div className="cv-user">
-          <div className="cv-name">{profile.name || "姓名"}</div>
+          <div className="cv-name" data-field-path="profile.name">
+            {profile.name || "姓名"}
+          </div>
           {meta.length ? (
             <div className="cv-profile-row">
               {meta.map((item) => (
-                <span key={item.key}>
+                <span key={item.key} data-field-path={metaFieldPath(item.key)}>
                   <label>{item.label}：</label>
                   {item.value}
                 </span>
@@ -127,29 +145,37 @@ function SectionView({ section, data }: { section: ResumeSection; data: ResumeDa
     return (
       <section className="cv-section">
         <h2>{section.title}</h2>
-        {data.skills.map((s) => (
-          <CvHtml key={s.id} html={s.html} />
+        {data.skills.map((s, i) => (
+          <CvHtml key={s.id} html={s.html} fieldPath={`skills.${i}.html`} />
         ))}
       </section>
     );
   }
-  if (section.kind === "works") return <ExpSection title={section.title} items={data.works} />;
+  if (section.kind === "works") return <ExpSection title={section.title} items={data.works} collection="works" />;
   if (section.kind === "edus") return <EduSection title={section.title} items={data.edus} />;
-  if (section.kind === "projects") return <ExpSection title={section.title} items={data.projects} />;
-  if (section.kind === "orgs") return <ExpSection title={section.title} items={data.orgs ?? []} />;
-  if (section.kind === "research") return <ExpSection title={section.title} items={data.research ?? []} />;
+  if (section.kind === "projects") return <ExpSection title={section.title} items={data.projects} collection="projects" />;
+  if (section.kind === "orgs") return <ExpSection title={section.title} items={data.orgs ?? []} collection="orgs" />;
+  if (section.kind === "research") return <ExpSection title={section.title} items={data.research ?? []} collection="research" />;
   if (section.kind === "portfolio") return <PortfolioSection title={section.title} items={data.portfolio ?? []} />;
   const html = section.html?.replace(/<[^>]+>/g, "").trim();
   if (!html) return null;
   return (
     <section className="cv-section">
       <h2>{section.title}</h2>
-      <CvHtml html={section.html || ""} />
+      <CvHtml html={section.html || ""} fieldPath={`sections.${section.id}.html`} />
     </section>
   );
 }
 
-function ExpSection({ title, items }: { title: string; items: ExperienceItem[] }) {
+function ExpSection({
+  title,
+  items,
+  collection,
+}: {
+  title: string;
+  items: ExperienceItem[];
+  collection: "works" | "projects" | "orgs" | "research";
+}) {
   if (!items.length) return null;
   return (
     <section className="cv-section">
@@ -157,14 +183,20 @@ function ExpSection({ title, items }: { title: string; items: ExperienceItem[] }
       {items.map((item) => (
         <article key={item.id} className="cv-item">
           <div className="cv-item-row">
-            <strong className="cv-item-title">{item.title}</strong>
-            <span className="cv-date">{dateLabel(item.start, item.end)}</span>
+            <strong className="cv-item-title" data-field-path={`${collection}.${item.id}.title`}>
+              {item.title}
+            </strong>
+            <span className="cv-date" data-field-path={`${collection}.${item.id}.start`}>
+              {dateLabel(item.start, item.end)}
+            </span>
           </div>
           <div className="cv-item-row sub">
-            <span>{[item.role, item.department].filter(Boolean).join("  ")}</span>
-            <span>{item.city}</span>
+            <span data-field-path={`${collection}.${item.id}.role`}>
+              {[item.role, item.department].filter(Boolean).join("  ")}
+            </span>
+            <span data-field-path={`${collection}.${item.id}.city`}>{item.city}</span>
           </div>
-          <CvHtml html={item.html} />
+          <CvHtml html={item.html} fieldPath={`${collection}.${item.id}.html`} />
         </article>
       ))}
     </section>
@@ -179,14 +211,20 @@ function EduSection({ title, items }: { title: string; items: EducationItem[] })
       {items.map((item) => (
         <article key={item.id} className="cv-item">
           <div className="cv-item-row">
-            <strong className="cv-item-title">{item.school}</strong>
-            <span className="cv-date">{dateLabel(item.start, item.end)}</span>
+            <strong className="cv-item-title" data-field-path={`edus.${item.id}.school`}>
+              {item.school}
+            </strong>
+            <span className="cv-date" data-field-path={`edus.${item.id}.start`}>
+              {dateLabel(item.start, item.end)}
+            </span>
           </div>
           <div className="cv-item-row sub">
-            <span>{[item.major, item.degree, item.studyType].filter(Boolean).join("  ")}</span>
-            <span>{item.city}</span>
+            <span data-field-path={`edus.${item.id}.major`}>
+              {[item.major, item.degree, item.studyType].filter(Boolean).join("  ")}
+            </span>
+            <span data-field-path={`edus.${item.id}.city`}>{item.city}</span>
           </div>
-          {item.html ? <CvHtml html={item.html} /> : null}
+          {item.html ? <CvHtml html={item.html} fieldPath={`edus.${item.id}.html`} /> : null}
         </article>
       ))}
     </section>
@@ -201,11 +239,18 @@ function PortfolioSection({ title, items }: { title: string; items: PortfolioIte
       {items.map((item) => (
         <article key={item.id} className="cv-item">
           <div className="cv-item-row">
-            <strong className="cv-item-title">{item.title}</strong>
+            <strong className="cv-item-title" data-field-path={`portfolio.${item.id}.title`}>
+              {item.title}
+            </strong>
           </div>
           {item.url ? (
             <div className="cv-item-row sub">
-              <a href={toAbsoluteUrl(item.url)} target="_blank" rel="noopener noreferrer">
+              <a
+                href={toAbsoluteUrl(item.url)}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-field-path={`portfolio.${item.id}.url`}
+              >
                 {item.url}
               </a>
             </div>
