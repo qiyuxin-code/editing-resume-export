@@ -1,76 +1,104 @@
-# 在线简历编辑
+# Resume Editor
 
-左侧填表、右侧 **A4 实时预览**，改完可导出 PDF。数据只存在当前浏览器的 `localStorage`，不会上传。
+A local-first resume editor: fill in the form on the left, see a live **A4 preview** on the right, then export a PDF. Edits stay in this browser’s `localStorage` and are never uploaded.
 
-截图与演示使用占位示例（张三 / 某某科技 / 某某大学），不是真实个人信息。
+Screenshots and the demo use placeholder data (not real personal information).
 
-## 使用演示
+## Demo
 
-左侧改、右侧看，导出 PDF **完全免费**，文件在浏览器本地生成，不会上传。
+Edit on the left, preview on the right. PDF export is **free**, runs entirely in the browser, and does not upload your file.
 
-![使用演示](docs/screenshots/demo.gif)
+![Demo](docs/screenshots/demo.gif)
 
-完整视频：[demo.mp4](docs/screenshots/demo.mp4)
+Full video: [demo.mp4](docs/screenshots/demo.mp4)
 
-## 界面
+## UI
 
-顶栏会按本地简历文件生成切换按钮；「重置当前版本」回到当前这份文件的初始内容；「导出 PDF」按预览分页下载。
+The top bar can switch between local resume files. **Reset current version** restores that file’s initial content. **Export PDF** downloads the paginated preview.
 
-![整体界面：左侧表单、右侧 A4 预览](https://cdn.jsdelivr.net/gh/qiyuxin-code/editing-resume-export@main/docs/screenshots/overview.png)
+![Overview: form on the left, A4 preview on the right](https://cdn.jsdelivr.net/gh/qiyuxin-code/editing-resume-export@main/docs/screenshots/overview.png)
 
-左侧各模块始终展开，输入即同步到右侧，无需保存。可增删工作 / 教育 / 项目经历，技能与经历支持简单富文本。
+Modules stay open. Changes sync to the preview immediately—no save button. You can add or remove work, education, and project entries. Skills and experience support simple rich text.
 
-![左侧基本信息编辑](https://cdn.jsdelivr.net/gh/qiyuxin-code/editing-resume-export@main/docs/screenshots/editor.png)
+![Profile editor](https://cdn.jsdelivr.net/gh/qiyuxin-code/editing-resume-export@main/docs/screenshots/editor.png)
 
-右侧是分页后的纸张预览，宽度变化时会缩放，版式接近最终 PDF。
+The right pane is a paginated paper preview. It scales with the pane width and matches the exported PDF layout.
 
-![右侧 A4 预览](https://cdn.jsdelivr.net/gh/qiyuxin-code/editing-resume-export@main/docs/screenshots/preview.png)
+![A4 preview](https://cdn.jsdelivr.net/gh/qiyuxin-code/editing-resume-export@main/docs/screenshots/preview.png)
 
-## 功能
+## Features
 
-- **分模块编辑**：基本信息、专业技能、工作经历、教育经历、项目经历
-- **实时预览**：左侧修改立刻反映到右侧 A4，并按纸张高度分页
-- **导出 PDF**：右上角一键导出，**免费、无需注册**，文件名取自姓名与期望职位
-- **浏览器本地保存**：刷新后仍保留上次编辑
+- **Modular editor**: profile, skills, work, education, projects, plus optional orgs, research, summary, and portfolio
+- **Live A4 preview**: left-side edits appear on the right and paginate to paper height
+- **Free PDF export**: one click, no account; filename uses your name and target role
+- **Local persistence**: refresh keeps the last edit in `localStorage`
+- **Clickable links**: websites, social profiles, and portfolio URLs stay clickable in the preview and the PDF
+- **AI assistant** (optional): rewrite, translate, or proofread selected fields, then apply suggestions one by one
 
-## 默认数据（不提交 GitHub）
+## AI assistant
 
-仓库里的占位数据在 `src/data/exampleResume.ts`。你自己的简历写在 `src/data/localResume*.ts`（例如 `localResume.ts`、`localResumePm.ts`），该模式已加入 `.gitignore`。
+The yellow floating button opens a chat panel. You can also select text in the left editor; a popover offers **Optimize**, **Translate**, and **Proofread**.
+
+How it works:
+
+1. Select a field (or a snippet inside a field). The selection is attached to the next message.
+2. Describe the change, or use a preset (translate to English, check spelling/grammar).
+3. The assistant returns plain advice or a list of field-level suggestions with a short reason.
+4. Review the diff on each card, then **apply** or **discard**. Nothing is written until you confirm.
+
+The editor never sends your resume to a remote host by itself. Requests go to `/api/resume/*` on the same origin. In `pnpm dev`, Vite proxies that path to a **local** service at `127.0.0.1:3080`.
+
+| Endpoint | Role |
+| --- | --- |
+| `POST /api/resume/ping` | Detect whether the local agent is up |
+| `POST /api/resume/optimize` | Chat + rewrite, with optional field context |
+
+If the local service is not running, the panel tells you it is unavailable. For UI-only work, mock the agent:
+
+```bash
+VITE_AI_MOCK=1 pnpm dev
+```
+
+Mock mode returns fake suggestions and does not call the backend.
+
+## Default data (not committed)
+
+Placeholder data lives in `src/data/exampleResume.ts`. Put your own resume in `src/data/localResume*.ts` (for example `localResume.ts` or `localResumePm.ts`). That pattern is gitignored.
 
 ```bash
 cp src/data/exampleResume.ts src/data/localResume.ts
 ```
 
-每个 `localResume*.ts` 对应顶栏一个切换按钮，有几个文件就有几个按钮。约定：
+Each `localResume*.ts` file becomes a top-bar switch. Rules:
 
-- 必须导出 `DEFAULT_RESUME`
-- 可选导出 `LABEL`（按钮文案）；没有则用求职意向，再没有则用文件名
+- Export `DEFAULT_RESUME`
+- Optionally export `LABEL` (button text). If omitted, the target role is used, then the file name.
 
 ```ts
-export const LABEL = "产品经理";
+export const LABEL = "Product Manager";
 export const DEFAULT_RESUME = { /* ... */ };
 ```
 
-没有本地文件时，顶栏不出现版本按钮，编辑器使用 `exampleResume.ts`。「重置当前版本」只还原当前这份本地数据。各版本的编辑分开存在浏览器里。
+With no local files, the version buttons are hidden and the editor uses `exampleResume.ts`. **Reset current version** only restores the active local file. Each version is stored separately in the browser.
 
-## 运行
+## Run
 
-需要 [pnpm](https://pnpm.io/)。
+Requires [pnpm](https://pnpm.io/).
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-打开终端提示的地址（默认 `http://localhost:5173/`）。
+Open the URL printed in the terminal (default `http://localhost:5173/`).
 
 ```bash
 pnpm build
 pnpm preview
 ```
 
-用于检查生产构建。
+Use these to check the production build.
 
-## 技术栈
+## Tech stack
 
-Vite + React + TypeScript。编辑区用 **Tailwind CSS v4 + daisyUI 5**（默认 `lofi` 主题：按钮、表单、卡片、顶栏）。右侧 A4 纸张仍用固定 CSS，避免 PDF 跟着主题变。PDF 由预览 DOM 经 html2canvas + jsPDF 生成。
+Vite + React + TypeScript. The editor uses **Tailwind CSS v4 + daisyUI 5** (default `lofi` theme). The A4 sheet uses fixed CSS so the PDF does not follow the UI theme. PDF is generated from the preview DOM with html2canvas + jsPDF. The optional agent talks to a local HTTP API through the Vite `/api` proxy.
