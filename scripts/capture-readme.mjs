@@ -10,6 +10,8 @@ const url = process.env.APP_URL || "http://localhost:5173/";
 const ffmpeg = "/tmp/pw-capture/node_modules/ffmpeg-static/ffmpeg";
 const fontFile = "/System/Library/Fonts/Hiragino Sans GB.ttc";
 
+/** 录制前请用 Mock 模式启动:dev 终端执行 `VITE_AI_MOCK=1 npm run dev` */
+
 const EXAMPLE = {
   profile: {
     name: "张三",
@@ -22,7 +24,7 @@ const EXAMPLE = {
     salaryMin: "20k",
     salaryMax: "30k",
     avatar: "",
-    social: { website: "https://example.com" },
+    social: { website: { text: "https://example.com", url: "https://example.com" } },
     extra: {},
   },
   skills: [
@@ -132,11 +134,62 @@ async function seedAndOpen(context) {
       localStorage.setItem(`resume-editor-data-v1-${id}`, raw);
     }
     localStorage.setItem("resume-editor-data-v1", raw);
+    localStorage.setItem(
+      "resume-ai-settings-v1",
+      JSON.stringify({ apiKey: "sk-demo-mock-key", model: "deepseek-v4-flash" }),
+    );
   }, payload);
   await page.goto(url, { waitUntil: "networkidle" });
   await page.getByText("在线简历编辑").waitFor();
   await page.waitForTimeout(600);
   return page;
+}
+
+async function selectRichTextSnippet(page, fieldPath, mode = "first-li") {
+  const rich = page.locator(`[data-field-path="${fieldPath}"][contenteditable]`);
+  await rich.scrollIntoViewIfNeeded();
+  await rich.click();
+  await rich.evaluate((el, pick) => {
+    let node = el;
+    if (pick === "first-li") {
+      node = el.querySelector("li") ?? el;
+    }
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const sel = window.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(range);
+  }, mode);
+}
+
+async function demoAIInteraction(page, say, hold, shots) {
+  const editor = page.locator("aside.editor-pane");
+  await editor.evaluate((el) => el.scrollTo({ top: 520, behavior: "smooth" }));
+  await hold(700);
+
+  say("选中文字右键,可唤醒 AI 优化、翻译、纠错");
+  await selectRichTextSnippet(page, "works.work-1.html");
+  await hold(400);
+  const rich = page.locator('[data-field-path="works.work-1.html"][contenteditable]');
+  await rich.click({ button: "right" });
+  await page.locator(".fixed.z-\\[60\\]").getByRole("button", { name: "优化", exact: true }).waitFor({ timeout: 5000 });
+  await hold(900);
+  await page.screenshot({ path: shots.context });
+
+  say("AI 助手给出修改建议,逐条确认后应用");
+  await page.locator(".fixed.z-\\[60\\]").getByRole("button", { name: "优化", exact: true }).click();
+  await page.getByText("AI 简历助手").waitFor();
+  await hold(600);
+  await page.locator(".fixed.z-\\[70\\]").filter({ hasText: "AI 简历助手" }).screenshot({ path: shots.chatPending });
+
+  const input = page.locator(".fixed.z-\\[70\\] textarea");
+  await input.fill("用 STAR 法则重写这段,突出量化成果");
+  await page.getByRole("button", { name: "发送" }).click();
+  await page.locator(".card.card-border").filter({ hasText: "建议修改" }).waitFor({ timeout: 8000 });
+  await hold(1200);
+  await page.locator(".fixed.z-\\[70\\]").filter({ hasText: "AI 简历助手" }).screenshot({ path: shots.chatSuggest });
+  await page.screenshot({ path: shots.agentOverview });
+  await hold(1400);
 }
 
 function assTime(seconds) {
@@ -206,6 +259,7 @@ async function main() {
 
   say("左侧填表，右侧 A4 实时预览");
   await hold(2400);
+  await demo.screenshot({ path: path.join(outDir, "overview.png") });
 
   say("改字即时同步到预览，不用手动保存");
   const intention = fieldInput(demo, "期望职位");
@@ -213,6 +267,7 @@ async function main() {
   await intention.fill("");
   await intention.pressSequentially("前端工程师", { delay: 80 });
   await hold(1200);
+  await demo.locator("aside.editor-pane").screenshot({ path: path.join(outDir, "editor.png") });
 
   say("模块可自由增删：技能、经历、项目……");
   await demo.getByRole("button", { name: "模块", exact: true }).click();
@@ -236,10 +291,18 @@ async function main() {
   const preview = demo.locator("section.print-show");
   await preview.evaluate((el) => el.scrollTo({ top: 360, behavior: "smooth" }));
   await hold(1100);
+  await preview.screenshot({ path: path.join(outDir, "preview.png") });
   await preview.evaluate((el) => el.scrollTo({ top: 0, behavior: "smooth" }));
   await hold(500);
   await editor.evaluate((el) => el.scrollTo({ top: 0, behavior: "smooth" }));
   await hold(400);
+
+  await demoAIInteraction(demo, say, hold, {
+    context: path.join(outDir, "ai-context.png"),
+    chatPending: path.join(outDir, "ai-chat-pending.png"),
+    chatSuggest: path.join(outDir, "ai-chat.png"),
+    agentOverview: path.join(outDir, "ai-agent.png"),
+  });
 
   say("导出 PDF 完全免费，无需注册，数据不上传");
   await demo.evaluate(() => {

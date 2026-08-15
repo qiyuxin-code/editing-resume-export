@@ -8,3 +8,4 @@ src/data/localResume*.ts
 .py-packages/
 src/lib/export_resume_pdf.py
 *.pdf
+docs/screenshots/.video-tmp/

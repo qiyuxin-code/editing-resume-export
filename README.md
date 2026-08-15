@@ -6,7 +6,7 @@ Screenshots and the demo use placeholder data (not real personal information).
 
 ## Demo
 
-Edit on the left, preview on the right. PDF export is **free**, runs entirely in the browser, and does not upload your file.
+Edit on the left, preview on the right. The demo also shows the **AI assistant** (right-click to optimize, review suggestions, then export PDF). PDF export is **free**, runs entirely in the browser, and does not upload your file.
 
 ![Demo](docs/screenshots/demo.gif)
 
@@ -16,15 +16,15 @@ Full video: [demo.mp4](docs/screenshots/demo.mp4)
 
 The top bar can switch between local resume files. **Reset current version** restores that file’s initial content. **Export PDF** downloads the paginated preview.
 
-![Overview: form on the left, A4 preview on the right](https://cdn.jsdelivr.net/gh/qiyuxin-code/editing-resume-export@main/docs/screenshots/overview.png)
+![Overview: form on the left, A4 preview on the right](docs/screenshots/overview.png)
 
 Modules stay open. Changes sync to the preview immediately—no save button. You can add or remove work, education, and project entries. Skills and experience support simple rich text.
 
-![Profile editor](https://cdn.jsdelivr.net/gh/qiyuxin-code/editing-resume-export@main/docs/screenshots/editor.png)
+![Profile editor](docs/screenshots/editor.png)
 
 The right pane is a paginated paper preview. It scales with the pane width and matches the exported PDF layout.
 
-![A4 preview](https://cdn.jsdelivr.net/gh/qiyuxin-code/editing-resume-export@main/docs/screenshots/preview.png)
+![A4 preview](docs/screenshots/preview.png)
 
 ## Features
 
@@ -38,6 +38,12 @@ The right pane is a paginated paper preview. It scales with the pane width and m
 ## AI assistant
 
 The yellow floating button opens a chat panel. You can also select text in the left editor; a popover offers **Optimize**, **Translate**, and **Proofread**.
+
+![AI context menu after right-clicking selected text](docs/screenshots/ai-context.png)
+
+![AI chat panel with diff suggestions](docs/screenshots/ai-chat.png)
+
+![Editor with AI assistant panel open](docs/screenshots/ai-agent.png)
 
 How it works:
 
