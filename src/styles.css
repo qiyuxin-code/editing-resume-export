@@ -199,9 +199,31 @@
   color: #111;
 }
 
+.print-show [data-field-path] {
+  cursor: pointer;
+}
+
+.print-show [data-field-path]:hover {
+  background: rgb(17 17 17 / 4%);
+}
+
 @media (min-width: 1024px) {
   .editor-pane {
     width: var(--editor-w, 440px);
+  }
+}
+
+.editor-pane [data-field-path].field-focus-flash {
+  animation: field-focus-flash 1.6s ease-out;
+}
+
+@keyframes field-focus-flash {
+  0%,
+  15% {
+    box-shadow: 0 0 0 2px oklch(var(--p));
+  }
+  100% {
+    box-shadow: none;
   }
 }
 

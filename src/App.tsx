@@ -6,6 +6,7 @@ import { AIContextMenu } from "./components/AIContextMenu";
 import { AIFloatingButton } from "./components/AIFloatingButton";
 import { AIChatPanel } from "./components/AIChatPanel";
 import { useResume } from "./hooks/useResume";
+import { usePreviewFieldFocus } from "./hooks/usePreviewFieldFocus";
 import { exportResumePdf } from "./lib/exportPdf";
 import type { SelectionContext } from "./ai/types";
 
@@ -15,6 +16,11 @@ export default function App() {
   const [chatOpen, setChatOpen] = useState(false);
   const [pendingContext, setPendingContext] = useState<SelectionContext | undefined>(undefined);
   const [fabPos, setFabPos] = useState<{ x: number; y: number } | undefined>(undefined);
+  const [focusTarget, setFocusTarget] = useState<{ path: string; seq: number } | undefined>(undefined);
+
+  usePreviewFieldFocus(
+    useCallback((path) => setFocusTarget((prev) => ({ path, seq: (prev?.seq ?? 0) + 1 })), []),
+  );
 
   async function handleExport() {
     setExporting(true);
@@ -59,7 +65,7 @@ export default function App() {
         </div>
       </header>
       <SplitPane
-        left={<EditorPanel data={data} onChange={update} />}
+        left={<EditorPanel data={data} onChange={update} focusTarget={focusTarget} />}
         right={<ResumePreview data={data} />}
       />
       <AIContextMenu data={data} onOptimize={handleOptimize} />

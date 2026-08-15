@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import {
+  DEGREE_OPTIONS,
   EXTRA_FIELDS,
   MODULE_CATALOG,
   SOCIAL_FIELDS,
@@ -25,12 +26,15 @@ import { AddRowButton, Field, FileInput, MonthInput, Popover, Select, TextInput 
 import { IconButton } from "./IconButton";
 import { ItemShell, ModuleShell, SortGhostCard, isSortInteractive, type SortGhost } from "./ModuleShell";
 import { RichText } from "./RichText";
+import { expandTargetsForPath, scrollEditorToField } from "../lib/focusField";
 
 const SALARY = [...Array.from({ length: 99 }, (_, i) => `${i + 1}k`), "100k以上"];
 
 interface Props {
   data: ResumeData;
   onChange: (patch: (prev: ResumeData) => ResumeData) => void;
+  /** 预览区点击时传入,展开对应模块并滚动定位 */
+  focusTarget?: { path: string; seq: number };
 }
 
 function monthRange(start: string, end: string) {
@@ -51,7 +55,7 @@ type ItemKey = "works" | "edus" | "projects" | "orgs" | "research" | "portfolio"
 
 const DRAG_THRESHOLD = 6;
 
-export function EditorPanel({ data, onChange }: Props) {
+export function EditorPanel({ data, onChange, focusTarget }: Props) {
   const sections = sectionsOf(data);
   const [closedModules, setClosedModules] = useState<Record<string, boolean>>({});
   const [closedItems, setClosedItems] = useState<Record<string, boolean>>({});
@@ -78,6 +82,20 @@ export function EditorPanel({ data, onChange }: Props) {
     moved: boolean;
     locked?: boolean;
   } | null>(null);
+
+  useEffect(() => {
+    if (!focusTarget) return;
+    const { path } = focusTarget;
+    const { sectionId, itemId } = expandTargetsForPath(path);
+    if (sectionId) {
+      setClosedModules((prev) => (prev[sectionId] ? { ...prev, [sectionId]: false } : prev));
+    }
+    if (itemId) {
+      setClosedItems((prev) => (prev[itemId] ? { ...prev, [itemId]: false } : prev));
+    }
+    const t = window.setTimeout(() => scrollEditorToField(path), 50);
+    return () => window.clearTimeout(t);
+  }, [focusTarget]);
 
   useEffect(() => {
     function move(e: PointerEvent) {

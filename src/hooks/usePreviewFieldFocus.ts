@@ -1,30 +1,24 @@
 import { useEffect } from "react";
 
-/** 预览区选中文本时,回调对应 data-field-path */
+/** 预览区点击内容时,回调对应 data-field-path */
 export function usePreviewFieldFocus(onFocus: (path: string) => void) {
   useEffect(() => {
-    function resolvePath() {
-      const sel = window.getSelection();
-      if (!sel || sel.isCollapsed) return;
+    const preview = document.querySelector(".print-show");
+    if (!preview) return;
 
-      const node = sel.anchorNode;
-      if (!node) return;
+    function onClick(e: MouseEvent) {
+      const target = e.target;
+      if (!(target instanceof Element) || !preview?.contains(target)) return;
 
-      const preview = document.querySelector(".print-show");
-      const editor = document.querySelector(".editor-pane");
-      const el = node instanceof Element ? node : node.parentElement;
-      if (!el || !preview?.contains(el) || editor?.contains(el)) return;
-
-      const field = el.closest("[data-field-path]");
+      const field = target.closest("[data-field-path]");
       const path = field?.getAttribute("data-field-path");
-      if (path) onFocus(path);
+      if (!path) return;
+
+      if (target.closest("a")) e.preventDefault();
+      onFocus(path);
     }
 
-    document.addEventListener("mouseup", resolvePath);
-    document.addEventListener("keyup", resolvePath);
-    return () => {
-      document.removeEventListener("mouseup", resolvePath);
-      document.removeEventListener("keyup", resolvePath);
-    };
+    preview.addEventListener("click", onClick);
+    return () => preview.removeEventListener("click", onClick);
   }, [onFocus]);
 }

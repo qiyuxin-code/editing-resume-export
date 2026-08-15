@@ -30,6 +30,46 @@ function neutralizeModernColors(doc: Document) {
   }
 }
 
+const LINK_COLOR = "#0563c1";
+
+/** html2canvas 对 <a> 和内联背景色渲染不稳定，导出前在 clone 里替换成普通文本节点。 */
+function prepareCloneForCanvas(doc: Document, root: HTMLElement) {
+  neutralizeModernColors(doc);
+  root.querySelectorAll("a[href]").forEach((node) => {
+    const a = node as HTMLAnchorElement;
+    const span = doc.createElement("span");
+    while (a.firstChild) span.appendChild(a.firstChild);
+    if (!span.textContent?.trim()) span.textContent = a.getAttribute("href") || "";
+    span.style.color = LINK_COLOR;
+    span.style.textDecoration = "none";
+    span.style.background = "transparent";
+    span.style.display = "inline";
+    a.replaceWith(span);
+  });
+  const view = doc.defaultView;
+  if (!view) return;
+  root.querySelectorAll(".cv-html *").forEach((node) => {
+    if (!(node instanceof HTMLElement)) return;
+    const display = view.getComputedStyle(node).display;
+    if (display !== "inline" && display !== "inline-block") return;
+    node.style.backgroundColor = "transparent";
+  });
+}
+
+/** 分页测量节点在视口外，html2canvas 可能漏绘链接文字；导出时短暂移入视口。 */
+function pinMeasureElementForCapture(el: HTMLElement) {
+  const wrap = el.parentElement;
+  if (!wrap) return () => {};
+  const saved = { className: wrap.className, style: wrap.style.cssText };
+  wrap.className = "";
+  wrap.style.cssText =
+    "position:fixed;left:0;top:0;width:794px;opacity:0;pointer-events:none;z-index:-1;overflow:visible;";
+  return () => {
+    wrap.className = saved.className;
+    wrap.style.cssText = saved.style;
+  };
+}
+
 function collectHttpLinks(root: HTMLElement) {
   const origin = root.getBoundingClientRect();
   return [...root.querySelectorAll<HTMLAnchorElement>("a[href]")].flatMap((a) => {
@@ -56,14 +96,22 @@ export async function exportResumePdf(filename: string) {
     .split(",")
     .map((n) => Number(n))
     .filter((n) => Number.isFinite(n));
-  const links = collectHttpLinks(el);
 
-  const canvas = await html2canvas(el, {
-    scale: 2,
-    useCORS: true,
-    backgroundColor: "#ffffff",
-    onclone: (doc) => neutralizeModernColors(doc),
-  });
+  const restoreCapture = pinMeasureElementForCapture(el);
+  let links: ReturnType<typeof collectHttpLinks> = [];
+  let canvas: HTMLCanvasElement;
+  try {
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    links = collectHttpLinks(el);
+    canvas = await html2canvas(el, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+      onclone: (doc, clone) => prepareCloneForCanvas(doc, clone),
+    });
+  } finally {
+    restoreCapture();
+  }
 
   const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
   const pageW = 210;
