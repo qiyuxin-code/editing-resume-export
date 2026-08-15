@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   EXTRA_FIELDS,
   SOCIAL_FIELDS,
@@ -27,6 +28,28 @@ function range(start: string, end: string) {
   return `${a} - ${b}`;
 }
 
+function dateLabel(start: string, end: string) {
+  const text = range(start, end);
+  return text ? `• ${text}` : "";
+}
+
+function htmlWithTextBullets(html: string) {
+  const doc = new DOMParser().parseFromString(`<div>${html}</div>`, "text/html");
+  const root = doc.body.firstElementChild;
+  if (!root) return html;
+  root.querySelectorAll("ul > li").forEach((li) => {
+    const first = li.firstChild;
+    if (first?.nodeType === Node.TEXT_NODE && (first.textContent || "").trimStart().startsWith("•")) return;
+    if ((li.textContent || "").trimStart().startsWith("•")) return;
+    li.insertBefore(doc.createTextNode("• "), li.firstChild);
+  });
+  return root.innerHTML;
+}
+
+function CvHtml({ html }: { html: string }) {
+  return <div className="cv-html" dangerouslySetInnerHTML={{ __html: htmlWithTextBullets(html) }} />;
+}
+
 function SocialValue({ entry, linkable }: { entry: SocialEntry; linkable?: boolean }) {
   const href = socialHref(entry, linkable);
   const display = entry.text.trim() || href || "";
@@ -39,10 +62,36 @@ function SocialValue({ entry, linkable }: { entry: SocialEntry; linkable?: boole
   );
 }
 
+function profileMetaItems(profile: ResumeData["profile"]) {
+  const salary = [profile.salaryMin, profile.salaryMax].filter(Boolean).join(" - ");
+  const items: { key: string; label: string; value: ReactNode }[] = [];
+  const push = (key: string, label: string, value: ReactNode) => {
+    if (value) items.push({ key, label, value });
+  };
+
+  push("phone", "电话", profile.phone);
+  push("email", "邮箱", profile.email);
+  push("city", "现居城市", profile.city);
+  push("status", "状态", profile.status);
+  push("intention", "求职意向", profile.intention);
+  if (hasSocialEntry(profile.social.website)) {
+    push("website", "个人网站", <SocialValue entry={profile.social.website!} linkable />);
+  }
+  push("targetCity", "意向城市", profile.targetCity);
+  push("salary", "期望薪资", salary);
+  for (const s of SOCIAL_FIELDS) {
+    if (s.key === "website" || !hasSocialEntry(profile.social[s.key])) continue;
+    push(s.key, s.label, <SocialValue entry={profile.social[s.key]!} linkable={s.linkable} />);
+  }
+  for (const s of EXTRA_FIELDS) {
+    push(s.key, s.label, profile.extra[s.key]);
+  }
+  return items;
+}
+
 export function ResumeDocument({ data }: { data: ResumeData }) {
   const { profile } = data;
-  const extras = EXTRA_FIELDS.filter((f) => profile.extra[f.key]);
-  const otherSocials = SOCIAL_FIELDS.filter((f) => f.key !== "website" && hasSocialEntry(profile.social[f.key]));
+  const meta = profileMetaItems(profile);
 
   return (
     <div className="cv-sheet">
@@ -50,78 +99,12 @@ export function ResumeDocument({ data }: { data: ResumeData }) {
         {profile.avatar ? <img className="cv-avatar" src={profile.avatar} alt="" /> : null}
         <div className="cv-user">
           <div className="cv-name">{profile.name || "姓名"}</div>
-          <div className="cv-profile-row">
-            {profile.phone ? (
-              <span>
-                <label>电话：</label>
-                {profile.phone}
-              </span>
-            ) : null}
-            {profile.email ? (
-              <span>
-                <label>邮箱：</label>
-                {profile.email}
-              </span>
-            ) : null}
-            {profile.city ? (
-              <span>
-                <label>现居城市：</label>
-                {profile.city}
-              </span>
-            ) : null}
-            {profile.status ? (
-              <span>
-                <label>状态：</label>
-                {profile.status}
-              </span>
-            ) : null}
-          </div>
-          <div className="cv-profile-row">
-            {profile.intention ? (
-              <span>
-                <label>求职意向：</label>
-                {profile.intention}
-              </span>
-            ) : null}
-            {hasSocialEntry(profile.social.website) ? (
-              <span>
-                <label>个人网站：</label>
-                <SocialValue entry={profile.social.website!} linkable />
-              </span>
-            ) : null}
-          </div>
-          {profile.targetCity || profile.salaryMin || profile.salaryMax ? (
+          {meta.length ? (
             <div className="cv-profile-row">
-              {profile.targetCity ? (
-                <span>
-                  <label>意向城市：</label>
-                  {profile.targetCity}
-                </span>
-              ) : null}
-              {profile.salaryMin || profile.salaryMax ? (
-                <span>
-                  <label>期望薪资：</label>
-                  {[profile.salaryMin, profile.salaryMax].filter(Boolean).join(" - ")}
-                </span>
-              ) : null}
-            </div>
-          ) : null}
-          {otherSocials.length ? (
-            <div className="cv-profile-row">
-              {otherSocials.map((s) => (
-                <span key={s.key}>
-                  <label>{s.label}：</label>
-                  <SocialValue entry={profile.social[s.key]!} linkable={s.linkable} />
-                </span>
-              ))}
-            </div>
-          ) : null}
-          {extras.length ? (
-            <div className="cv-profile-row">
-              {extras.map((s) => (
-                <span key={s.key}>
-                  <label>{s.label}：</label>
-                  {profile.extra[s.key]}
+              {meta.map((item) => (
+                <span key={item.key}>
+                  <label>{item.label}：</label>
+                  {item.value}
                 </span>
               ))}
             </div>
@@ -145,7 +128,7 @@ function SectionView({ section, data }: { section: ResumeSection; data: ResumeDa
       <section className="cv-section">
         <h2>{section.title}</h2>
         {data.skills.map((s) => (
-          <div key={s.id} className="cv-html" dangerouslySetInnerHTML={{ __html: s.html }} />
+          <CvHtml key={s.id} html={s.html} />
         ))}
       </section>
     );
@@ -161,7 +144,7 @@ function SectionView({ section, data }: { section: ResumeSection; data: ResumeDa
   return (
     <section className="cv-section">
       <h2>{section.title}</h2>
-      <div className="cv-html" dangerouslySetInnerHTML={{ __html: section.html || "" }} />
+      <CvHtml html={section.html || ""} />
     </section>
   );
 }
@@ -175,16 +158,13 @@ function ExpSection({ title, items }: { title: string; items: ExperienceItem[] }
         <article key={item.id} className="cv-item">
           <div className="cv-item-row">
             <strong className="cv-item-title">{item.title}</strong>
-            <span className="cv-date">
-              <i />
-              {range(item.start, item.end)}
-            </span>
+            <span className="cv-date">{dateLabel(item.start, item.end)}</span>
           </div>
           <div className="cv-item-row sub">
             <span>{[item.role, item.department].filter(Boolean).join("  ")}</span>
             <span>{item.city}</span>
           </div>
-          <div className="cv-html" dangerouslySetInnerHTML={{ __html: item.html }} />
+          <CvHtml html={item.html} />
         </article>
       ))}
     </section>
@@ -200,16 +180,13 @@ function EduSection({ title, items }: { title: string; items: EducationItem[] })
         <article key={item.id} className="cv-item">
           <div className="cv-item-row">
             <strong className="cv-item-title">{item.school}</strong>
-            <span className="cv-date">
-              <i />
-              {range(item.start, item.end)}
-            </span>
+            <span className="cv-date">{dateLabel(item.start, item.end)}</span>
           </div>
           <div className="cv-item-row sub">
             <span>{[item.major, item.degree, item.studyType].filter(Boolean).join("  ")}</span>
             <span>{item.city}</span>
           </div>
-          {item.html ? <div className="cv-html" dangerouslySetInnerHTML={{ __html: item.html }} /> : null}
+          {item.html ? <CvHtml html={item.html} /> : null}
         </article>
       ))}
     </section>

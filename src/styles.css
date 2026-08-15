@@ -67,8 +67,8 @@
 
 .cv-header {
   display: flex;
-  gap: 16px;
   justify-content: center;
+  align-items: flex-start;
   text-align: center;
   margin-bottom: 10px;
 }
@@ -76,12 +76,13 @@
 .cv-avatar {
   width: 72px;
   height: 72px;
+  margin-right: 16px;
   object-fit: cover;
   border-radius: 6px;
 }
 
 .cv-user {
-  width: 90%;
+  width: 70%;
 }
 
 .cv-name {
@@ -93,10 +94,15 @@
 
 .cv-profile-row {
   display: flex;
-  justify-content: center;
   flex-wrap: wrap;
-  gap: 14px 18px;
-  margin-bottom: 4px;
+  align-items: baseline;
+  column-gap: 1rem;
+  row-gap: 0.5rem;
+}
+
+.cv-profile-row > span {
+  white-space: nowrap;
+  margin: 2px 0;
 }
 
 .cv-sheet a,
@@ -138,20 +144,8 @@
 
 .cv-date {
   white-space: nowrap;
-  display: flex;
-  align-items: center;
-  gap: 6px;
 }
 
-.cv-date i {
-  width: 6px;
-  height: 6px;
-  background: #111;
-  border-radius: 50%;
-  display: inline-block;
-}
-
-.cv-html ul,
 .rich-area ul,
 .module-preview-html ul {
   list-style-type: disc;
@@ -160,20 +154,40 @@
   padding-left: 1.25rem;
 }
 
-.cv-html ol,
 .rich-area ol,
-.module-preview-html ol {
+.module-preview-html ol,
+.cv-html ol {
   list-style-type: decimal;
   list-style-position: outside;
   margin: 4px 0 0;
   padding-left: 1.25rem;
 }
 
-.cv-html li,
 .rich-area li,
-.module-preview-html li {
+.module-preview-html li,
+.cv-html ol > li {
   display: list-item;
   margin: 0 0 4px;
+}
+
+/* 不用系统 disc：html2canvas 会把标记画到行顶，和中文对不齐 */
+.cv-html ul {
+  list-style: none;
+  margin: 4px 0 0;
+  padding-left: 0;
+}
+
+.cv-html ul ul {
+  margin-top: 4px;
+  padding-left: 1em;
+}
+
+.cv-html ul > li {
+  display: block;
+  list-style: none;
+  margin: 0 0 4px;
+  padding-left: 1em;
+  text-indent: -1em;
 }
 
 .cv-html p {
