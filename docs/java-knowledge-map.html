@@ -351,7 +351,6 @@
     <button class="tab" data-view="spring">Spring 生态</button>
     <button class="tab" data-view="data">数据层</button>
     <button class="tab" data-view="middleware">中间件</button>
-    <button class="tab" data-view="eng">工程 / 算法</button>
   </nav>
 
   <main>
@@ -367,7 +366,6 @@
           <g class="node" data-id="spring" transform="translate(360,545)"><circle r="50" fill="#84cc16"/><text>Spring</text></g>
           <g class="node" data-id="data" transform="translate(190,450)"><circle r="48" fill="#0ea5e9"/><text>数据层</text></g>
           <g class="node" data-id="middleware" transform="translate(190,280)"><circle r="48" fill="#14b8a6"/><text>中间件</text></g>
-          <g class="node small" data-id="eng" transform="translate(360,360)"><circle r="40" fill="#64748b"/><text>工程</text></g>
 
           <g class="node tiny" data-id="oop" transform="translate(300,120)"><circle r="16" fill="#ea580c"/><text>OOP</text></g>
           <g class="node tiny" data-id="coll" transform="translate(420,120)"><circle r="16" fill="#c2410c"/><text>集合</text></g>
@@ -538,20 +536,6 @@
         <div class="q-index" data-chapter="middleware"></div>
       </div>
 
-      <div class="view" id="view-eng">
-        <svg viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="360" cy="360" r="310" fill="rgba(100,116,139,0.12)" stroke="#94a3b8" stroke-width="1.5" stroke-opacity="0.4"/>
-          <text class="ring-label" x="360" y="68" text-anchor="middle">Linux · 数据结构 · 简历</text>
-
-          <g class="node" data-id="linux" transform="translate(220,280)"><circle r="44" fill="#475569"/><text>Linux</text></g>
-          <g class="node" data-id="dsa" transform="translate(500,280)"><circle r="44" fill="#334155"/><text>算法</text></g>
-          <g class="node" data-id="resume" transform="translate(360,500)"><circle r="44" fill="#64748b"/><text>简历</text></g>
-          <g class="node tiny" data-id="ps" transform="translate(150,380)"><circle r="18" fill="#94a3b8"/><text>ps</text></g>
-          <g class="node tiny" data-id="tree" transform="translate(570,380)"><circle r="18" fill="#94a3b8"/><text>树</text></g>
-          <g class="node tiny" data-id="hash" transform="translate(500,400)"><circle r="18" fill="#cbd5e1"/><text>哈希</text></g>
-        </svg>
-        <div class="q-index" data-chapter="eng"></div>
-      </div>
     </div>
 
     <aside class="detail-panel">
@@ -781,28 +765,6 @@
       "invert"
     ],
     "view": "middleware",
-    "terms": [],
-    "table": null,
-    "html": false
-  },
-  "eng": {
-    "title": "工程 / 算法 / 简历",
-    "tag": "Linux · 数据结构 · 简历篇",
-    "body": "Linux 47 问覆盖路径、进程、文件、管道、磁盘、网络、环境变量；数据结构 8 种 + 几道手写题；简历篇讲为何重要、两大法则、项目/技能怎么写、排版。",
-    "process": null,
-    "list": [
-      "Linux 以排障命令为主",
-      "简历决定面试官追问路径"
-    ],
-    "qs": [
-      "linux",
-      "ps",
-      "dsa",
-      "tree",
-      "hash",
-      "resume"
-    ],
-    "view": "eng",
     "terms": [],
     "table": null,
     "html": false
@@ -3030,137 +2992,6 @@
     "terms": [],
     "table": null,
     "html": false
-  },
-  "linux": {
-    "title": "Linux 篇命令总览",
-    "tag": "Linux Q1–Q47",
-    "body": "路径：绝对路径 / 开头；当前目录 . ；上层 .. ；主目录 ~ ；切换 cd。\n看进程 ps / ps aux / ps -ef；退出 exit；当前路径 pwd。清屏 clear；中断 Ctrl+C；睡眠 sleep；id 看用户；man / --help 看帮助。\nls -l / -a / -h。软链 ln -s，硬链 ln。建目录 mkdir -p；建文件 touch；复制 cp -r。\n看文件 cat/more/less/head/tail/nl。echo 'hello world'。终端设备 /dev/tty；黑洞 /dev/null。\n移动/改名 mv。删 rm -rf 慎用；空目录 rmdir。通配 * ? []。统计 wc -lwm。\ngrep -i 忽略大小写，-v 反选。进程状态 R 运行 S 睡眠 D 不可断睡眠 Z 僵尸 T 停止。\n后台 command & ；nohup；jobs；fg；bg。杀进程 kill / kill -9。信号 kill -l。\n找文件 find /path -name。谁在登录 who / w / tty。历史 history。磁盘 df -h；目录体积 du -sh。网络 ping；地址 ip addr / ifconfig。环境 env / export。\nPATH 里找可执行文件。alias。du 目录占用 vs df 文件系统容量。awk 按列处理文本。绑定按键 bind。compgen -c 列命令。dirs 目录栈。kill -9 -1 危险。hash 缓存命令路径。let / (( )) 算术。less 分页。数据字典属系统用户。quota。\n日志：tail -f、less、grep、journalctl。",
-    "process": null,
-    "list": [
-      "Q1 cd / . .. ~",
-      "Q2 ps、exit、pwd",
-      "Q3 clear、Ctrl+C、sleep、id、man",
-      "Q4 ls -l/-a/-h",
-      "Q5 ln -s 软链，ln 硬链",
-      "Q6 mkdir/touch/cp",
-      "Q7 cat more less head tail",
-      "Q8 echo、引号保留空格",
-      "Q9 /dev/tty  /dev/null",
-      "Q10 mv",
-      "Q11 cp -r -i",
-      "Q12 rm -r  rmdir",
-      "Q13 * ? []",
-      "Q14 wc",
-      "Q15 grep -i -v",
-      "Q16 进程状态 R/S/D/Z/T",
-      "Q17 &  nohup",
-      "Q18 ps aux  ps -p",
-      "Q19 jobs",
-      "Q20 fg bg",
-      "Q21 kill -15 / -9",
-      "Q22 kill -l",
-      "Q23 find",
-      "Q24 who w tty",
-      "Q25 history",
-      "Q26 df du",
-      "Q27 ping",
-      "Q28 ip addr",
-      "Q29 env printenv",
-      "Q30 PS1 / export",
-      "Q31 PATH",
-      "Q32 which type",
-      "Q33 alias",
-      "Q34 du vs df",
-      "Q35 awk",
-      "Q36 bind",
-      "Q37 compgen -c",
-      "Q38 dirs",
-      "Q39 kill 任务，不建议无脑 kill -9 -1",
-      "Q40 hash",
-      "Q41 let (( )) expr",
-      "Q42 less more",
-      "Q43 数据字典系统表",
-      "Q44 man --help",
-      "Q45 quota",
-      "Q46 常用：ls cd grep find ps top netstat ss tail",
-      "Q47 tail -f / less / journalctl / grep"
-    ],
-    "qs": [],
-    "view": "eng",
-    "terms": [],
-    "table": null,
-    "html": false
-  },
-  "ps": {
-    "title": "进程查看与后台任务",
-    "tag": "Linux Q2 Q16–Q21",
-    "body": "ps aux 看所有进程；top/htop 动态。状态 R/S/D/Z。后台 command &，jobs 列任务，fg 拉前台，bg 继续后台。kill PID 先 15 再 9。nohup 防挂断。",
-    "process": null,
-    "list": [
-      "Z 僵尸要收割父进程"
-    ],
-    "qs": [],
-    "view": "eng",
-    "terms": [],
-    "table": null,
-    "html": false
-  },
-  "dsa": {
-    "title": "常用数据结构与练习题",
-    "tag": "算法篇",
-    "body": "数组：连续内存、按下标 O(1)，插入删除 O(n)。\n栈：后进先出，调用栈、括号匹配。\n队列：先进先出，BFS、缓冲。\n链表：插入删除指针操作，无下标随机。\n图：邻接表/矩阵，最短路、拓扑。\n树：分层，BST、堆。\n前缀树 Trie：字符串检索、补全。\n哈希表：期望 O(1) 查找，冲突链/开放寻址。\n练习：洗牌 Fisher-Yates；判断 2 的幂 n>0 && (n&(n-1))==0；日期星期用蔡勒或累计天数；篮子交换用第三个引用或 XOR（对象交换引用）。更多题用 LeetCode。",
-    "process": null,
-    "list": [
-      "口述先复杂度再代码"
-    ],
-    "qs": [],
-    "view": "eng",
-    "terms": [],
-    "table": null,
-    "html": false
-  },
-  "tree": {
-    "title": "树 / 前缀树",
-    "tag": "算法篇",
-    "body": "树：除根外每节点一父。二叉树、BST、平衡树、堆。前缀树每个边一个字符，共享前缀省空间，用于词典、IP 路由、ES 纠错相关结构。",
-    "process": null,
-    "list": [
-      "堆是完全二叉树，优先队列"
-    ],
-    "qs": [],
-    "view": "eng",
-    "terms": [],
-    "table": null,
-    "html": false
-  },
-  "hash": {
-    "title": "哈希表",
-    "tag": "算法篇 · 对接 HashMap",
-    "body": "key 经哈希函数到桶。冲突用链或开放寻址。装载因子过高冲突多。Java HashMap 链过长改红黑树。",
-    "process": null,
-    "list": [
-      "和基础篇 HashMap put 流程同一知识"
-    ],
-    "qs": [],
-    "view": "eng",
-    "terms": [],
-    "table": null,
-    "html": false
-  },
-  "resume": {
-    "title": "简历篇",
-    "tag": "PDF 末章",
-    "body": "为何重要：面试官 30 秒决定问什么，简历是提问脚本。\n先从面试：简历上的技能都会被追问，不会的不要写。再从面试：项目经历要能讲目标、你的动作、结果、坑。\n必知：真实、可验证、和职位匹配。两大法则：1 只写能讲 10 分钟的；2 用结果说话（指标、范围、角色）。\n项目：背景-职责-难点-方案-收益。专业技能：按熟练分层，和项目对应。\n排版：一页优先、对齐、少花哨、PDF 投递。小 tips：联系方式对、GitHub 可点、不要大段形容词。",
-    "process": null,
-    "list": [
-      "不会的框架从技能栏拿掉",
-      "量化：QPS、耗时、规模"
-    ],
-    "qs": [],
-    "view": "eng",
-    "terms": [],
-    "table": null,
-    "html": false
   }
 };
     const CHAPTER = {
@@ -3170,8 +3001,7 @@
     "concurrent",
     "spring",
     "data",
-    "middleware",
-    "eng"
+    "middleware"
   ],
   "base": [
     "java-feat",
@@ -3286,14 +3116,6 @@
     "es",
     "invert"
   ],
-  "eng": [
-    "linux",
-    "ps",
-    "dsa",
-    "tree",
-    "hash",
-    "resume"
-  ]
 };
     const VIEW = {
   "base": "base",
@@ -3302,7 +3124,6 @@
   "spring": "spring",
   "data": "data",
   "middleware": "middleware",
-  "eng": "eng",
   "java-feat": "base",
   "oop": "base",
   "types": "base",
@@ -3403,13 +3224,7 @@
   "ack": "middleware",
   "mq": "middleware",
   "es": "middleware",
-  "invert": "middleware",
-  "linux": "eng",
-  "ps": "eng",
-  "dsa": "eng",
-  "tree": "eng",
-  "hash": "eng",
-  "resume": "eng"
+  "invert": "middleware"
 };
 
     const titleEl = document.getElementById("detail-title");
