@@ -1,0 +1,3592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java 面试知识地图 · Java面试汇总.pdf</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --border: #e5e5e5;
+      --text: #1a1a1a;
+      --muted: #6b7280;
+      --reading-scale: 1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "SF Pro Display", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .header-tools {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.75rem;
+    }
+
+    .scale-btn {
+      border: 1px solid #1a1a1a;
+      background: #fff;
+      color: #1a1a1a;
+      min-width: 2.25rem;
+      padding: 0.35rem 0.55rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .scale-btn.active {
+      background: #1a1a1a;
+      color: #fff;
+    }
+
+    header {
+      padding: 2rem 2rem 1rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 0.03em;
+    }
+
+    header p { margin-top: 0.5rem; color: var(--muted); font-size: 0.95rem; }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 1rem 1rem 1.25rem;
+    }
+
+    .tab {
+      border: 1px solid #1a1a1a;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+
+    .tab:hover { background: #f5f5f5; }
+    .tab.active {
+      background: #1a1a1a;
+      color: #ffffff;
+    }
+
+    main {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0 1.5rem 3rem;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1100px) {
+      main { grid-template-columns: 1fr; }
+      .detail-panel { order: -1; position: static; max-height: none; }
+    }
+
+    .canvas-wrap {
+      background: var(--bg);
+      border: 1px solid #1a1a1a;
+      border-radius: 16px;
+      padding: 1.5rem 1.5rem 0.75rem;
+      min-height: 640px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .canvas-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(0,0,0,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    .view { display: none; width: 100%; position: relative; z-index: 1; }
+    .view.active { display: block; }
+
+    svg { width: 100%; max-width: 720px; height: auto; display: block; margin: 0 auto; }
+
+    .ring-label {
+      fill: #6b7280;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .node { cursor: pointer; }
+    .node:hover circle { stroke-width: 3; stroke: #1a1a1a; }
+    .node.active circle { stroke: #1a1a1a; stroke-width: 3; }
+    .node text {
+      fill: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      pointer-events: none;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+    .node.small text { font-size: 10px; }
+    .node.tiny text { font-size: 9px; }
+
+    .q-index {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .q-index button {
+      border: 1px solid #1a1a1a;
+      background: #fff;
+      color: #1a1a1a;
+      font-size: calc(0.78rem * var(--reading-scale));
+      padding: 0.25rem 0.5rem;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .q-index button:hover,
+    .q-index button.active { background: #1a1a1a; color: #fff; }
+
+    .detail-panel {
+      background: var(--bg);
+      border: 1px solid #1a1a1a;
+      border-radius: 16px;
+      padding: 1.25rem 1.35rem;
+      position: sticky;
+      top: 1rem;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .detail-panel h2 { font-size: 1.2rem; margin-bottom: 0.35rem; color: var(--text); }
+    .detail-panel .tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid #1a1a1a;
+      color: #1a1a1a;
+      margin-bottom: 0.75rem;
+    }
+    .detail-panel .def {
+      color: var(--muted);
+      font-size: calc(0.92rem * var(--reading-scale));
+      line-height: 1.75;
+      margin-bottom: 0.75rem;
+      white-space: pre-wrap;
+    }
+    .detail-panel .def.rich {
+      white-space: normal;
+      color: var(--text);
+      overflow-x: auto;
+    }
+    .detail-panel .def.rich p { margin: 0.45rem 0; color: var(--muted); }
+    .detail-panel .def.rich h3 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 1rem 0 0.4rem;
+    }
+    .detail-panel .def.rich ul,
+    .detail-panel .def.rich ol {
+      list-style: revert;
+      padding-left: 1.3rem;
+      margin: 0.25rem 0 0.5rem;
+      color: var(--muted);
+      font-size: calc(0.92rem * var(--reading-scale));
+    }
+    .detail-panel .def.rich li {
+      padding: 0.15rem 0;
+      border-bottom: none;
+      position: static;
+    }
+    .detail-panel .def.rich li::before { content: none; }
+    .detail-panel .def.rich code {
+      font-family: "SF Mono", Monaco, monospace;
+      font-size: 0.82em;
+    }
+    .detail-panel .def.rich pre {
+      background: #ffffff;
+      border: 1px solid #1a1a1a;
+      border-radius: 10px;
+      padding: 0.65rem 0.9rem;
+      font-family: "SF Mono", Monaco, "PingFang SC", monospace;
+      font-size: calc(0.78rem * var(--reading-scale));
+      color: #1a1a1a;
+      overflow-x: auto;
+      margin: 0.5rem 0 0.8rem;
+      white-space: pre;
+      line-height: 1.35;
+    }
+    .detail-panel .def.rich .cmp { margin: 0.5rem 0 0.85rem; }
+    .process {
+      background: #ffffff;
+      border: 1px solid #1a1a1a;
+      border-radius: 10px;
+      padding: 0.65rem 0.9rem;
+      font-family: "SF Mono", Monaco, "PingFang SC", monospace;
+      font-size: calc(0.82rem * var(--reading-scale));
+      display: none;
+    }
+    .detail-panel .meta-title {
+      font-size: calc(0.78rem * var(--reading-scale));
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      margin: 0.8rem 0 0.3rem;
+    }
+    .detail-panel ul { list-style: none; font-size: calc(0.86rem * var(--reading-scale)); color: var(--muted); }
+    .detail-panel li {
+      padding: 0.35rem 0 0.35rem 1rem;
+      position: relative;
+      border-bottom: 1px dashed var(--border);
+    }
+    .detail-panel li::before {
+      content: "▹";
+      position: absolute;
+      left: 0;
+      color: var(--muted);
+    }
+    .detail-panel li:last-child { border-bottom: none; }
+    .detail-panel li strong { color: var(--text); }
+
+    .terms { margin: 0; }
+    .terms dt {
+      font-size: 0.8rem;
+      font-weight: 650;
+      color: var(--text);
+      margin-top: 0.55rem;
+    }
+    .terms dt:first-child { margin-top: 0.15rem; }
+    .terms dd {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin: 0.15rem 0 0;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px dashed var(--border);
+    }
+    .terms dd:last-child { border-bottom: none; }
+
+    .table-wrap { overflow-x: auto; margin: 0.45rem 0 0.85rem; }
+    .cmp {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+    .cmp th, .cmp td {
+      border: 1px solid #1a1a1a;
+      padding: 0.5rem 0.6rem;
+      vertical-align: top;
+      text-align: left;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .cmp th { background: #1a1a1a; color: #fff; font-weight: 600; }
+    .cmp td:first-child { font-weight: 650; color: #1a1a1a; white-space: nowrap; }
+
+    .legend { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+    .legend-title { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.5rem; }
+    .legend-items { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .legend-dot { display: flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; color: var(--muted); }
+    .legend-dot span { width: 10px; height: 10px; border-radius: 50%; }
+
+    .search {
+      width: 100%;
+      margin-bottom: 0.85rem;
+      background: #ffffff;
+      border: 1px solid #1a1a1a;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.5rem 0.7rem;
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .search:focus { box-shadow: 0 0 0 2px rgba(26,26,26,0.15); }
+
+    footer { text-align: center; padding: 1rem; color: var(--muted); font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Java 面试知识地图</h1>
+    <div class="header-tools" role="group" aria-label="阅读字号">
+      <button type="button" class="scale-btn" data-reading-scale="1" title="标准字号">A</button>
+      <button type="button" class="scale-btn" data-reading-scale="1.15" title="较大字号">A+</button>
+      <button type="button" class="scale-btn" data-reading-scale="1.3" title="特大字号">A++</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="overview">总览</button>
+    <button class="tab" data-view="base">基础篇</button>
+    <button class="tab" data-view="jvm">JVM 篇</button>
+    <button class="tab" data-view="concurrent">并发篇</button>
+    <button class="tab" data-view="spring">Spring 生态</button>
+    <button class="tab" data-view="data">数据层</button>
+    <button class="tab" data-view="middleware">中间件</button>
+    <button class="tab" data-view="eng">工程 / 算法</button>
+  </nav>
+
+  <main>
+    <div class="canvas-wrap">
+      <div class="view active" id="view-overview">
+        <svg viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="360" cy="360" r="310" fill="rgba(251,146,60,0.08)" stroke="#fb923c" stroke-width="1.5" stroke-opacity="0.4"/>
+          <text class="ring-label" x="360" y="70" text-anchor="middle">Java 面试汇总 · 分类总图</text>
+
+          <g class="node" data-id="base" transform="translate(360,175)"><circle r="52" fill="#f97316"/><text>基础篇</text></g>
+          <g class="node" data-id="jvm" transform="translate(530,280)"><circle r="48" fill="#a855f7"/><text>JVM</text></g>
+          <g class="node" data-id="concurrent" transform="translate(530,450)"><circle r="48" fill="#f43f5e"/><text>并发</text></g>
+          <g class="node" data-id="spring" transform="translate(360,545)"><circle r="50" fill="#84cc16"/><text>Spring</text></g>
+          <g class="node" data-id="data" transform="translate(190,450)"><circle r="48" fill="#0ea5e9"/><text>数据层</text></g>
+          <g class="node" data-id="middleware" transform="translate(190,280)"><circle r="48" fill="#14b8a6"/><text>中间件</text></g>
+          <g class="node small" data-id="eng" transform="translate(360,360)"><circle r="40" fill="#64748b"/><text>工程</text></g>
+
+          <g class="node tiny" data-id="oop" transform="translate(300,120)"><circle r="16" fill="#ea580c"/><text>OOP</text></g>
+          <g class="node tiny" data-id="coll" transform="translate(420,120)"><circle r="16" fill="#c2410c"/><text>集合</text></g>
+          <g class="node tiny" data-id="gc" transform="translate(590,215)"><circle r="16" fill="#7c3aed"/><text>GC</text></g>
+          <g class="node tiny" data-id="g1" transform="translate(650,265)"><circle r="16" fill="#6d28d9"/><text>G1</text></g>
+          <g class="node tiny" data-id="sync" transform="translate(600,500)"><circle r="16" fill="#e11d48"/><text>锁</text></g>
+          <g class="node tiny" data-id="ioc" transform="translate(280,600)"><circle r="16" fill="#65a30d"/><text>IoC</text></g>
+          <g class="node tiny" data-id="mysql" transform="translate(120,500)"><circle r="16" fill="#0284c7"/><text>MySQL</text></g>
+          <g class="node tiny" data-id="redis" transform="translate(120,400)"><circle r="16" fill="#0369a1"/><text>Redis</text></g>
+          <g class="node tiny" data-id="mq" transform="translate(120,230)"><circle r="16" fill="#0d9488"/><text>MQ</text></g>
+        </svg>
+        <div class="q-index" data-chapter="overview"></div>
+      </div>
+
+      <div class="view" id="view-base">
+        <svg viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="360" cy="360" r="310" fill="rgba(249,115,22,0.1)" stroke="#fb923c" stroke-width="1.5" stroke-opacity="0.45"/>
+          <text class="ring-label" x="360" y="68" text-anchor="middle">基础篇 · 32 问</text>
+
+          <circle cx="230" cy="280" r="150" fill="rgba(234,88,12,0.16)" stroke="#fb923c" stroke-opacity="0.4"/>
+          <text class="ring-label" x="230" y="150" text-anchor="middle">语言 / OOP</text>
+          <circle cx="500" cy="280" r="145" fill="rgba(194,65,12,0.16)" stroke="#fdba74" stroke-opacity="0.4"/>
+          <text class="ring-label" x="500" y="155" text-anchor="middle">集合 / 引用</text>
+          <circle cx="360" cy="530" r="130" fill="rgba(124,45,18,0.18)" stroke="#fed7aa" stroke-opacity="0.35"/>
+          <text class="ring-label" x="360" y="430" text-anchor="middle">异常 / IO / 反射</text>
+
+          <g class="node" data-id="java-feat" transform="translate(170,230)"><circle r="30" fill="#ea580c"/><text>特点</text></g>
+          <g class="node" data-id="oop" transform="translate(250,230)"><circle r="32" fill="#c2410c"/><text>OOP</text></g>
+          <g class="node small" data-id="types" transform="translate(170,320)"><circle r="26" fill="#9a3412"/><text>基本类型</text></g>
+          <g class="node small" data-id="box" transform="translate(260,320)"><circle r="24" fill="#7c2d12"/><text>装箱</text></g>
+          <g class="node small" data-id="override" transform="translate(210,390)"><circle r="24" fill="#ea580c"/><text>重写</text></g>
+          <g class="node small" data-id="eq" transform="translate(300,380)"><circle r="22" fill="#f97316"/><text>equals</text></g>
+
+          <g class="node" data-id="string" transform="translate(460,230)"><circle r="30" fill="#c2410c"/><text>String</text></g>
+          <g class="node" data-id="coll" transform="translate(550,230)"><circle r="30" fill="#9a3412"/><text>List</text></g>
+          <g class="node" data-id="hashmap" transform="translate(460,320)"><circle r="32" fill="#7c2d12"/><text>HashMap</text></g>
+          <g class="node small" data-id="ref" transform="translate(550,320)"><circle r="24" fill="#ea580c"/><text>四引用</text></g>
+          <g class="node small" data-id="generic" transform="translate(510,390)"><circle r="22" fill="#f97316"/><text>泛型</text></g>
+
+          <g class="node small" data-id="exc" transform="translate(280,530)"><circle r="24" fill="#9a3412"/><text>异常</text></g>
+          <g class="node small" data-id="oom" transform="translate(360,500)"><circle r="24" fill="#c2410c"/><text>OOM</text></g>
+          <g class="node small" data-id="io" transform="translate(440,530)"><circle r="24" fill="#ea580c"/><text>IO/NIO</text></g>
+          <g class="node tiny" data-id="reflect" transform="translate(360,590)"><circle r="20" fill="#7c2d12"/><text>反射</text></g>
+        </svg>
+        <div class="q-index" data-chapter="base"></div>
+      </div>
+
+      <div class="view" id="view-jvm">
+        <svg viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="360" cy="360" r="310" fill="rgba(168,85,247,0.1)" stroke="#a855f7" stroke-width="1.5" stroke-opacity="0.45"/>
+          <text class="ring-label" x="360" y="68" text-anchor="middle">JVM 篇 · 运行时 / GC / G1 / 调优</text>
+
+          <circle cx="360" cy="360" r="210" fill="rgba(124,58,237,0.12)" stroke="#c4b5fd" stroke-opacity="0.4"/>
+          <text class="ring-label" x="360" y="175" text-anchor="middle">内存模型</text>
+          <circle cx="360" cy="360" r="110" fill="rgba(109,40,217,0.2)" stroke="#ddd6fe" stroke-opacity="0.45"/>
+          <text class="ring-label" x="360" y="270" text-anchor="middle">回收</text>
+
+          <g class="node" data-id="jvm" transform="translate(360,360)"><circle r="36" fill="#7c3aed"/><text>JVM</text></g>
+          <g class="node small" data-id="heap" transform="translate(250,300)"><circle r="24" fill="#6d28d9"/><text>堆</text></g>
+          <g class="node small" data-id="stack" transform="translate(470,300)"><circle r="24" fill="#5b21b6"/><text>栈</text></g>
+          <g class="node small" data-id="metaspace" transform="translate(250,430)"><circle r="24" fill="#4c1d95"/><text>元空间</text></g>
+          <g class="node small" data-id="pc" transform="translate(470,430)"><circle r="22" fill="#6d28d9"/><text>PC</text></g>
+
+          <g class="node" data-id="gc" transform="translate(240,200)"><circle r="34" fill="#a855f7"/><text>GC</text></g>
+          <g class="node" data-id="g1" transform="translate(480,200)"><circle r="34" fill="#7c3aed"/><text>G1</text></g>
+          <g class="node small" data-id="minor" transform="translate(140,200)"><circle r="24" fill="#9333ea"/><text>Minor</text></g>
+          <g class="node small" data-id="fullgc" transform="translate(360,120)"><circle r="24" fill="#7e22ce"/><text>FullGC</text></g>
+          <g class="node" data-id="classload" transform="translate(160,360)"><circle r="30" fill="#6b21a8"/><text>类加载</text></g>
+          <g class="node small" data-id="tune" transform="translate(560,360)"><circle r="26" fill="#a855f7"/><text>调优</text></g>
+          <g class="node tiny" data-id="jmm" transform="translate(360,540)"><circle r="22" fill="#7c3aed"/><text>JMM</text></g>
+        </svg>
+        <div class="q-index" data-chapter="jvm"></div>
+      </div>
+
+      <div class="view" id="view-concurrent">
+        <svg viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="360" cy="360" r="310" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="1.5" stroke-opacity="0.45"/>
+          <text class="ring-label" x="360" y="68" text-anchor="middle">多线程 &amp; 并发篇</text>
+
+          <circle cx="240" cy="360" r="165" fill="rgba(225,29,72,0.14)" stroke="#fb7185" stroke-opacity="0.4"/>
+          <text class="ring-label" x="240" y="215" text-anchor="middle">线程 / 通信</text>
+          <circle cx="490" cy="360" r="165" fill="rgba(190,18,60,0.16)" stroke="#fda4af" stroke-opacity="0.4"/>
+          <text class="ring-label" x="490" y="215" text-anchor="middle">锁 / 池</text>
+
+          <g class="node" data-id="thread" transform="translate(240,300)"><circle r="32" fill="#e11d48"/><text>线程</text></g>
+          <g class="node small" data-id="wait" transform="translate(160,380)"><circle r="24" fill="#be123c"/><text>wait</text></g>
+          <g class="node small" data-id="sleep" transform="translate(240,400)"><circle r="24" fill="#9f1239"/><text>sleep</text></g>
+          <g class="node small" data-id="volatile" transform="translate(320,380)"><circle r="26" fill="#e11d48"/><text>volatile</text></g>
+
+          <g class="node" data-id="sync" transform="translate(490,300)"><circle r="34" fill="#be123c"/><text>sync</text></g>
+          <g class="node small" data-id="reentrant" transform="translate(420,400)"><circle r="24" fill="#9f1239"/><text>Reentrant</text></g>
+          <g class="node small" data-id="chm" transform="translate(560,400)"><circle r="26" fill="#e11d48"/><text>CHM</text></g>
+          <g class="node" data-id="pool" transform="translate(490,500)"><circle r="30" fill="#be123c"/><text>线程池</text></g>
+          <g class="node tiny" data-id="callable" transform="translate(360,520)"><circle r="20" fill="#9f1239"/><text>Callable</text></g>
+        </svg>
+        <div class="q-index" data-chapter="concurrent"></div>
+      </div>
+
+      <div class="view" id="view-spring">
+        <svg viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="360" cy="360" r="310" fill="rgba(132,204,22,0.1)" stroke="#84cc16" stroke-width="1.5" stroke-opacity="0.45"/>
+          <text class="ring-label" x="360" y="68" text-anchor="middle">Spring / Boot / Cloud / MyBatis</text>
+
+          <circle cx="230" cy="300" r="150" fill="rgba(101,163,13,0.16)" stroke="#a3e635" stroke-opacity="0.4"/>
+          <text class="ring-label" x="230" y="170" text-anchor="middle">Spring</text>
+          <circle cx="500" cy="300" r="140" fill="rgba(77,124,15,0.16)" stroke="#bef264" stroke-opacity="0.4"/>
+          <text class="ring-label" x="500" y="180" text-anchor="middle">Boot / Cloud</text>
+          <circle cx="360" cy="530" r="120" fill="rgba(63,98,18,0.18)" stroke="#d9f99d" stroke-opacity="0.35"/>
+          <text class="ring-label" x="360" y="435" text-anchor="middle">MyBatis</text>
+
+          <g class="node" data-id="ioc" transform="translate(180,280)"><circle r="32" fill="#65a30d"/><text>IoC</text></g>
+          <g class="node" data-id="aop" transform="translate(280,280)"><circle r="32" fill="#4d7c0f"/><text>AOP</text></g>
+          <g class="node small" data-id="cglib" transform="translate(230,200)"><circle r="26" fill="#3f6212"/><text>CGLIB</text></g>
+          <g class="node small" data-id="bean" transform="translate(180,370)"><circle r="24" fill="#3f6212"/><text>Bean</text></g>
+          <g class="node small" data-id="mvc" transform="translate(280,370)"><circle r="24" fill="#65a30d"/><text>MVC</text></g>
+
+          <g class="node" data-id="boot" transform="translate(500,250)"><circle r="32" fill="#4d7c0f"/><text>Boot</text></g>
+          <g class="node small" data-id="starter" transform="translate(440,340)"><circle r="24" fill="#65a30d"/><text>Starter</text></g>
+          <g class="node small" data-id="cloud" transform="translate(560,340)"><circle r="24" fill="#3f6212"/><text>Cloud</text></g>
+          <g class="node tiny" data-id="hystrix" transform="translate(500,410)"><circle r="20" fill="#84cc16"/><text>熔断</text></g>
+
+          <g class="node small" data-id="mybatis" transform="translate(300,530)"><circle r="26" fill="#4d7c0f"/><text>#{}</text></g>
+          <g class="node small" data-id="cache1" transform="translate(420,530)"><circle r="24" fill="#65a30d"/><text>缓存</text></g>
+        </svg>
+        <div class="q-index" data-chapter="spring"></div>
+      </div>
+
+      <div class="view" id="view-data">
+        <svg viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="360" cy="360" r="310" fill="rgba(14,165,233,0.1)" stroke="#0ea5e9" stroke-width="1.5" stroke-opacity="0.45"/>
+          <text class="ring-label" x="360" y="68" text-anchor="middle">MySQL · Redis</text>
+
+          <circle cx="230" cy="360" r="170" fill="rgba(2,132,199,0.16)" stroke="#38bdf8" stroke-opacity="0.4"/>
+          <text class="ring-label" x="230" y="210" text-anchor="middle">MySQL</text>
+          <circle cx="500" cy="360" r="160" fill="rgba(3,105,161,0.18)" stroke="#7dd3fc" stroke-opacity="0.4"/>
+          <text class="ring-label" x="500" y="220" text-anchor="middle">Redis</text>
+
+          <g class="node" data-id="mysql" transform="translate(230,300)"><circle r="34" fill="#0284c7"/><text>InnoDB</text></g>
+          <g class="node small" data-id="index" transform="translate(150,390)"><circle r="24" fill="#0369a1"/><text>索引</text></g>
+          <g class="node small" data-id="tx" transform="translate(230,420)"><circle r="24" fill="#075985"/><text>事务</text></g>
+          <g class="node small" data-id="isolate" transform="translate(310,390)"><circle r="24" fill="#0284c7"/><text>隔离</text></g>
+          <g class="node tiny" data-id="shard" transform="translate(230,500)"><circle r="20" fill="#0ea5e9"/><text>分库</text></g>
+
+          <g class="node" data-id="redis" transform="translate(500,300)"><circle r="34" fill="#0369a1"/><text>Redis</text></g>
+          <g class="node small" data-id="persist" transform="translate(430,390)"><circle r="22" fill="#075985"/><text>持久化</text></g>
+          <g class="node small" data-id="cache-issue" transform="translate(500,430)"><circle r="26" fill="#0284c7"/><text>雪崩</text></g>
+          <g class="node small" data-id="expire" transform="translate(570,390)"><circle r="22" fill="#0ea5e9"/><text>淘汰</text></g>
+        </svg>
+        <div class="q-index" data-chapter="data"></div>
+      </div>
+
+      <div class="view" id="view-middleware">
+        <svg viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="360" cy="360" r="310" fill="rgba(20,184,166,0.1)" stroke="#14b8a6" stroke-width="1.5" stroke-opacity="0.45"/>
+          <text class="ring-label" x="360" y="68" text-anchor="middle">Nginx · Tomcat · ZK · Kafka · MQ · ES</text>
+
+          <g class="node" data-id="nginx" transform="translate(220,220)"><circle r="40" fill="#0d9488"/><text>Nginx</text></g>
+          <g class="node" data-id="tomcat" transform="translate(220,310)"><circle r="34" fill="#0f766e"/><text>Tomcat</text></g>
+          <g class="node" data-id="zk" transform="translate(500,220)"><circle r="40" fill="#0f766e"/><text>ZK</text></g>
+          <g class="node" data-id="kafka" transform="translate(220,420)"><circle r="40" fill="#115e59"/><text>Kafka</text></g>
+          <g class="node" data-id="mq" transform="translate(500,420)"><circle r="40" fill="#14b8a6"/><text>MQ</text></g>
+          <g class="node" data-id="es" transform="translate(360,540)"><circle r="42" fill="#0d9488"/><text>ES</text></g>
+          <g class="node tiny" data-id="proxy" transform="translate(140,300)"><circle r="18" fill="#2dd4bf"/><text>反向代理</text></g>
+          <g class="node tiny" data-id="zab" transform="translate(580,300)"><circle r="18" fill="#2dd4bf"/><text>ZAB</text></g>
+          <g class="node tiny" data-id="ack" transform="translate(140,500)"><circle r="18" fill="#5eead4"/><text>ack</text></g>
+          <g class="node tiny" data-id="invert" transform="translate(480,560)"><circle r="18" fill="#5eead4"/><text>倒排</text></g>
+        </svg>
+        <div class="q-index" data-chapter="middleware"></div>
+      </div>
+
+      <div class="view" id="view-eng">
+        <svg viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="360" cy="360" r="310" fill="rgba(100,116,139,0.12)" stroke="#94a3b8" stroke-width="1.5" stroke-opacity="0.4"/>
+          <text class="ring-label" x="360" y="68" text-anchor="middle">Linux · 数据结构 · 简历</text>
+
+          <g class="node" data-id="linux" transform="translate(220,280)"><circle r="44" fill="#475569"/><text>Linux</text></g>
+          <g class="node" data-id="dsa" transform="translate(500,280)"><circle r="44" fill="#334155"/><text>算法</text></g>
+          <g class="node" data-id="resume" transform="translate(360,500)"><circle r="44" fill="#64748b"/><text>简历</text></g>
+          <g class="node tiny" data-id="ps" transform="translate(150,380)"><circle r="18" fill="#94a3b8"/><text>ps</text></g>
+          <g class="node tiny" data-id="tree" transform="translate(570,380)"><circle r="18" fill="#94a3b8"/><text>树</text></g>
+          <g class="node tiny" data-id="hash" transform="translate(500,400)"><circle r="18" fill="#cbd5e1"/><text>哈希</text></g>
+        </svg>
+        <div class="q-index" data-chapter="eng"></div>
+      </div>
+    </div>
+
+    <aside class="detail-panel">
+      <input class="search" id="search" type="search" placeholder="搜索：HashMap / FullGC / 熔断" />
+      <h2 id="detail-title">点左侧节点或下方题目</h2>
+      <span class="tag" id="detail-tag">Java面试汇总.pdf</span>
+      <div class="def" id="detail-desc">目录来自 PDF 大纲（352 条）。右侧详情按原文结构展开，流程类题目会画出完整步骤。</div>
+      <div class="meta-title" id="detail-table-title" style="display:none">对照表</div>
+      <div class="table-wrap" id="detail-table" style="display:none"></div>
+      <div class="meta-title" id="detail-process-title" style="display:none">完整流程 / 结构</div>
+      <pre class="process" id="detail-process"></pre>
+      <div class="meta-title" id="detail-points-title">要点</div>
+      <ul id="detail-list"></ul>
+      <div class="meta-title" id="detail-terms-title" style="display:none">名词注释</div>
+      <dl class="terms" id="detail-terms"></dl>
+      <div class="legend">
+        <div class="legend-title">图例</div>
+        <div class="legend-items">
+          <div class="legend-dot"><span style="background:#f97316"></span>基础</div>
+          <div class="legend-dot"><span style="background:#a855f7"></span>JVM</div>
+          <div class="legend-dot"><span style="background:#f43f5e"></span>并发</div>
+          <div class="legend-dot"><span style="background:#84cc16"></span>Spring</div>
+          <div class="legend-dot"><span style="background:#0ea5e9"></span>数据</div>
+          <div class="legend-dot"><span style="background:#14b8a6"></span>中间件</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>本地打开：docs/java-knowledge-map.html · 只整理 Java面试汇总.pdf，未纳入同页其他 PDF</footer>
+
+  <script>
+    const DICT = {
+  "base": {
+    "title": "基础篇",
+    "tag": "PDF 第 1 章 · 32 问",
+    "body": "语言特性、面向对象、八种基本类型与封装类、标识符、instanceof、装箱拆箱、重载重写、equals/hashCode、String 家族、List/Map/Collection、四种引用、泛型、对象创建、深浅拷贝、final/static、浮点比较、复合赋值、try-finally、异常体系、OOM/SOF、线程进程、序列化、IO/NIO、反射、List/Set/Map 区别。\nPDF 把这一章当作后端面试敲门砖：先验证语言基本功，再进入 JVM 和并发。",
+    "process": null,
+    "list": [
+      "对应 PDF「基础篇」Q1–Q32",
+      "集合题会接到 HashMap 和并发章 CHM",
+      "异常/OOM 会接到 JVM 内存与 GC"
+    ],
+    "qs": [
+      "java-feat",
+      "oop",
+      "types",
+      "ident",
+      "instof",
+      "box",
+      "override",
+      "eq",
+      "string",
+      "coll",
+      "hashmap",
+      "collection",
+      "ref",
+      "generic",
+      "create-obj",
+      "hash-collide",
+      "copy",
+      "final",
+      "static",
+      "float",
+      "plus-eq",
+      "try-finally",
+      "exc",
+      "oom",
+      "proc-thread",
+      "serialize",
+      "io",
+      "reflect",
+      "lsm"
+    ],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "jvm": {
+    "title": "JVM 篇",
+    "tag": "PDF 第 2 章 · 运行时 / GC / 调优",
+    "body": "JVM 是 Java 运行基础。PDF 开篇写：面试一定会问 JVM，内容相对集中，但对口述深度要求高。脑图把分代回收、类加载、性能调优绑在一起。\n必须能独立讲清：内存分区（线程私有/共享）、对象从 Eden 到老年代的晋升、Minor GC 与 Full GC 各自何时发生、如何判断对象可回收、垃圾收集算法与常见收集器、JDK8 永久代→元空间、以及 jps/jstat/jmap/jstack 怎么用。",
+    "process": "知识点结构（PDF 脑图）\nJVM\n ├─ 内存结构\n │   ├─ 线程私有：程序计数器 / 虚拟机栈 / 本地方法栈\n │   └─ 线程共享：堆 / 方法区（JDK8+ 元空间）\n ├─ 分代回收（流程，节点「GC」）\n │   ├─ 年轻代：Eden + Survivor0 + Survivor1\n │   ├─ 老年代\n │   └─ Minor GC / Mixed / Full GC\n ├─ 收集器（实现，节点「G1」）\n │   ├─ G1：JDK9+ 默认\n │   ├─ CMS：JDK9 废弃、JDK14 删除\n │   └─ Parallel / ZGC / Shenandoah\n ├─ 类加载\n │   ├─ 启动类加载器 Bootstrap\n │   ├─ 扩展/平台类加载器\n │   ├─ 应用类加载器\n │   └─ 自定义类加载器（双亲委派）\n └─ 性能调优\n     ├─ 分析：jps / jstat / jmap / jstack / jinfo / JMC / MAT\n     └─ 参数：-Xms -Xmx -Xmn -XX:SurvivorRatio -XX:+UseG1GC ...",
+    "list": [
+      "对应 PDF「JVM篇」Q1–Q27",
+      "GC 流程见节点「GC」",
+      "收集器见节点「G1」",
+      "类加载见「类加载」"
+    ],
+    "qs": [
+      "jvm-sum",
+      "jmm",
+      "heap",
+      "stack",
+      "pc",
+      "metaspace",
+      "gc",
+      "g1",
+      "minor",
+      "fullgc",
+      "gc-algo",
+      "reach",
+      "classload",
+      "obj-alloc",
+      "obj-create",
+      "obj-struct",
+      "perm-gc",
+      "tune",
+      "tune-tool",
+      "oom-handle",
+      "jdk8-meta",
+      "jvm-args"
+    ],
+    "view": "jvm",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "concurrent": {
+    "title": "多线程 & 并发篇",
+    "tag": "PDF 第 3 章",
+    "body": "覆盖：实现多线程的方式、停止线程、notify/notifyAll、sleep/wait、volatile 有序性、start/run、wait 为何在 Object 上且必须在同步块、interrupted、synchronized vs ReentrantLock、T1T2T3 顺序、CHM vs SynchronizedMap、线程安全、yield、submit/execute、线程池种类与创建、synchronized 底层、Runnable vs Callable。",
+    "process": null,
+    "list": [
+      "对应 PDF「多线程&并发篇」",
+      "锁与 JMM 可见性要对着讲"
+    ],
+    "qs": [
+      "thread",
+      "stop-thread",
+      "notify",
+      "sleep",
+      "volatile",
+      "start-run",
+      "wait",
+      "interrupt",
+      "sync",
+      "reentrant",
+      "join3",
+      "chm",
+      "thread-safe",
+      "yield",
+      "pool",
+      "callable"
+    ],
+    "view": "concurrent",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "spring": {
+    "title": "Spring 生态",
+    "tag": "Spring / MVC / Boot / Cloud / MyBatis",
+    "body": "PDF 连续四章：Spring 的 IoC/AOP/Bean/MVC；MyBatis 映射与缓存；Spring Boot Starter/热部署/配置顺序；Spring Cloud 微服务、熔断降级、Eureka vs ZK、RPC。",
+    "process": null,
+    "list": [
+      "Boot 是快速搭建，Cloud 是分布式治理",
+      "MyBatis #{} 预编译，${} 拼接"
+    ],
+    "qs": [
+      "ioc",
+      "aop",
+      "cglib",
+      "autowired",
+      "di",
+      "bean",
+      "mvc",
+      "boot",
+      "starter",
+      "cloud",
+      "hystrix",
+      "mybatis",
+      "cache1"
+    ],
+    "view": "spring",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "data": {
+    "title": "数据层",
+    "tag": "MySQL · Redis",
+    "body": "MySQL：三范式、引擎、InnoDB/MyISAM、事务 ACID、索引、SQL 优化、drop/delete/truncate、视图、连接、并发问题、隔离级别、大表优化、分库分表主键、权限表、数据类型、创建索引。\nRedis：持久化、雪崩穿透预热更新降级、冷热数据、与 Memcache 区别、单线程为何快、五大数据类型、过期与淘汰、原子性、事务、常见性能问题。",
+    "process": null,
+    "list": [
+      "InnoDB 默认 RR + MVCC",
+      "缓存三连必须能对症给方案"
+    ],
+    "qs": [
+      "mysql",
+      "index",
+      "tx",
+      "isolate",
+      "shard",
+      "redis",
+      "persist",
+      "cache-issue",
+      "expire",
+      "redis-type",
+      "redis-fast"
+    ],
+    "view": "data",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "middleware": {
+    "title": "中间件",
+    "tag": "Nginx / ZK / Kafka / MQ / ES",
+    "body": "Nginx 反代与 Master/Worker；Tomcat Servlet 容器、集群与 Session；ZooKeeper ZNode/Watcher/ACL/临时顺序锁与 Quorum；ZAB 选主广播；Kafka 架构与 ISR；MQ 选型与可靠投递；Elasticsearch 倒排与写入搜索。",
+    "process": null,
+    "list": [
+      "MQ 先说为什么用，再说丢消息怎么保证",
+      "Kafka 顺序消费按分区键"
+    ],
+    "qs": [
+      "nginx",
+      "tomcat",
+      "proxy",
+      "zk",
+      "zab",
+      "kafka",
+      "ack",
+      "mq",
+      "es",
+      "invert"
+    ],
+    "view": "middleware",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "eng": {
+    "title": "工程 / 算法 / 简历",
+    "tag": "Linux · 数据结构 · 简历篇",
+    "body": "Linux 47 问覆盖路径、进程、文件、管道、磁盘、网络、环境变量；数据结构 8 种 + 几道手写题；简历篇讲为何重要、两大法则、项目/技能怎么写、排版。",
+    "process": null,
+    "list": [
+      "Linux 以排障命令为主",
+      "简历决定面试官追问路径"
+    ],
+    "qs": [
+      "linux",
+      "ps",
+      "dsa",
+      "tree",
+      "hash",
+      "resume"
+    ],
+    "view": "eng",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "java-feat": {
+    "title": "1、Java 语言有哪些特点",
+    "tag": "基础篇 Q1",
+    "body": "简单易学：语法接近 C++，去掉指针、多继承等易错特性，有垃圾回收。\n有丰富的类库：集合、并发、IO、网络、JDBC 等标准库可直接用。\n面向对象：这是 Java 最重要的特性。把数据和操作数据的方法封成对象，用封装降低耦合、用继承复用、用多态替换实现，从而让程序耦合度更低、内聚性更高。\n平台无关：一次编译，字节码在各平台 JVM 上运行。\n还常补充：多线程支持、编译+解释混合、健壮性（强类型、异常机制）。",
+    "process": null,
+    "list": [
+      "面试先说 OOP，再补类库和跨平台",
+      "跨平台细节转到 JVM 章"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "oop": {
+    "title": "2、面向对象和面向过程的区别",
+    "tag": "基础篇 Q2",
+    "body": "面向过程：先分析解决问题的步骤，然后用函数把这些步骤一步一步实现，使用时按顺序调用即可。性能相对较高，所以单片机、嵌入式开发等一般采用面向过程。\n面向对象：把构成问题的事物抽象成对象，对象里有属性和行为，通过对象之间发消息完成功能。更易维护、易复用、易扩展，耦合更低。\nJava 是面向对象语言，但仍可在方法内部写面向过程的步骤代码；设计上优先用对象表达业务。",
+    "process": "面向过程：步骤 → 函数 → 按序调用\n面向对象：事物 → 对象（属性+方法）→ 对象协作\nJava：封装 / 继承 / 多态",
+    "list": [
+      "性能敏感、硬件近的场景仍常见面向过程",
+      "OOP 代价是抽象层和对象开销"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "types": {
+    "title": "3、八种基本数据类型的大小，以及他们的封装类",
+    "tag": "基础篇 Q3",
+    "body": "基本类型（占位）：\nbyte 8bit；short 16bit；int 32bit；long 64bit；\nfloat 32bit；double 64bit；\nchar 16bit（Unicode）；boolean 由 JVM 实现，规范未强制 1bit，常用 1byte。\n对应封装类：Byte、Short、Integer、Long、Float、Double、Character、Boolean。\n整数默认 int，小数默认 double。包装类才能放进集合、可以为 null；基本类型不能为 null。\n取值范围：byte -128~127；char 0~65535；boolean true/false。",
+    "process": null,
+    "list": [
+      "拆箱时包装类为 null → NPE",
+      "需要对象语义（泛型、反射）用包装类"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [
+      [
+        "NPE / NullPointerException",
+        "空指针异常。对 null 调用方法、访问字段，或把包装类拆成基本类型时抛出。Integer i=null; int x=i; 就会 NPE。判空、Optional、可空字段不要自动拆箱。"
+      ]
+    ],
+    "table": null,
+    "html": false
+  },
+  "ident": {
+    "title": "4、标识符的命名规则",
+    "tag": "基础篇 Q4",
+    "body": "由字母、数字、下划线、$ 组成，不能以数字开头，不能是关键字/保留字，严格区分大小写。\n习惯：类名大驼峰；方法和变量小驼峰；常量全大写下划线分隔；包名全小写。\n$ 合法但业务代码不用。",
+    "process": null,
+    "list": [
+      "true/false/null 不是关键字但是字面量，不能当标识符"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "instof": {
+    "title": "5、instanceof 关键字的作用",
+    "tag": "基础篇 Q5",
+    "body": "判断左边对象是否是右边类或其子类/实现类的实例，结果 boolean。左边为 null 时结果为 false，不会 NPE。\n常用于向下转型前的类型检查。编译期要求两边有继承/实现关系，否则编译失败。",
+    "process": null,
+    "list": [
+      "能用多态就少用 instanceof 链"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [
+      [
+        "NPE / NullPointerException",
+        "空指针异常。instanceof 的左边是 null 时结果是 false，不会抛 NPE；这和强制转型 (Child) obj 不同，后者在类型不对时抛 CCE。"
+      ]
+    ],
+    "table": null,
+    "html": false
+  },
+  "box": {
+    "title": "6、Java 自动装箱与拆箱",
+    "tag": "基础篇 Q6",
+    "body": "装箱：基本类型 → 包装类，如 int 到 Integer.valueOf。\n拆箱：包装类 → 基本类型，如 Integer.intValue。\n编译器插入这些调用。IntegerCache 默认缓存 -128~127，这个范围内 valueOf 返回同一对象，== 可能为 true；超出范围则 new 新对象。\n比较包装类数值用 equals。null 拆箱会 NPE。循环里反复装箱会产生大量短命对象，增加 GC。",
+    "process": "int i = 10;\nInteger a = i;          // 装箱 → Integer.valueOf(10)\nint j = a;              // 拆箱 → a.intValue()\nInteger x = 127, y = 127; x == y 可能 true（缓存）\nInteger p = 128, q = 128; p == q 为 false",
+    "list": [
+      "缓存范围可用 -XX:AutoBoxCacheMax 调",
+      "集合必须用包装类"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [
+      [
+        "NPE / NullPointerException",
+        "空指针异常。包装类为 null 时拆箱会调用 intValue() 之类方法，立刻 NPE。Integer i=null; int x=i; 就是这条路径。"
+      ]
+    ],
+    "table": null,
+    "html": false
+  },
+  "override": {
+    "title": "7、重载和重写的区别",
+    "tag": "基础篇 Q7",
+    "body": "重载 Overload：同一个类中方法名相同、参数列表不同（个数/类型/顺序）。返回值不同不能单独构成重载。发生在编译期，看引用类型。\n重写 Override：子类重写父类同名同参方法，实现运行时多态。要求：方法名和参数相同；返回值是原类型或协变；访问权限不能更严；不能抛出更宽的受检异常；final/static/private 不能重写。\n发生在运行期，看实际对象类型。",
+    "process": null,
+    "list": [
+      "@Override 帮助编译器检查签名",
+      "重载是水平扩展，重写是垂直替换"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "eq": {
+    "title": "8–9、equals 与 ==、HashCode 的作用",
+    "tag": "基础篇 Q8–Q9",
+    "body": "==：基本类型比较值；引用类型比较是否同一对象（地址）。\nequals：Object 默认实现就是 ==。String、Integer 等重写后比较内容。\nhashCode：返回 int，给哈希容器（HashMap/HashSet）算桶下标。\n契约：equals 相等则 hashCode 必须相等；hashCode 相等 equals 不一定相等（哈希冲突）。重写 equals 必须重写 hashCode，否则作 Map 的 key 会丢数据。\n两个不相等的对象完全可以有相同 hashCode（碰撞），哈希表用链表/红黑树处理。",
+    "process": null,
+    "list": [
+      "String 常量池让字面量 == 也可能 true",
+      "自定义实体作 key 必须成对重写"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "string": {
+    "title": "10、String、StringBuffer 和 StringBuilder 的区别",
+    "tag": "基础篇 Q10",
+    "body": "String：不可变，每次修改产生新对象，适合少量、共享、当 Map key。字面量进入字符串常量池。\nStringBuffer：可变、方法 synchronized，线程安全，多线程拼接用。\nStringBuilder：可变、无锁，单线程性能更好，JDK5 后循环拼接编译器也常改成它。\n三者都实现 CharSequence。大量拼接禁止用 String + 循环。",
+    "process": null,
+    "list": [
+      "不可变所以 String 线程安全",
+      "转大写、替换都会新对象"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "coll": {
+    "title": "11、ArrayList 和 LinkedList 的区别",
+    "tag": "基础篇 Q11",
+    "body": "<p>List 最常用实现是 <strong>ArrayList</strong>；<strong>LinkedList</strong> 为双向链表，也实现 <code>Deque</code>。</p>\n<table class=\"cmp\">\n<thead><tr><th>实现类</th><th>底层结构</th><th>说明</th></tr></thead>\n<tbody>\n<tr><td><strong>ArrayList</strong></td><td>动态 <code>Object[]</code></td><td>默认容量 10（延迟到首次 add 初始化），扩容约 <strong>1.5 倍</strong>；随机访问 O(1)，中间插删搬移 O(n)</td></tr>\n<tr><td><strong>LinkedList</strong></td><td>双向链表 Node（prev/item/next）</td><td>非连续内存；头尾插删 O(1)，按下标访问 O(n)</td></tr>\n<tr><td><strong>Vector</strong></td><td><code>Object[]</code> + 方法 <code>synchronized</code></td><td>扩容约 2 倍；遗留线程安全列表，并发更常用 <code>CopyOnWriteArrayList</code> 等</td></tr>\n</tbody>\n</table>\n<p>多查询、按下标遍历优先 ArrayList；频繁头尾插删可考虑 LinkedList。二者均非线程安全。</p>",
+    "process": null,
+    "list": [
+      "ArrayList：数组 + 1.5 倍扩容",
+      "LinkedList：双向链表，可当队列/栈",
+      "Vector：同步数组，2 倍扩容"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": true
+  },
+  "hashmap": {
+    "title": "12、HashMap 和 Hashtable 的区别",
+    "tag": "基础篇 Q12",
+    "body": "HashMap：非线程安全；允许一个 null key 和多个 null value；JDK8 数组 + 链表，链表长度≥8 且数组≥64 时升红黑树，小于 6 退回链表；默认容量 16、负载因子 0.75。\nHashtable：方法 synchronized，线程安全但粗粒度；key/value 都不能 null；遗留类。\n并发场景用 ConcurrentHashMap：JDK8 CAS + synchronized 桶头，吞吐远好于 Hashtable。\n遍历 HashMap 无 fail-safe；结构改变会 fail-fast。",
+    "process": "put 流程（JDK8）\n1. key.hashCode() 扰动后定位桶\n2. 桶空 → 直接放 Node\n3. 桶上是树 → 红黑树插入\n4. 桶上是链表 → 尾插，长度≥8 且 table≥64 则树化\n5. size > threshold 则 2 倍扩容并 rehash",
+    "list": [
+      "负载因子 0.75 平衡空间和冲突",
+      "自定义 key 必须 equals+hashCode"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "collection": {
+    "title": "13、Collection 包结构，与 Collections 的区别",
+    "tag": "基础篇 Q13",
+    "body": "Collection 是接口：根下分 List（有序可重复）、Set（不可重复）、Queue。Map 不在 Collection 树里，是另一支。\nCollections 是工具类：sort、reverse、binarySearch、unmodifiableXxx、synchronizedXxx、emptyList 等。\n别把接口体系和工具类混为一谈。",
+    "process": null,
+    "list": [
+      "Set 常用 HashSet/TreeSet/LinkedHashSet",
+      "Queue 常用 LinkedList/ArrayDeque/PriorityQueue"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "ref": {
+    "title": "14、Java 的四种引用，强弱软虚",
+    "tag": "基础篇 Q14",
+    "body": "强引用 Strong：普通 Object o = new Object()。只要强引用在，GC 绝不回收，OOM 也留着。\n软引用 SoftReference：内存足够不回收，内存不足才回收。适合缓存图片等可重建数据。\n弱引用 WeakReference：下次 GC 就会回收。WeakHashMap 的 key 是弱引用，适合登记式缓存。\n虚引用 PhantomReference：随时可回收，必须配合 ReferenceQueue，用于堆外内存释放跟踪，get 永远 null。\n引用队列：对象被回收时 JVM 把引用对象放进队列，便于清理后置资源。",
+    "process": null,
+    "list": [
+      "ThreadLocal 的 Entry 的 key 是弱引用，value 要手动 remove 防泄漏"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "generic": {
+    "title": "15、泛型常用特点",
+    "tag": "基础篇 Q15",
+    "body": "编译期类型检查，运行时类型擦除成 Object 或上界。不能 new T()、不能用基本类型当类型参数、不能对泛型数组做协变。\n通配符：? extends T 生产者（能取不能随便存）；? super T 消费者（能存，取出是 Object）。PECS：Producer Extends, Consumer Super。\n? super T 表示类型是 T 或 T 的父类。可以安全 add(T)，因为 T 一定能放进「T 的父类」那个盒子；get 出来编译器只知道是 Object，所以适合当消费者：往里写 T，不方便按 T 读。\n桥方法由编译器生成以保持多态。反射能看到擦除后的原始类型。",
+    "process": "PECS\nList<? extends T>  生产者：get 成 T，不能随便 add\nList<? super T>    消费者：能 add(T)，get 只能当 Object\n\nvoid copy(List<? extends T> src, List<? super T> dest) {\n    for (T item : src) {   // src 生产 T\n        dest.add(item);    // dest 消费 T\n    }\n}",
+    "list": [
+      "类型擦除所以 List<String> 和 List<Integer> 运行时同类",
+      "用 super 限制写入（消费者）",
+      "用 extends 限制读取（生产者）"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "create-obj": {
+    "title": "16、Java 创建对象有几种方式",
+    "tag": "基础篇 Q16",
+    "body": "1. new 调用构造器。2. Class.newInstance / Constructor.newInstance 反射。3. clone() 需实现 Cloneable，不走构造器。4. 反序列化 ObjectInputStream.readObject，也不走构造器。5. Unsafe.allocateInstance 等。\n日常用 new；框架用反射；深拷贝别依赖默认 clone。",
+    "process": null,
+    "list": [
+      "单例要防反射和反序列化破坏"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "hash-collide": {
+    "title": "17、有没有可能两个不相等的对象有相同的 hashcode",
+    "tag": "基础篇 Q17",
+    "body": "<p><strong>可能。</strong> 哈希是把大空间映射到有限桶位，<strong>碰撞（不同对象相同 hashCode）</strong>必然存在。契约是：<code>equals</code> 相等则 <code>hashCode</code> 必须相等；<strong>hashCode 相等则 equals 不一定相等</strong>，此时用 <code>equals</code> 二次校验。</p>\n<h3>一、数据结构层面：碰撞后怎么存？</h3>\n<ol>\n<li><strong>链地址法（Separate Chaining）—— Java HashMap 主流</strong><br>每桶一条链表（JDK8+ 过长可树化）。冲突元素挂在同一桶链表/红黑树上；链表长度 ≥ 8 且 table 容量 ≥ 64 时转<strong>红黑树</strong>，查找由 O(n) 降为 O(log n)。</li>\n<li><strong>开放寻址（Open Addressing）</strong><br>在数组内找下一个空槽：线性探测（易聚集）、二次探测、双重哈希（第二哈希函数定步长）。</li>\n<li><strong>再哈希 / 双哈希</strong><br>准备多个哈希函数 H₁、H₂…，H₁ 冲突则试 H₂，直到无冲突槽位。</li>\n<li><strong>公共溢出区</strong><br>基本表 + 溢出表，冲突元素统一放入溢出区。</li>\n</ol>\n<h3>二、工程实践：减少与应对冲突</h3>\n<ol>\n<li><strong>写好 hashCode()</strong><br>组合多个关键字段（如 <code>Objects.hash(f1, f2, …)</code>）；String 等常用乘子 <strong>31</strong>（<code>31*h + val</code>，可优化为 <code>(h &lt;&lt; 5) - h</code>）分布较均匀。</li>\n<li><strong>遵守 equals / hashCode 契约</strong><br>重写 <code>equals</code> 必须重写 <code>hashCode</code>；桶内 hash 相同时用 <code>equals</code> 判定是否同一逻辑对象。</li>\n<li><strong>扩容稀释（Rehash）</strong><br>装载因子过高冲突激增；<code>HashMap</code> 默认 load factor <strong>0.75</strong> 时容量翻倍并 rehash，降低单桶冲突概率。</li>\n</ol>",
+    "process": "put(key)：hash 定位桶\n  → 桶空：直接放\n  → 冲突：链表/树追加，equals 判同 key\n  → size &gt; threshold：2 倍扩容 + rehash",
+    "list": [
+      "不相等对象可以有相同 hashCode",
+      "equals 真 ⇒ hashCode 必同",
+      "HashMap：链地址 + 树化 + 0.75 扩容",
+      "碰撞后用 equals 二次确认"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [
+      [
+        "哈希碰撞",
+        "不同键/对象计算出相同 hashCode 或落入同一桶；不等于逻辑相等，需 equals 再判。"
+      ],
+      [
+        "链地址法",
+        "每桶维护链表（或树）存放冲突元素；HashMap JDK8 在链表过长时红黑树化。"
+      ],
+      [
+        "装载因子",
+        "已存元素数 / 桶数组长度；过大则冲突变多，HashMap 默认 0.75 触发扩容。"
+      ]
+    ],
+    "table": null,
+    "html": true
+  },
+  "copy": {
+    "title": "18、深拷贝和浅拷贝的区别",
+    "tag": "基础篇 Q18",
+    "body": "浅拷贝：只复制对象本身和值字段，引用字段仍指向同一块内存，改一处两边都变。Object.clone 默认浅拷贝。\n深拷贝：引用字段也递归复制新对象，完全独立。实现：序列化、手工拷贝构造、第三方库。\n有循环引用时深拷贝要处理已访问对象。",
+    "process": null,
+    "list": [
+      "Bean 拷贝工具默认常常是浅拷贝"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "final": {
+    "title": "19、final 有哪些用法",
+    "tag": "基础篇 Q19",
+    "body": "修饰类：不能被继承（String、Integer）。修饰方法：不能被重写。修饰变量：基本类型值不可变；引用类型引用不可变但对象内部可变。\n空白 final 必须在构造结束前赋值。方法参数 final 防止方法内重指向。\n匿名内部类引用的外部局部变量必须是 final 或 effectively final。",
+    "process": null,
+    "list": [
+      "final 不是不可变对象，还要字段都不可变"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "static": {
+    "title": "20、static 都有哪些用法",
+    "tag": "基础篇 Q20",
+    "body": "静态变量：类级别一份，所有实例共享。静态方法：不依赖实例，不能直接用 this/super 或非静态成员。静态代码块：类加载时执行一次，初始化静态资源。静态内部类：不持有外部类引用，可独立实例化。静态导入 import static。\n初始化顺序：父类静态 → 子类静态 → 父类实例块/构造 → 子类实例块/构造。",
+    "process": null,
+    "list": [
+      "工具方法可以 static",
+      "滥用 static 可变状态等于全局变量"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "float": {
+    "title": "21、3*0.1 == 0.3 返回值是什么",
+    "tag": "基础篇 Q21",
+    "body": "false。IEEE754 二进制无法精确表示 0.1，3*0.1 是 0.3000…4 一类的近似值，不等于 0.3 字面量。\n金额比较用 BigDecimal（指定 scale 和舍入），或整数分。误差判断用绝对值小于 epsilon，不要用 ==。",
+    "process": null,
+    "list": [
+      "float/double 都不适合钱"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "plus-eq": {
+    "title": "22、a=a+b 与 a+=b 有什么区别",
+    "tag": "基础篇 Q22",
+    "body": "+= 会隐式把右边结果强制转换成左边类型。例如 short a=1; a=a+1 编译失败（a+1 变 int）；a+=1 合法。\n其它复合赋值同样有隐藏窄化转换，可能溢出截断。",
+    "process": null,
+    "list": [
+      "看到复合赋值要想会不会丢精度"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "try-finally": {
+    "title": "23、try 里有 return，finally 还执行么",
+    "tag": "基础篇 Q23",
+    "body": "执行。return 前会跑完 finally。若 finally 也 return，会覆盖 try 的返回值（应避免）。\nfinally 里若抛异常，会掩盖 try 的异常。finally 里改 return 的对象字段会生效，改基本类型局部变量的副本不生效。\nSystem.exit、JVM 崩溃、无限阻塞时 finally 可能不跑。",
+    "process": null,
+    "list": [
+      "资源关闭用 try-with-resources 比手写 finally 安全"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "exc": {
+    "title": "24、Exception 与 Error 包结构",
+    "tag": "基础篇 Q24",
+    "body": "都继承 Throwable。\nError：虚拟机级严重问题，程序不应捕获，如 OutOfMemoryError、StackOverflowError、NoClassDefFoundError。\nException：可恢复。受检异常（IOException）必须声明或捕获；运行时异常 RuntimeException（NPE、IAE、CCE）可不声明。\n原则：能处理再 catch；不要 catch Exception/Throwable 后空块；把异常链 cause 带上。",
+    "process": null,
+    "list": [
+      "受检异常逼你处理 IO/SQL",
+      "运行时异常多是编程错误"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [
+      [
+        "NPE / NullPointerException",
+        "空指针异常。对 null 引用调方法、取字段，或包装类拆箱成基本类型时抛出。Integer i=null; int x=i; 就会 NPE。防：判空、Optional、可空字段不要自动拆箱。"
+      ],
+      [
+        "IAE / IllegalArgumentException",
+        "非法参数异常。调用方传入的实参不满足方法约定时抛，例如负数当容量、空串当必填名。属于编程错误，应在入口校验参数，而不是靠 catch 吞掉。"
+      ],
+      [
+        "CCE / ClassCastException",
+        "类型转换异常。强制转型失败时抛，例如把 Object 里的 Integer 转成 String。编译期只看引用类型，运行期看实际对象。转型前用 instanceof，或改成泛型避免裸 Object。"
+      ],
+      [
+        "RuntimeException",
+        "非受检运行时异常的父类。NPE、IAE、CCE 都挂在它下面，方法签名不必 throws，编译器不强制 catch。多半是代码写错，优先修逻辑而不是一律捕获。"
+      ],
+      [
+        "IOException",
+        "受检 IO 异常的根。文件、网络、序列化、编码转换失败都挂在它下面，方法必须 throws 或 catch。不含 SQLException（那是另一支受检异常）。"
+      ],
+      [
+        "FileNotFoundException",
+        "IOException 子类。要打开的文件路径不存在，或是目录、或没有读权限。"
+      ],
+      [
+        "EOFException",
+        "IOException 子类。按约定该读到数据，却提前读到流末尾。常见于 DataInput / ObjectInput。"
+      ],
+      [
+        "SocketException / SocketTimeoutException",
+        "网络 IO 失败。SocketException 是套接字错误；超时多是 SocketTimeoutException（经 InterruptedIOException 继承 IOException）。"
+      ],
+      [
+        "MalformedURLException",
+        "IOException 子类。URL 字符串语法不合法，new URL(\"not a url\") 就会抛。"
+      ],
+      [
+        "FileSystemException",
+        "NIO.2 的 IOException 子类。NoSuchFileException、AccessDeniedException、FileAlreadyExistsException 等都挂在它下面。"
+      ]
+    ],
+    "table": null,
+    "html": false
+  },
+  "oom": {
+    "title": "25、OOM 你遇到过哪些情况，SOF 你遇到过哪些情况",
+    "tag": "基础篇 Q25",
+    "body": "OOM：\n- Java heap space：堆对象泄漏或峰值太大，看 jmap/MAT、调 -Xmx。\n- GC overhead limit exceeded：GC 时间占比过高、回收太少。\n- Metaspace / PermGen：动态类、热部署泄漏。\n- Direct buffer memory：Netty/NIO 堆外没释放。\n- unable to create native thread：线程太多或系统 nproc 限制。\nSOF StackOverflowError：递归太深、循环调用、每个栈帧太大。调 -Xss 只是权宜，先改算法。\n先分清是哪块内存，再谈参数。",
+    "process": null,
+    "list": [
+      "SOF 在栈，OOM 常见在堆/元空间/堆外/线程",
+      "生产先保留 dump 再重启"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [
+      [
+        "OOM / OutOfMemoryError",
+        "内存不够用时 JVM 抛的 Error。按消息后缀区分是堆、元空间、堆外还是线程，不要一律加 -Xmx。"
+      ],
+      [
+        "Java heap space",
+        "堆（Java Heap）装不下新对象。堆是几乎所有对象和数组所在的内存区，也是 GC 主战场。"
+      ],
+      [
+        "泄漏",
+        "对象用完后仍被集合、缓存、监听器、未关闭资源引用，GC 收不走，堆只增不减。"
+      ],
+      [
+        "峰值",
+        "不是泄漏，是某一时刻并发/批量任务把堆打满，任务结束后能降下来。"
+      ],
+      [
+        "jmap",
+        "JDK 自带诊断命令。jmap -heap 看堆配置和用量，jmap -dump 导出堆快照（会 STW）。"
+      ],
+      [
+        "MAT",
+        "Eclipse Memory Analyzer，离线打开 heap dump，看 Dominator Tree、泄漏路径。"
+      ],
+      [
+        "-Xmx",
+        "堆最大上限。-Xms 是初始堆。生产常把二者设成一样，避免运行中扩堆。加内存前先确认是泄漏还是容量不够。"
+      ],
+      [
+        "GC",
+        "垃圾回收：自动清掉不可达对象。这里的「时间占比过高」指 JVM 大部分时间在回收却几乎腾不出空间。"
+      ],
+      [
+        "GC overhead limit exceeded",
+        "默认约 98% 时间在 GC、回收不到约 2% 堆时抛的 OOM。典型是堆被无效对象堆满，GC 空转。"
+      ],
+      [
+        "Metaspace",
+        "JDK8 起放类元数据的本地内存区，替代永久代。动态生成类太多或类加载器泄漏会 OOM。"
+      ],
+      [
+        "PermGen / 永久代",
+        "JDK7 及以前的方法区实现，在堆上，也存类元数据。JDK8 已移除，改成 Metaspace。"
+      ],
+      [
+        "动态类",
+        "运行时生成的 Class，如 JDK 动态代理、CGLIB、Groovy、lambda 内部类。量大会撑元空间。"
+      ],
+      [
+        "热部署",
+        "不重启进程替换类。每次加载新 ClassLoader，旧的若没卸载，元空间持续涨。"
+      ],
+      [
+        "Direct buffer memory",
+        "NIO DirectByteBuffer 向操作系统要的堆外内存，不在 -Xmx 里，受 -XX:MaxDirectMemorySize 限制。"
+      ],
+      [
+        "堆外",
+        "JVM 堆以外的本机内存。DirectBuffer、JNI、线程栈、Metaspace 都可能占这块。"
+      ],
+      [
+        "JNI / Java Native Interface",
+        "Java 调用本地 C/C++ 代码的接口。native 分配的内存不在 Java 堆里，GC 管不到，必须自己 free；本地持有的 Java 对象还是 GC Root。"
+      ],
+      [
+        "NIO",
+        "New I/O。常用 DirectByteBuffer 做零拷贝网络/文件读写；不用完要释放或依赖 Cleaner，否则堆外 OOM。"
+      ],
+      [
+        "Netty",
+        "基于 NIO 的网络框架。ByteBuf 默认走堆外（PooledDirect），必须 release，泄漏会报 Direct buffer memory。"
+      ],
+      [
+        "unable to create native thread",
+        "操作系统再创建不出线程。每个 Java 线程都要本地栈和内核线程，不是 Java 堆满。"
+      ],
+      [
+        "nproc",
+        "Linux 对用户可创建进程/线程数的 ulimit。到达上限就会创建线程失败，表现为这条 OOM。"
+      ],
+      [
+        "SOF / StackOverflowError",
+        "当前线程的 Java 虚拟机栈用尽。和堆 OOM 不是一块内存。"
+      ],
+      [
+        "栈",
+        "每个线程私有，方法调用压栈帧。空间由 -Xss 决定，溢出是 SOF 不是 heap OOM。"
+      ],
+      [
+        "递归",
+        "方法自己调自己。没有出口或深度过大，栈帧层数爆炸。"
+      ],
+      [
+        "循环调用",
+        "A 调 B、B 再调 A 这种互相调用，效果和过深递归一样，栈会涨到 SOF。"
+      ],
+      [
+        "栈帧",
+        "一次方法调用在栈上占的一块：局部变量、操作数栈、返回地址。帧太大（例如方法里巨大局部数组）也会很快 SOF。"
+      ],
+      [
+        "-Xss",
+        "每个线程的栈大小。加大只是推迟 SOF，先改掉过深递归或循环调用。"
+      ],
+      [
+        "dump",
+        "内存快照。heap dump 给 MAT 查泄漏；生产建议 -XX:+HeapDumpOnOutOfMemoryError，先留文件再重启。"
+      ]
+    ],
+    "table": null,
+    "html": false
+  },
+  "proc-thread": {
+    "title": "26–27、线程、程序、进程；线程基本状态",
+    "tag": "基础篇 Q26–Q27",
+    "body": "程序：静态代码。进程：操作系统资源分配单位，有独立地址空间。线程：CPU 调度单位，同进程共享堆和方法区，各有栈和 PC。\nJava 线程状态（Thread.State）：NEW 新建；RUNNABLE 就绪/运行（含等待操作系统时间片）；BLOCKED 等待 monitor 锁；WAITING 无限等待（wait/join/park）；TIMED_WAITING 限时等待（sleep/wait(timeout)）；TERMINATED 结束。\nRUNNABLE 在 JVM 里不区分就绪和运行。",
+    "process": null,
+    "list": [
+      "进程隔离内存，线程共享堆所以要同步"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "serialize": {
+    "title": "28、序列化中有些字段不想序列化怎么办",
+    "tag": "基础篇 Q28",
+    "body": "字段加 transient，默认序列化会跳过，反序列化得默认值。\n也可以自定义 writeObject/readObject，或用 Externalizable 自己写全部字段。\nstatic 字段本来就不属于对象状态。serialVersionUID 要显式声明，否则类变更导致反序列化失败。",
+    "process": null,
+    "list": [
+      "敏感信息不要序列化进日志/磁盘",
+      "父子类序列化要都实现 Serializable"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "io": {
+    "title": "29–30、Java IO 流；IO 与 NIO 的区别",
+    "tag": "基础篇 Q29–Q30",
+    "body": "<p><strong>BIO（阻塞 I/O）：</strong> 字节流 <code>InputStream/OutputStream</code>、字符流 <code>Reader/Writer</code>；节点流 + 包装流（缓冲、转换、序列化）。一连接一线程，模型简单，连接数高时线程开销大。</p>\n<p><strong>NIO（Non-blocking I/O）</strong> 核心由 <strong>Channel</strong>、<strong>Buffer</strong>、<strong>Selector</strong> 构成：</p>\n<pre>               +-------------------+\n               |   Client / Channel|\n               +---------+---------+\n                         |\n                         v (注册 Read/Write/Connect/Accept)\n+-------------------------------------------------------+\n|                       Selector                        |\n|   (单线程轮询多个 Channel 的 IO 就绪事件)                  |\n+--------------------------+----------------------------+\n                           |\n                           v\n+-------------------------------------------------------+\n|                      Worker Thread                    |\n+--------------------------+----------------------------+\n                           |\n                           v (Buffer 非阻塞读写)\n+-------------------------------------------------------+\n|                         Buffer                        |\n|                   [ Read / Write Data ]               |\n+-------------------------------------------------------+</pre>\n<h3>核心流转</h3>\n<ol>\n<li><strong>Channel 注册 Selector：</strong> 每个连接对应 Channel，将感兴趣事件注册到 Selector。</li>\n<li><strong>Selector 轮询：</strong> 非阻塞轮询，就绪时返回可读/可写等事件。</li>\n<li><strong>Buffer 传输：</strong> 工作线程通过 Buffer 与 Channel 读写数据（注意 <code>flip</code>/<code>clear</code> 切换读写模式）。</li>\n</ol>\n<h3>NIO 与 ZooKeeper、Kafka、MQ 的关系</h3>\n<p>NIO 是<strong>底层通信基石</strong>；ZK、Kafka、各类 MQ 是建立在其上的高并发分布式应用。</p>\n<ul>\n<li><strong>BIO 瓶颈：</strong> 万级连接需万级线程，内存与上下文切换压力大。</li>\n<li><strong>NIO + 多路复用：</strong> 少量线程监听大量 Socket；<strong>Kafka Broker</strong> 网络层基于 Java NIO 自研，并结合 <code>FileChannel.transferTo</code> / sendfile 零拷贝。</li>\n<li><strong>Netty：</strong> 封装优化 NIO；RocketMQ、Dubbo、ZK 通信层等常用 Netty 而非手写 Selector。</li>\n</ul>\n<table class=\"cmp\">\n<thead><tr><th>组件</th><th>与 NIO</th><th>作用</th></tr></thead>\n<tbody>\n<tr><td>NIO</td><td>底层</td><td>多路复用 + Buffer/零拷贝</td></tr>\n<tr><td>Kafka</td><td>基于 NIO</td><td>客户端/Broker 通信、磁盘到网卡高吞吐</td></tr>\n<tr><td>ZooKeeper</td><td>Netty/NIO</td><td>节点同步、Client 长连接与 Watcher</td></tr>\n<tr><td>RocketMQ 等 MQ</td><td>NIO/Epoll 系</td><td>大量生产/消费长连接、推拉与 Ack</td></tr>\n</tbody>\n</table>\n<p><strong>类比：</strong> NIO 是高铁的<strong>钢轨与调度</strong>；Kafka/MQ 是<strong>货运列车</strong>；ZooKeeper 是<strong>调度指挥中心</strong>（元数据、选主、协调）。</p>\n<p>小文件、简单逻辑可用 BIO；高连接网关用 NIO/AIO。JDK7+ <strong>NIO.2</strong> 提供异步文件通道等 API。</p>",
+    "process": "Channel 注册 Selector（关心 OP_READ 等）\n  → Selector.select() 轮询就绪\n  → 读/写 Buffer（flip / clear）\n  → 业务处理\nKafka 发送路径可结合 FileChannel 零拷贝到网卡",
+    "list": [
+      "三件套：Channel + Buffer + Selector",
+      "Netty 是 NIO 的工业级封装",
+      "ZK/Kafka/MQ 网络层依赖 NIO 多路复用",
+      "字符文件用 InputStreamReader 指定 UTF-8"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [
+      [
+        "Selector",
+        "NIO 多路复用器：单线程监听多个 Channel 的 IO 就绪事件，避免一连接一线程。"
+      ],
+      [
+        "Buffer",
+        "NIO 数据容器（如 ByteBuffer）；读写前注意 capacity/position/limit 与 flip/clear。"
+      ],
+      [
+        "零拷贝",
+        "减少用户态与内核态拷贝；Kafka 等用 sendfile/FileChannel.transferTo 提升吞吐。"
+      ],
+      [
+        "IOException",
+        "受检 IO 异常的根。read/write/close、网络、序列化失败都可能抛，必须声明或捕获。常见子类：FileNotFoundException、EOFException、SocketException、MalformedURLException、NIO.2 的 FileSystemException。SQLException 不在这棵树上。"
+      ]
+    ],
+    "table": null,
+    "html": true
+  },
+  "reflect": {
+    "title": "31、Java 反射的作用与原理",
+    "tag": "基础篇 Q31",
+    "body": "运行时获取类的 Class 对象，从而读字段、调方法、造实例、读泛型签名和注解。Spring IoC、Jackson、JUnit 都靠它。\nClass 对象由类加载器加载后放在方法区/元空间。getDeclaredXxx 能拿到私有成员，setAccessible(true) 关闭访问检查（模块系统下受限）。\n代价：慢、内联困难、破坏封装和类型安全、可能绕过构造器。能编译期确定的不要反射。",
+    "process": null,
+    "list": [
+      "Constructor.newInstance 比 Class.newInstance 更能处理受检异常",
+      "缓存 Method 对象减少查找"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "lsm": {
+    "title": "32、List、Set、Map 三者的区别",
+    "tag": "基础篇 Q32",
+    "body": "<p><strong>List</strong>：有序、可重复、按下标访问。<strong>Set</strong>：无重复（<code>equals</code> + <code>hashCode</code>）。<strong>Map</strong>：键值对，键唯一；<code>Map</code> 不是 <code>Collection</code> 子接口。</p>\n<h3>1. List 默认及核心实现</h3>\n<table class=\"cmp\">\n<thead><tr><th>实现类</th><th>底层结构</th><th>说明</th></tr></thead>\n<tbody>\n<tr><td><strong>ArrayList</strong>（最常用）</td><td>动态 <code>Object[]</code></td><td>默认容量 10，约 1.5 倍扩容；随机访问 O(1)</td></tr>\n<tr><td><strong>LinkedList</strong></td><td>双向链表</td><td>Node 含 prev/item/next；增删方便，随机访问慢</td></tr>\n<tr><td><strong>Vector</strong></td><td><code>Object[]</code></td><td>方法同步，约 2 倍扩容</td></tr>\n</tbody>\n</table>\n<h3>2. Set 默认及核心实现</h3>\n<table class=\"cmp\">\n<thead><tr><th>实现类</th><th>底层结构</th><th>说明</th></tr></thead>\n<tbody>\n<tr><td><strong>HashSet</strong>（最常用）</td><td>内部 <strong>HashMap</strong></td><td>元素作 Key，Value 为固定 <code>PRESENT</code> 占位对象</td></tr>\n<tr><td><strong>LinkedHashSet</strong></td><td><strong>LinkedHashMap</strong></td><td>哈希去重 + 双向链表保<strong>插入顺序</strong></td></tr>\n<tr><td><strong>TreeSet</strong></td><td><strong>TreeMap</strong>（红黑树）</td><td>按 <code>Comparable</code> 或 <code>Comparator</code> 有序</td></tr>\n</tbody>\n</table>\n<h3>3. Map 默认及核心实现</h3>\n<table class=\"cmp\">\n<thead><tr><th>实现类</th><th>底层结构</th><th>说明</th></tr></thead>\n<tbody>\n<tr><td><strong>HashMap</strong>（最常用）</td><td>数组 + 链表 + 红黑树（JDK8+）</td><td>默认容量 16，load factor 0.75；链表 ≥8 且 table ≥64 树化</td></tr>\n<tr><td><strong>LinkedHashMap</strong></td><td>HashMap + 双向链表</td><td>插入序或访问序（LRU 常用）</td></tr>\n<tr><td><strong>TreeMap</strong></td><td>红黑树</td><td>Key 有序</td></tr>\n<tr><td><strong>ConcurrentHashMap</strong></td><td>数组 + 链表/树 + CAS + synchronized</td><td>JDK8+ 锁桶头；高并发替代 Hashtable</td></tr>\n<tr><td><strong>Hashtable</strong></td><td>数组 + 链表</td><td>全表 synchronized；不允许 null key/value</td></tr>\n</tbody>\n</table>\n<h3>面试小结</h3>\n<ul>\n<li><strong>Set 本质是 Map 套壳：</strong> HashSet / LinkedHashSet / TreeSet 分别委托 HashMap / LinkedHashMap / TreeMap。</li>\n<li><strong>HashMap JDK7 vs 8：</strong> JDK7 数组+链表（头插，扩容可能死循环）；JDK8+ 尾插 + 红黑树树化。</li>\n</ul>",
+    "process": "选型：唯一元素 → Set；顺序与下标 → List；键值查找 → Map\nSet 去重：HashSet（无序） / LinkedHashSet（插入序） / TreeSet（排序）",
+    "list": [
+      "Set 底层多是 Map，元素当 Key",
+      "HashMap：数组 + 链表/红黑树",
+      "CHM：CAS + synchronized 桶头"
+    ],
+    "qs": [],
+    "view": "base",
+    "terms": [
+      [
+        "PRESENT",
+        "HashSet 内部 HashMap 使用的占位 Value，所有元素共享同一对象引用。"
+      ],
+      [
+        "树化阈值",
+        "HashMap 单桶链表长度 ≥8 且数组容量 ≥64 时转为红黑树；≤6 可退化回链表。"
+      ]
+    ],
+    "table": null,
+    "html": true
+  },
+  "jvm-sum": {
+    "title": "JVM 知识点汇总",
+    "tag": "JVM Q1–Q2",
+    "body": "PDF 强调：JVM 是运行基础，面试必问。把内存模型、分代 GC、类加载、调优命令当成一张图来背，而不是零散名词。\n口述顺序建议：1) 什么是 JVM/为何平台无关；2) 运行时数据区；3) 对象创建与分配；4) 如何判定垃圾；5) GC 算法与分代流程；6) 收集器与参数；7) 线上怎么查。",
+    "process": null,
+    "list": [
+      "见下方 GC 完整流程",
+      "类加载单独成题"
+    ],
+    "qs": [],
+    "view": "jvm",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "jmm": {
+    "title": "JMM（Java 内存模型）",
+    "tag": "JVM Q4 / Q8 / Q21",
+    "body": "<p><strong>JMM（Java Memory Model，Java 内存模型）</strong> 是 Java 虚拟机（JVM）规范中定义的一套<strong>抽象规范/规则</strong>。</p>\n<p>它屏蔽了各种硬件和操作系统的内存访问差异，规定了<strong>多线程环境下，Java 线程如何以及何时可以看到其他线程写入共享变量的值</strong>，从而保证 Java 程序在不同平台上达到一致的内存访问效果。</p>\n<h3>1. 为啥需要 JMM？（核心背景）</h3>\n<p>计算机为了解决 CPU 与主内存的速度差距，引入了 CPU 高速缓存（L1/L2/L3）；编译器和 CPU 为了提升性能，还会对代码指令进行<strong>重排序</strong>。</p>\n<p>这些优化在单线程下没问题，但在<strong>多线程并发</strong>时会导致两个严重问题：</p>\n<ul>\n<li><strong>缓存不一致</strong>：线程 A 在自己的 CPU 缓存里改了变量，线程 B 在另一个 CPU 缓存里看不到。</li>\n<li><strong>指令乱序</strong>：代码执行顺序被优化重排后，导致多线程间出现意料之外的逻辑错误。</li>\n</ul>\n<p><strong>JMM 就是用来“立规矩”的</strong>：它明确规定了哪些重排序是被允许的、什么时候必须把缓存数据刷回主内存，从而在<strong>程序性能</strong>与<strong>并发安全</strong>之间找到平衡。</p>\n<h3>2. JMM 的内存结构抽象</h3>\n<p>JMM 将内存抽象划分为两部分：</p>\n<pre>+---------------------------------------------------+\n|                     主内存                         |\n|             (Shared Main Memory)                  |\n|          保存所有共享变量的最终实体                |\n+---------------------------------------------------+\n         ^                                 ^\n         | 刷新/读取                       | 刷新/读取\n+-----------------+               +-----------------+\n|   工作内存 A    |               |   工作内存 B    |\n| (Working Memory)|               | (Working Memory)|\n| 线程A专有缓存副本 |               | 线程B专有缓存副本 |\n+-----------------+               +-----------------+\n         ^                                 ^\n     Thread A                          Thread B</pre>\n<ul>\n<li><strong>主内存（Main Memory）</strong>：所有线程共享的内存区域，存储所有实例字段、静态字段和数组元素等<strong>共享变量</strong>。</li>\n<li><strong>工作内存（Working Memory）</strong>：每个线程<strong>私有</strong>的本地内存，保存了该线程使用到的共享变量的<strong>副本</strong>。线程对变量的所有读写操作，都必须在自己的工作内存中进行，不能直接读写主内存。</li>\n</ul>\n<h3>3. JMM 规范的三大特性</h3>\n<p>JMM 围绕着并发编程中的三大核心问题展开：</p>\n<p><strong>① 可见性（Visibility）</strong></p>\n<ul>\n<li><strong>定义</strong>：当一个线程修改了共享变量的值，其他线程能够<strong>立即</strong>得知这个修改。</li>\n<li><strong>解决手段</strong>：<code>volatile</code> 关键字、<code>synchronized</code> 块/方法、加锁（<code>ReentrantLock</code>）。</li>\n</ul>\n<p><strong>② 原子性（Atomicity）</strong></p>\n<ul>\n<li><strong>定义</strong>：一个或多个操作，要么全部执行成功且不被中断，要么全部不执行。</li>\n<li><strong>解决手段</strong>：<code>synchronized</code>、各类 <code>Lock</code>、<code>java.util.concurrent.atomic</code> 包下的原子类（如 <code>AtomicInteger</code>）。</li>\n</ul>\n<p><strong>③ 有序性（Ordering）</strong></p>\n<ul>\n<li><strong>定义</strong>：程序执行的顺序是否按照代码的先后顺序执行。在单线程内看，所有操作都是有序的；但在多线程中，由于指令重排序的存在，观察另一个线程的代码执行通常是无序的。</li>\n<li><strong>解决手段</strong>：<code>volatile</code>（通过内存屏障禁止重排序）、<code>synchronized</code>、JMM 提供的 <strong>Happens-Before 规则</strong>。</li>\n</ul>\n<h3>4. Happens-Before 规则（JMM 的核心承诺）</h3>\n<p>JMM 定义了 <strong>Happens-Before（先行发生）</strong> 原则：如果操作 A Happens-Before 操作 B，那么操作 A 产生的影响（修改变量等）就能被操作 B <strong>绝对感知到</strong>。</p>\n<p>常见的标准规则包括：</p>\n<ol>\n<li><strong>程序顺序规则</strong>：在一个线程内，书写在前面的代码操作 Happens-Before 书写在后面的操作。</li>\n<li><strong>锁规则（Unlock / Lock）</strong>：对一个锁的 <code>unlock()</code> 操作 Happens-Before 后续对同一个锁的 <code>lock()</code> 操作。</li>\n<li><strong>volatile 变量规则</strong>：对一个 <code>volatile</code> 变量的写操作 Happens-Before 后续对这个变量的读操作。</li>\n<li><strong>线程启动规则</strong>：<code>Thread.start()</code> 方法 Happens-Before 该线程 <code>run()</code> 中的任何动作。</li>\n<li><strong>传递性</strong>：如果 A Happens-Before B，且 B Happens-Before C，那么 A Happens-Before C。</li>\n</ol>\n<h3>5. 易混淆概念澄清：JMM vs JVM 运行时数据区</h3>\n<ul>\n<li><strong>JMM（Java 内存模型）</strong>：是一个<strong>逻辑上的规范/抽象概念</strong>，关注的是<strong>多线程并发下的变量读写与同步机制</strong>（划分为主内存与工作内存）。</li>\n<li><strong>JVM 堆/栈/方法区（运行时数据区）</strong>：是 <strong>JVM 具体的物理内存划分实现</strong>（如堆存对象、栈存局部变量），属于物理内存模型的范畴。两者处于不同的层次。主内存和工作内存数据都在 RAM 里面，但最热的数据会被 CPU 缓存/寄存器 临时暂存。</li>\n</ul>",
+    "process": null,
+    "list": [],
+    "qs": [],
+    "view": "jvm",
+    "terms": [],
+    "table": null,
+    "html": true
+  },
+  "heap": {
+    "title": "堆；堆和栈的区别",
+    "tag": "JVM Q5",
+    "body": "堆：线程共享，存对象实例，GC 管理，空间大、速度相对慢，OOM 典型区。\n栈：线程私有，存栈帧/局部变量（基本类型和引用），方法结束自动弹出，速度快，溢出是 SOF。\n对象本身在堆，引用在栈（或堆里别的对象字段里）。逃逸分析可能把未逃逸对象栈上分配或标量替换，这是优化而非模型改变。\n堆分代是为了 GC 效率：朝生夕死的对象在年轻代用复制算法很快清掉。",
+    "process": null,
+    "list": [
+      "面试对比：生命周期、是否共享、溢出类型、存放内容"
+    ],
+    "qs": [],
+    "view": "jvm",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "stack": {
+    "title": "虚拟机栈",
+    "tag": "JVM · 线程私有",
+    "body": "每个线程创建时分配。每次方法调用压一个栈帧，返回则弹出。局部变量表放 this、参数、局部变量。\n-Xss 设栈大小。递归无出口、循环调用会 SOF。栈帧过大（巨大局部数组）也会快满。\n栈可以固定或动态扩，动态扩失败表现为 OOM 而不是 SOF。",
+    "process": null,
+    "list": [
+      "SOF 先查业务递归，不要一上来加 -Xss"
+    ],
+    "qs": [],
+    "view": "jvm",
+    "terms": [
+      [
+        "虚拟机栈",
+        "每个 Java 线程一块私有内存，专给 Java 方法用。调方法就压栈帧，返回就弹出。存的是基本类型值和对象引用，对象本体仍在堆上。"
+      ],
+      [
+        "栈帧",
+        "一次方法调用对应一帧：局部变量表、操作数栈、动态链接、返回地址。"
+      ],
+      [
+        "虚拟机栈引用",
+        "栈帧里指向堆对象的那些引用（this、参数、局部变量、运算中间结果）。它们是最常见的 GC Root：方法还在跑，对象就还活着。"
+      ],
+      [
+        "局部变量表",
+        "栈帧里放 this、方法参数、方法内局部变量的槽位。引用类型槽位就是虚拟机栈引用。"
+      ],
+      [
+        "-Xss",
+        "单个线程虚拟机栈大小。太小容易 SOF，太大则线程一多吃内存。生产先查递归，不要一上来加。"
+      ]
+    ],
+    "table": null,
+    "html": false
+  },
+  "pc": {
+    "title": "程序计数器",
+    "tag": "JVM · 线程私有",
+    "body": "记录正在执行的字节码指令地址。多线程切换后靠它恢复。执行 native 时 PC 值为空（undefined）。\n这块区域不会抛 OutOfMemoryError。",
+    "process": null,
+    "list": [
+      "唯一不 OOM 的运行时区"
+    ],
+    "qs": [],
+    "view": "jvm",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "metaspace": {
+    "title": "方法区 / 永久代 / 元空间；JDK8 之后的变动",
+    "tag": "JVM Q15 / Q25",
+    "body": "方法区存类信息、常量、静态变量、即时编译代码。逻辑上属于线程共享。\nPermGen（Permanent Generation，永久代）是 JDK7 及以前方法区的实现，用来放几乎不会频繁回收的「类级别」数据：类元数据（字段、方法、字节码结构）、静态变量、运行时常量池；JDK7 之前字符串常量池也在这里（JDK7 已挪到堆）。\n永久代在堆上划了一块，用 -XX:PermSize / -XX:MaxPermSize 限制。动态代理、热部署不断生成新类时涨满，就会 java.lang.OutOfMemoryError: PermGen space。\nJDK8 删掉永久代，改成 Metaspace（元空间）：类元数据放到本地内存，不再占 Java 堆；默认只受本机内存限制，可用 -XX:MaxMetaspaceSize 封顶；字符串常量池在堆里，不在元空间。\n元空间不是无限到不设防：-XX:MetaspaceSize 是第一次 GC 阈值。动态代理/热部署生成大量类时仍会 Metaspace OOM。\n永久代会 GC（卸载无用类、常量），元空间同样可以卸载类，条件苛刻：该类加载器必须回收。\n面试别再说 JDK8 还有 PermGen；老资料里的 PermGen OOM，对应现在就是 Metaspace OOM。",
+    "process": null,
+    "list": [
+      "别再说 JDK8 还有 PermGen",
+      "MaxMetaspaceSize 建议生产设置上限"
+    ],
+    "qs": [],
+    "view": "jvm",
+    "terms": [
+      [
+        "PermGen / 永久代",
+        "JDK7 及以前方法区的实现，在堆上划一块存类元数据、静态变量、运行时常量池。参数 PermSize / MaxPermSize。JDK8 删除。"
+      ],
+      [
+        "方法区",
+        "JVM 规范里的逻辑区域：线程共享，存类信息、常量、静态变量、JIT 代码。永久代、元空间都是它的落地实现。"
+      ],
+      [
+        "Metaspace / 元空间",
+        "JDK8+ 用本地内存放类元数据，不占 Java 堆。默认受本机内存限制，MaxMetaspaceSize 做硬顶。"
+      ],
+      [
+        "类元数据",
+        "某个 Class 在 JVM 里的结构描述：字段表、方法表、字节码、常量池引用等。不是业务 new 出来的实例，实例在堆上。"
+      ],
+      [
+        "字符串常量池",
+        "intern 后的 String 存放处。JDK7 起在堆里，不在永久代/元空间。"
+      ],
+      [
+        "PermGen space OOM",
+        "永久代满了。JDK8 对应消息变成 Metaspace。先查动态类和 ClassLoader 泄漏，不要只加 MaxPermSize。"
+      ]
+    ],
+    "table": null,
+    "html": false
+  },
+  "gc": {
+    "title": "GC 垃圾回收完整流程",
+    "tag": "JVM 核心",
+    "body": "垃圾回收自动回收「不可能再被使用」的对象，避免手动 free。判定用可达性分析：从 GC Roots 出发能走到的对象存活，否则可回收。GC Roots 包括：虚拟机栈引用、本地方法栈 JNI 引用、方法区静态变量和常量引用、同步锁持有的对象、JMX/代码缓存等 JVM 内部引用。\n引用计数法因循环引用已不用（两个对象互相引用计数永远不为 0）。\n可回收对象会先执行 finalize（至多一次），若在 finalize 里重新被 Root 引用则可「复活」，但不要依赖 finalize。\n分代假说：大部分对象朝生夕死；活得越久越可能继续活。因此堆分年轻代和老年代，用不同算法。",
+    "process": "【判定】\nGC Roots 深度遍历 → 不可达对象标记为垃圾\n  （必要时跑 finalize 队列，可能复活一次）\n\n【年轻代 Minor GC / Young GC】\n1. 新对象优先在 Eden 分配（TLAB 是线程本地缓冲，减少堆锁）\n2. Eden 满 → STW → Minor GC\n3. Eden + From Survivor 中存活对象复制到 To Survivor\n   - 年龄 +1\n   - 年龄 ≥ MaxTenuringThreshold（默认 15）→ 晋升老年代\n   - 存活对象体积超过 Survivor 一半（动态年龄）也可提前晋升\n   - 大对象（-XX:PretenureSizeThreshold）直接进老年代\n4. 清空 Eden 和 From，From/To 互换\n5. 若 To 放不下 → 分配担保，直接进老年代；担保失败则升级为 Full GC\n\n【老年代 Full GC / Major GC】\n触发（常见）：\n- 老年代空间不足\n- Minor GC 前晋升担保失败 / Promotion Failed\n- 元空间不足\n- CMS Concurrent Mode Failure\n- System.gc()（建议生产禁用显式 GC）\n- 老年代碎片无法填大对象\n过程：STW 更长，标记整堆存活对象，再清除或整理压缩。\nG1 还有 Mixed GC：回收年轻代 + 部分老年代 Region。\n\n【算法怎么配到分代】\n- 年轻代：复制算法（Survivor 空一半作 To）\n- 老年代：标记-清除（CMS）或标记-整理（Serial Old / Parallel Old）\n- G1：Region + 复制存活对象到空 Region，可整理碎片\n\n【常见收集器】\nSerial / Serial Old：单线程，Client 或小堆\nParallel Scavenge / Parallel Old：吞吐优先，JDK8 默认常是这一对\nCMS：老年代并发标记清除，低停顿，碎片多，JDK9 废弃\nG1：Region，可设停顿目标，JDK9+ 默认\nZGC / Shenandoah：超低停顿，大堆\n\n【和业务的关系】\n频繁 Minor 不一定有问题；频繁 Full GC 要查泄漏、晋升过快、元空间、堆偏小。\n先用 GC 日志 + MAT 证据，再改 -Xms/-Xmx/-XX:NewRatio/收集器。",
+    "list": [
+      "GC Roots：栈帧引用、静态变量、常量、JNI、锁对象等",
+      "不用引用计数，因为循环引用",
+      "Eden → Survivor 复制 → 晋升老年代 → Full GC",
+      "收集器实现见并列节点「G1」",
+      "Minor 快、频繁；Full 慢，要避免",
+      "finalize 不要用",
+      "G1 Mixed ≠ 传统 Full，但 Full 仍可能发生"
+    ],
+    "qs": [],
+    "view": "jvm",
+    "terms": [
+      [
+        "JNI / Java Native Interface",
+        "Java 调 C/C++ 的桥梁。native 方法里用 NewGlobalRef 等拿到的 Java 对象，算本地方法栈上的 GC Root，native 不释放则 Java 侧永远收不掉。堆外内存、.so/.dll 也常走 JNI。"
+      ],
+      [
+        "JMX / Java Management Extensions",
+        "JVM 自带的管理和监控框架。把线程、GC、内存、类加载等暴露成 MBean，jconsole、VisualVM、Micrometer 都连它。MBean 注册的对象也是 JVM 内部引用，会作为 GC Root，注销前对应对象不会被回收。"
+      ],
+      [
+        "GC Roots",
+        "可达性分析的起点。从这些引用出发走得到的对象存活。包括：栈帧局部变量、静态变量、常量、JNI 本地引用、锁持有的对象、JMX/代码缓存等 JVM 内部引用。"
+      ],
+      [
+        "虚拟机栈引用",
+        "当前正在执行的 Java 方法里，栈帧局部变量表、操作数栈上的对象引用。方法没返回前这些引用是 GC Root，对象在堆里不会被回收；方法返回栈帧弹出，引用没了，对象才可能被 GC。"
+      ],
+      [
+        "Survivor 复制",
+        "年轻代用复制算法回收：Eden 满了做 Minor GC，把 Eden + From Survivor 里还活着的对象拷到 To Survivor，然后清空 Eden 和 From，From/To 角色对调。活着的才搬，垃圾直接丢弃，所以年轻代几乎没有碎片。"
+      ],
+      [
+        "Eden",
+        "年轻代里放新生对象的区。大多数对象朝生夕死，第一次 Minor GC 就死在这里，根本不会进 Survivor。"
+      ],
+      [
+        "Survivor / From / To",
+        "年轻代两块对等的存活区，同一时刻只有一块有数据（From），另一块空着当复制目的地（To）。默认 Eden:From:To ≈ 8:1:1（-XX:SurvivorRatio=8）。"
+      ],
+      [
+        "年龄 / 晋升",
+        "每在 Survivor 里活过一次 Minor GC，对象年龄 +1。达到 MaxTenuringThreshold（默认 15）或 To 里同龄对象太多，就复制进老年代，不再在 Survivor 之间来回搬。"
+      ],
+      [
+        "STW / Stop-The-World",
+        "GC 期间暂停所有业务线程，只让垃圾收集器跑。应用这段时间完全卡住，表现为接口超时、RT 尖刺。Minor GC 也 STW，只是通常很短；Full GC 的 STW 才是大头。"
+      ],
+      [
+        "CMS / Concurrent Mark Sweep",
+        "老年代收集器：大部分标记、清除和业务线程并发，目标是把 STW 压短。算法是标记-清除，所以会碎片；并发失败（Concurrent Mode Failure）会退化成 Serial Old 的很长 STW。JDK9 废弃，JDK14 删除，现在多用 G1/ZGC。"
+      ],
+      [
+        "G1 / Garbage-First",
+        "JDK9+ 默认收集器。堆切成许多等大 Region，按「回收收益」优先清垃圾最多的 Region，并尽量守住停顿目标 MaxGCPauseMillis。回收时把存活对象复制到空 Region，所以能整理碎片，这是相对 CMS 的关键优势。"
+      ],
+      [
+        "Region",
+        "G1 把堆划成上千块等大区域（1～32MB）。每块可当 Eden、Survivor、Old 或 Humongous（大对象）。年轻代、老年代不再是两块连续大内存，而是 Region 的逻辑集合。"
+      ],
+      [
+        "Mixed GC",
+        "G1 在回收全部年轻代 Region 的同时，再挑一部分垃圾多的老年代 Region 一起回收。不是传统 Full GC；只有 Mixed 跟不上或并发标记失败时，G1 仍可能退回整堆 Full GC。"
+      ],
+      [
+        "MaxGCPauseMillis",
+        "G1 的停顿目标（默认 200ms）。是软目标不是硬保证：G1 按这个预算决定一次回收多少 Region。设太小会回收不完、堆涨；设太大停顿变长。收集器细节见并列节点「G1」。"
+      ],
+      [
+        "并发标记",
+        "G1/CMS 能并发的部分主要是「找出哪些对象还活着」。标记只读引用、打标记位，不搬对象，所以可以和业务线程同时跑。真正复制/整理对象地址必须 STW。"
+      ],
+      [
+        "写屏障 / SATB",
+        "并发时业务可能改引用，收集器会漏标或错标。G1 用 SATB（Snapshot-At-The-Beginning）：在写屏障里，字段被覆盖前把旧引用记进日志，保证标记开始那一刹那活着的对象不会漏。代价是可能多标一点垃圾（浮动垃圾），下次再收。"
+      ]
+    ],
+    "table": null,
+    "html": false
+  },
+  "g1": {
+    "title": "G1 收集器",
+    "tag": "JVM · 与 GC 流程并列",
+    "body": "G1（Garbage-First）是收集器实现，和「GC 判定/分代流程」不是同一层：GC 节点讲怎么判断垃圾、Eden→Survivor→老年代；G1 讲 HotSpot 怎么把这些步骤落到 Region 上。\nJDK9 起默认，官方指定的 CMS 后继。堆切成许多等大 Region，并发标记统计每块垃圾量，STW 时优先清垃圾最多的 Region（所以叫 Garbage-First），把存活对象复制到空 Region，因而能整理碎片。\n停顿目标 MaxGCPauseMillis（默认 200ms）是软目标。Young GC 收年轻代 Region；Mixed GC 再捎上若干老年代 Region；只有 Mixed 跟不上才退化 Full GC。\n能并发的是标记（不搬家 + SATB 写屏障）；复制仍要短 STW。",
+    "process": "GC 流程（判定、分代、Minor/Full）  ||  收集器实现\n                                      ├─ G1（JDK9+ 默认）\n                                      ├─ CMS（JDK14 删除）\n                                      └─ Parallel / ZGC / Shenandoah\n\nG1 堆：一串 Region（Eden / Survivor / Old / Humongous）\n\n【并发标记】只打标、不搬对象，可与业务并行\n  写屏障 SATB：赋值前记下旧引用，防止漏标\n\n【Young GC】STW，回收年轻代 Region\n【Mixed GC】STW + 停顿预算，年轻代 + 垃圾多的老年代 Region\n【Full GC】退化，整堆，应避免\n\n参数：-XX:+UseG1GC -XX:MaxGCPauseMillis=200",
+    "list": [
+      "和 GC 节点分工：流程 vs 收集器",
+      "JDK9 默认，CMS 的后继",
+      "Region + 复制 → 可整理碎片",
+      "并发的是标记，搬家仍 STW",
+      "日常靠 Mixed，不是靠 Full"
+    ],
+    "qs": [],
+    "view": "jvm",
+    "terms": [
+      [
+        "G1 / Garbage-First",
+        "垃圾优先收集器。按 Region 垃圾收益决定先收哪块，并尽量守住停顿预算。JDK9+ 默认。"
+      ],
+      [
+        "Region",
+        "G1 把堆划成等大块（1～32MB）。每块可当 Eden、Survivor、Old 或 Humongous。年轻代/老年代是 Region 的逻辑集合，不是两块连续大内存。"
+      ],
+      [
+        "Mixed GC",
+        "G1 清老年代的日常手段：年轻代 Region + 若干垃圾多的老年代 Region。不是传统 Full GC。"
+      ],
+      [
+        "SATB / 写屏障",
+        "并发标记时业务会改引用。G1 在字段赋值前把旧引用记入队列，保证开始快照里活着的对象不会漏标。"
+      ],
+      [
+        "MaxGCPauseMillis",
+        "停顿软目标，默认 200ms。G1 按预算决定一次回收多少 Region，不是硬保证。"
+      ]
+    ],
+    "table": null,
+    "html": false
+  },
+  "minor": {
+    "title": "Minor GC 何时发生",
+    "tag": "JVM Q6 / Q19",
+    "body": "Eden 空间不足以分配新对象时触发。只扫描年轻代（加上从老年代指向年轻代的记忆集/卡表）。采用复制算法，存活对象进 Survivor 或晋升。\n停顿一般短，但若存活率突然升高（缓存预热、流量尖峰）复制成本会上去，也可能因担保失败牵连 Full GC。\n对象优先 Eden；大对象和长期存活对象不走完 15 次年龄也会进老年代。",
+    "process": null,
+    "list": [
+      "看 GC 日志 Young 的 pause 和晋升量"
+    ],
+    "qs": [],
+    "view": "jvm",
+    "terms": [
+      [
+        "Survivor 复制",
+        "Minor GC 的核心动作：把 Eden+From 中存活对象拷到空的 To，清空原区，From/To 互换。不是把整块年轻代 memcpy，只搬还活着的对象。"
+      ],
+      [
+        "复制算法",
+        "找到存活对象，搬到另一块连续空间，原区域整块丢弃。年轻代存活率低，搬的少、又无碎片，所以用它；老年代存活率高，搬太贵，一般不用整区复制。"
+      ]
+    ],
+    "table": null,
+    "html": false
+  },
+  "fullgc": {
+    "title": "Full GC 何时发生；什么时候会触发 FullGC",
+    "tag": "JVM Q6 / Q19",
+    "body": "整堆（年轻代+老年代+方法区/元空间）回收，STW 长。\n常见触发：老年代不足；Minor GC 时晋升对象比老年代剩余空间大且担保失败；元空间扩到阈值；CMS 并发失败；System.gc()；堆碎片无法安置大对象；jmap -dump 等诊断操作也可能引发。\n频繁 Full GC 优先查：泄漏（集合没清、ThreadLocal、监听器）、年轻代过小导致过早上老年代、Survivor 太小、大对象太多、元空间类泄漏。\n不要把每次 Full GC 都当正常。",
+    "process": null,
+    "list": [
+      "生产打印 -Xlog:gc* 或 -XX:+PrintGCDetails",
+      "先证据后调参"
+    ],
+    "qs": [],
+    "view": "jvm",
+    "terms": [
+      [
+        "STW / Stop-The-World",
+        "Full GC 时整堆标记/整理，业务线程全部暂停，停顿往往比 Minor GC 长一个数量级。"
+      ],
+      [
+        "CMS Concurrent Mode Failure",
+        "CMS 还在并发清理，老年代已经装不下晋升对象。只能停世界，用 Serial Old 整堆回收，STW 会突然变得很长。"
+      ],
+      [
+        "G1 Mixed GC",
+        "G1 日常清老年代的方式：Young + 若干 Old Region，有停顿预算。跟传统「整堆 Full GC」不是一回事；G1 日志里出现 Full GC 才是要警惕的退化。"
+      ]
+    ],
+    "table": null,
+    "html": false
+  },
+  "gc-algo": {
+    "title": "16、垃圾收集算法",
+    "tag": "JVM Q16",
+    "body": "标记-清除：标记存活，清除其余。快但碎片多，后续大对象可能被迫 Full GC。CMS 用它。\n复制：把存活对象打到另一块，然后清空原区。无碎片，代价是浪费一半空间。年轻代 Eden+两 Survivor 实际浪费的是一块较小 Survivor。\n标记-整理：标记后把存活对象向一端滑动，再清边界外。无碎片，移动对象成本高。老年代 Serial Old/Parallel Old。\n分代收集：按寿命用不同算法，见 GC 完整流程。\n增量/并发：把 STW 切碎或与用户线程并发标记，降低停顿，增加实现复杂度（漏标要用写屏障、SATB、卡表）。",
+    "process": null,
+    "list": [
+      "讲算法一定要落到「哪一代用哪个」"
+    ],
+    "qs": [],
+    "view": "jvm",
+    "terms": [
+      [
+        "复制算法",
+        "只拷存活对象到另一块，再清空原区。无碎片，代价是预留一块空区。年轻代 Survivor 复制就是它。"
+      ],
+      [
+        "Survivor 复制",
+        "年轻代的复制算法落地：两块 Survivor 轮流当 To，避免真的浪费一半年轻代；浪费的只是较小的那块 Survivor。"
+      ],
+      [
+        "STW / Stop-The-World",
+        "停掉所有用户线程做 GC。复制、整理都要改对象地址，通常必须 STW；CMS 把耗时长的标记尽量并发掉，只留短暂的初始标记、重新标记停顿。"
+      ],
+      [
+        "CMS / Concurrent Mark Sweep",
+        "并发标记-清除。Sweep 是原地清垃圾，不搬对象，所以碎片多。Concurrent 指和用户线程一起跑，不是「完全不停顿」。"
+      ],
+      [
+        "G1 / Garbage-First",
+        "垃圾优先：每次 STW 优先回收「垃圾占比高」的 Region，用复制把存活对象搬到空 Region，兼顾停顿和碎片。JDK9 起默认，官方指定的 CMS 后继。"
+      ],
+      [
+        "写屏障",
+        "编译器在对象字段赋值前后插入的一小段代码。G1 靠它把「即将被覆盖的旧引用」记下来（SATB），这样并发标记才不会漏掉还活着的对象。"
+      ]
+    ],
+    "table": null,
+    "html": false
+  },
+  "reach": {
+    "title": "14、如何判断对象可以被回收",
+    "tag": "JVM Q14",
+    "body": "可达性分析：GC Roots 不可达则可回收。引用计数因循环引用不用。\n还要看引用类型：软引用内存不够才清；弱引用下次 GC 清；虚引用只用于跟踪。\n即使不可达，finalize 里可能复活一次，所以真正回收可能在两次标记之后。类卸载还要求加载器可回收且无反射引用。",
+    "process": null,
+    "list": [
+      "答这题把 GC Roots 列全"
+    ],
+    "qs": [],
+    "view": "jvm",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "classload": {
+    "title": "类加载与卸载；双亲委派；加载 class 的原理",
+    "tag": "JVM Q3 / Q10 / Q12 / Q23",
+    "body": "生命周期：加载 → 验证 → 准备（静态字段零值）→ 解析（符号变直接引用，可推迟）→ 初始化（<clinit>）→ 使用 → 卸载。\n加载：按全限定名找字节流，生成 Class 对象。可以是文件、网络、动态生成。\n类加载器链：自定义 ClassLoader → 应用类加载器 App（classpath）→ 扩展/平台类加载器 → 启动类加载器 Bootstrap（加载 rt.jar / java.base，C++ 实现，父是 null）。\n双亲委派：类加载器接到加载请求时，先让父加载器试，自己最后才动手。\n1. 自己先问：这个类是不是已经加载过了？加载过就直接返回。\n2. 没有则交给父加载器，父再交给它的父，一直到 Bootstrap。\n3. 父说「我找不到」，子加载器才自己去读 .class 并定义这个类。\n所以 java.lang.String 永远由 Bootstrap 加载，classpath 里再放一个同名类也替不掉。同一份全限定名，由同一个加载器加载才算同一个类。\n为什么：核心类不被替换（安全）；类只加载一次，避免冲突。\n会打破的场景：SPI（ServiceLoader、JDBC 驱动）、热部署、OSGi、Tomcat 每个 WebApp 一个加载器。打破时通常是子加载器加载了接口，再反向让父去加载实现，或子优先于父。\n名字叫「双亲」，实现上只有一个 parent 指针，不是两个父母。\n卸载：Class 对象无引用、类加载器无引用、无任何实例，GC 才可能卸载。Bootstrap 加载的类通常不卸载。",
+    "process": "加载 → 验证 → 准备 → 解析 → 初始化 → 使用 → 卸载\n\n双亲委派（先上后下）\n自定义 ClassLoader\n    ↑ 父\n应用类加载器 App（classpath）\n    ↑ 父\n扩展/平台类加载器\n    ↑ 父\n启动类加载器 Bootstrap（父为 null）\n\n请求：自己缓存？→ 委派父 → 父找不到才自己加载",
+    "list": [
+      "初始化触发：new、反射、主类、子类初始化导致父类先初始化、接口默认方法等",
+      "打破双亲委派要能举 SPI / Tomcat"
+    ],
+    "qs": [],
+    "view": "jvm",
+    "terms": [
+      [
+        "双亲委派",
+        "加载请求先交给 parent，父链都找不到才自己加载。保证核心类由 Bootstrap 加载，同类只加载一次。实现上只有一个 parent，不是两个父母。"
+      ],
+      [
+        "Bootstrap / 启动类加载器",
+        "C++ 实现，加载 JDK 核心类（rt.jar / java.base）。Java 里 getParent() 为 null。它加载的类基本不卸载。"
+      ],
+      [
+        "AppClassLoader / 应用类加载器",
+        "加载 classpath / 应用自己的类。日常业务类默认走它。"
+      ],
+      [
+        "全限定名 + 加载器",
+        "JVM 认定「是不是同一个类」看这两个。不同 WebApp 加载器各自加载同名类，互相不是一个 Class。"
+      ],
+      [
+        "SPI",
+        "ServiceLoader 机制：接口在核心库（父加载器），实现在应用 classpath（子加载器）。要让父去用子加载的实现，必须打破或线程上下文加载器。JDBC 驱动是典型例子。"
+      ],
+      [
+        "线程上下文类加载器 TCCL",
+        "Thread 上可设的 ClassLoader，SPI 常用它从 App 加载实现类，绕过「父不能看见子」的限制。"
+      ]
+    ],
+    "table": null,
+    "html": false
+  },
+  "obj-alloc": {
+    "title": "9、对象分配规则",
+    "tag": "JVM Q9",
+    "body": "优先 Eden（TLAB）。太大的对象直接老年代。长期存活（年龄阈值或 Survivor 动态年龄）晋升老年代。Eden 不够先 Minor GC，仍不够走担保进老年代。",
+    "process": null,
+    "list": [
+      "和 Minor GC 流程是同一条链"
+    ],
+    "qs": [],
+    "view": "jvm",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "obj-create": {
+    "title": "11、Java 对象创建过程",
+    "tag": "JVM Q11",
+    "body": "1. new 指令，检查类是否已加载、解析、初始化。2. 分配内存：指针碰撞或空闲列表，并发用 CAS 或 TLAB。3. 内存零值初始化（保证字段默认值）。4. 设置对象头：标记字、类型指针、数组长度。5. 执行 <init> 构造器。\n对象头 + 实例数据 + 对齐填充。开启压缩指针后类型指针 4 字节。",
+    "process": null,
+    "list": [
+      "问「对象在内存长什么样」答对象结构"
+    ],
+    "qs": [],
+    "view": "jvm",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "obj-struct": {
+    "title": "13、简述 Java 的对象结构",
+    "tag": "JVM Q13",
+    "body": "对象头 Mark Word（哈希、分代年龄、锁状态）+ Klass Pointer + 数组长度（数组对象）+ 实例字段 + 对齐到 8 字节。\n锁升级信息就在 Mark Word：无锁 → 偏向 → 轻量 → 重量。",
+    "process": null,
+    "list": [
+      "和 synchronized 底层是同一块内存"
+    ],
+    "qs": [],
+    "view": "jvm",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "perm-gc": {
+    "title": "15、JVM 的永久代中会发生垃圾回收么",
+    "tag": "JVM Q15",
+    "body": "会。永久代回收：废弃常量、无用类。条件严格所以频率低。JDK8 元空间同样可以卸载类。不要认为方法区从不 GC。",
+    "process": null,
+    "list": [
+      "类泄漏表现为元空间只增不减"
+    ],
+    "qs": [],
+    "view": "jvm",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "tune": {
+    "title": "17 / 20 / 27、调优命令、思路、启动参数",
+    "tag": "JVM Q17 / Q20 / Q27",
+    "body": "命令：jps 列进程；jstat -gcutil 看各区比例和 GC 次数；jmap -heap / -dump 看堆、出 dump；jstack 看线程；jinfo 看/改参数。\n可视化：JMC、VisualVM、Arthas、MAT 分析 dump。\n思路：先定义问题（Full GC？延迟？OOM？）→ 留日志和 dump → 看是泄漏还是容量 → 再改堆大小或收集器。不要无证据加 -Xmx。\n启动：java -Xms4g -Xmx4g -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+HeapDumpOnOutOfMemoryError -Xlog:gc*:file=gc.log。\nXms=Xmx 避免运行时扩堆停顿。",
+    "process": null,
+    "list": [
+      "HeapDumpOnOutOfMemoryError 生产建议打开"
+    ],
+    "qs": [],
+    "view": "jvm",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "tune-tool": {
+    "title": "18、调优工具",
+    "tag": "JVM Q18",
+    "body": "JDK 自带：jps/jstat/jmap/jstack/jinfo/jcmd、JMC、JConsole、VisualVM。\n第三方：Arthas 在线 watch/profiler，MAT/JProfiler 离线分析，GCEasy 看 GC 日志，async-profiler 看 CPU/分配。\n选工具看能不能在生产安全使用（jmap dump 会 STW）。",
+    "process": null,
+    "list": [
+      "生产优先低开销：jstat、Arthas、JFR"
+    ],
+    "qs": [],
+    "view": "jvm",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "oom-handle": {
+    "title": "24、遇到 OutOfMemory 怎么处理",
+    "tag": "JVM Q24",
+    "body": "保留现场：heap dump、GC 日志、线程栈、业务峰值。按错误信息分型（heap/metaspace/direct/native thread）。\nheap：MAT 看 Dominator Tree、泄漏路径（集合、缓存、监听器、未关流）。\nmetaspace：查动态类生成、热部署。\ndirect：查 Netty/NIO 是否 release。\nnative thread：查线程池是否无界、是否线程泄漏。\n收获：监控各区水位、限制线程池、缓存设上限、显式关闭资源。",
+    "process": null,
+    "list": [
+      "先分型再分析，不要一律加内存"
+    ],
+    "qs": [],
+    "view": "jvm",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "jdk8-meta": {
+    "title": "25、JDK8 之后 Perm Space 变动；MetaSpace 默认无限吗",
+    "tag": "JVM Q25",
+    "body": "永久代 PermGen 移除，元空间 Metaspace 用本地内存放类元数据，不再占 Java 堆。\n默认 MaxMetaspaceSize 很大（可视为受本机限制），不是「不会 OOM」。应用类多或 ClassLoader 泄漏时仍爆。\n用 MetaspaceSize 作为第一次 GC 阈值，MaxMetaspaceSize 做硬顶。\n老资料里的 PermGen space，对应现在的 Metaspace OOM。细节见「方法区 / 永久代 / 元空间」节点。",
+    "process": null,
+    "list": [
+      "见「元空间」节点",
+      "生产给 MaxMetaspaceSize 封顶"
+    ],
+    "qs": [],
+    "view": "jvm",
+    "terms": [
+      [
+        "PermGen / 永久代",
+        "JDK7 及以前方法区实现，在堆上。JDK8 删除，换成元空间。"
+      ],
+      [
+        "Metaspace",
+        "JDK8+ 本地内存中的类元数据区。默认几乎只受本机内存限制，仍可能 OOM。"
+      ]
+    ],
+    "table": null,
+    "html": false
+  },
+  "jvm-args": {
+    "title": "26、跟 JVM 内存相关的核心参数",
+    "tag": "JVM Q26",
+    "body": "-Xms 初始堆；-Xmx 最大堆；-Xmn 年轻代；-XX:NewRatio 老/年轻比；-XX:SurvivorRatio Eden/Survivor；-Xss 栈；-XX:MetaspaceSize / MaxMetaspaceSize；-XX:MaxDirectMemorySize；\n收集器：-XX:+UseG1GC / UseZGC；G1 -XX:MaxGCPauseMillis；\n诊断：-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath= -Xlog:gc*。",
+    "process": "堆：-Xms = -Xmx\n年轻代：-Xmn 或 NewRatio / SurvivorRatio\n栈：-Xss\n元空间：MetaspaceSize / MaxMetaspaceSize\n收集器：UseG1GC + MaxGCPauseMillis",
+    "list": [],
+    "qs": [],
+    "view": "jvm",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "thread": {
+    "title": "1 / 26、实现多线程的方法；线程程序进程",
+    "tag": "并发 Q1",
+    "body": "在 Java 中，实现 Runnable 指的是编写一个类，让它实现 java.lang.Runnable 接口，并重写其中的 run() 方法，用于定义需要在独立线程中执行的任务逻辑。\n\n这是 Java 中创建多线程的两种最基础方式之一（另一种是继承 Thread 类）。\n\n1. 代码怎么写？\n\n① 标准实现方式（类实现接口）\n- 实现 Runnable 接口\n- 创建任务对象\n- 将任务交给 Thread 对象，并启动线程\n\n② 现代常用方式（Lambda 表达式 / 匿名内部类）\n因为 Runnable 是一个函数式接口（只有一个抽象方法 run()），在实际开发中通常不需要单独写一个类，而是直接使用 Lambda 表达式。\n\n2. 为什么要「实现 Runnable」而不是「继承 Thread」？\n\n在 Java 面试和实际开发中，更推荐实现 Runnable 接口，原因主要有三点：\n\n1. 避免单继承局限性：Java 只支持单继承。如果你的类继承了 Thread，就无法再继承其他父类；而实现了 Runnable 接口，该类依然可以继承其他类。\n2. 任务与线程解耦：Runnable 表示的是任务（Task），而 Thread 表示的是执行任务的载体/工人（Worker）。将任务和线程解耦，代码结构更清晰。\n3. 适合线程池复用：Runnable 可以直接提交给线程池（如 ExecutorService），让现有的线程重复利用来执行该任务，节省频繁创建和销毁线程的开销；而 Thread 对象则不方便被直接放入线程池复用。\n\n3. 核心总结\n\n- 本质：定义一个「可运行的任务」。\n- 区别：Runnable 只负责定义干什么（run() 方法内写逻辑），不负责怎么干（需要传入 Thread 或提交给线程池来启动）。\n\n进程是资源单位，线程是调度单位，见基础篇 Q26。",
+    "process": "① 标准实现方式（类实现接口）\n\n// 1. 实现 Runnable 接口\npublic class MyTask implements Runnable {\n    @Override\n    public void run() {\n        // 在这里编写需要多线程执行的代码\n        System.out.println(\"当前线程: \" + Thread.currentThread().getName() + \" 正在执行任务\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        // 2. 创建任务对象\n        MyTask task = new MyTask();\n\n        // 3. 将任务交给 Thread 对象，并启动线程\n        Thread thread = new Thread(task);\n        thread.start();\n    }\n}\n\n② 现代常用方式（Lambda 表达式 / 匿名内部类）\n\npublic class Main {\n    public static void main(String[] args) {\n        // 使用 Lambda 快速实现 Runnable 并启动线程\n        Thread thread = new Thread(() -> {\n            System.out.println(\"使用 Lambda 运行线程: \" + Thread.currentThread().getName());\n        });\n        thread.start();\n    }\n}",
+    "list": [
+      "两种最基础方式：继承 Thread，或实现 java.lang.Runnable",
+      "Runnable 是任务，Thread 是工人",
+      "start() 才起线程"
+    ],
+    "qs": [],
+    "view": "concurrent",
+    "terms": [
+      [
+        "java.lang.Runnable",
+        "任务接口，唯一抽象方法 void run()。实现多线程就是实现它并重写 run，再交给 Thread 或线程池。函数式接口，可用 Lambda。"
+      ],
+      [
+        "run()",
+        "任务逻辑。谁调用它，就在哪个线程执行。要并行必须经 Thread.start() 或线程池。"
+      ],
+      [
+        "new Thread(task).start()",
+        "把 Runnable 交给 Thread 这个工人，start 向 JVM 登记新线程后去执行 task.run()。"
+      ]
+    ],
+    "table": null,
+    "html": false
+  },
+  "stop-thread": {
+    "title": "2、如何停止一个正在运行的线程",
+    "tag": "并发 Q2",
+    "body": "不要用 Thread.stop（锁会释放在不确定点）。正确做法：协作式取消。设 volatile boolean / 用 interrupt：任务循环判断 interrupted() 或 isInterrupted()，阻塞在 sleep/wait/join 会抛 InterruptedException，捕获后保留中断状态并退出。\n线程池用 shutdown（等任务完）或 shutdownNow（interrupt 工作线程）。",
+    "process": null,
+    "list": [
+      "InterruptedException 不要空 catch 后继续跑"
+    ],
+    "qs": [],
+    "view": "concurrent",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "notify": {
+    "title": "3、notify() 和 notifyAll() 的区别",
+    "tag": "并发 Q3",
+    "body": "都在 Object 上，必须持有该对象监视器。notify 唤醒一个等待线程（哪一个不确定）；notifyAll 唤醒全部，再去抢锁。\n多个等待条件共用一个对象时必须 notifyAll，否则可能唤醒错误的人导致死等。单条件、性能敏感可用 notify。",
+    "process": null,
+    "list": [
+      "等待用 while 判断条件，不用 if"
+    ],
+    "qs": [],
+    "view": "concurrent",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "sleep": {
+    "title": "4、sleep() 和 wait() 的区别",
+    "tag": "并发 Q4",
+    "body": "特性对照如下表：Object.wait() 与 Thread.sleep()。\n\n逐项对照：\n- 所属类：Object.wait() 在 java.lang.Object；Thread.sleep() 在 java.lang.Thread。\n- 锁的处理：wait 会释放锁；sleep 不释放锁。\n- 唤醒机制：wait 需要 notify() / notifyAll() 唤醒，或超时；sleep 到达指定时间后自动唤醒。\n- 前提条件：wait 必须在 synchronized 块中调用；sleep 可以在任何地方调用。",
+    "process": null,
+    "list": [
+      "sleep 不释放锁",
+      "wait 必须在 synchronized 里",
+      "wait 靠 notify/notifyAll 或超时"
+    ],
+    "qs": [],
+    "view": "concurrent",
+    "terms": [
+      [
+        "Object.wait()",
+        "java.lang.Object 实例方法。会释放锁，需要 notify() / notifyAll() 唤醒，或超时；必须在 synchronized 块中调用。"
+      ],
+      [
+        "Thread.sleep()",
+        "java.lang.Thread 静态方法。不释放锁，到达指定时间后自动唤醒，可以在任何地方调用。"
+      ],
+      [
+        "notify() / notifyAll()",
+        "叫醒在同一对象上 wait 的一个/全部线程。"
+      ]
+    ],
+    "table": {
+      "head": [
+        "特性",
+        "Object.wait()",
+        "Thread.sleep()"
+      ],
+      "rows": [
+        [
+          "所属类",
+          "java.lang.Object",
+          "java.lang.Thread"
+        ],
+        [
+          "锁的处理",
+          "会释放锁",
+          "不释放锁"
+        ],
+        [
+          "唤醒机制",
+          "需要 notify() / notifyAll() 唤醒，或超时",
+          "到达指定时间后自动唤醒"
+        ],
+        [
+          "前提条件",
+          "必须在 synchronized 块中调用",
+          "可以在任何地方调用"
+        ]
+      ]
+    },
+    "html": false
+  },
+  "volatile": {
+    "title": "5 / 19、volatile 是什么？可以保证有序性吗？",
+    "tag": "并发 Q5",
+    "body": "维度对照如下表：volatile 与 synchronized。\n\n逐项对照：\n- 开销：volatile 极低（轻量级，无锁、无线程阻塞）；synchronized 较高（重量级，涉及线程上下文切换，虽有锁升级优化）。\n- 应用对象：volatile 只能修饰变量；synchronized 可以修饰方法或代码块。\n- 可见性：volatile 保证；synchronized 保证。\n- 有序性：volatile 保证（通过内存屏障）；synchronized 保证（通过互斥锁实现单线程串行执行）。\n- 原子性：volatile 不保证（仅对单次读/写保证原子性）；synchronized 保证。\n\n保证可见性：写之后其他线程读能看到。禁止指令重排：插入内存屏障，写屏障前的操作不能排到 volatile 写之后，读屏障后的不能排到 volatile 读之前。所以对 volatile 变量的读写有有序性保证，但不能保证复合操作原子性（i++ 仍要原子类或锁）。\n不能替代 synchronized 做互斥。适合标志位、双重检查锁定里的实例发布（需 JMM 下 final/volatile）。",
+    "process": null,
+    "list": [
+      "开销：volatile 极低（轻量级，无锁、无线程阻塞）；synchronized 较高（重量级，涉及线程上下文切换，虽有锁升级优化）",
+      "应用对象：volatile 只能修饰变量；synchronized 可以修饰方法或代码块",
+      "可见性：两边都保证",
+      "有序性：volatile 保证（通过内存屏障）；synchronized 保证（通过互斥锁实现单线程串行执行）",
+      "原子性：volatile 不保证（仅对单次读/写保证原子性）；synchronized 保证"
+    ],
+    "qs": [],
+    "view": "concurrent",
+    "terms": [
+      [
+        "开销",
+        "volatile 极低（轻量级，无锁、无线程阻塞）。synchronized 较高（重量级，涉及线程上下文切换，虽有锁升级优化）。"
+      ],
+      [
+        "应用对象",
+        "volatile 只能修饰变量。synchronized 可以修饰方法或代码块。"
+      ],
+      [
+        "可见性",
+        "volatile 保证。synchronized 保证。"
+      ],
+      [
+        "有序性",
+        "volatile 保证（通过内存屏障）。synchronized 保证（通过互斥锁实现单线程串行执行）。"
+      ],
+      [
+        "原子性",
+        "volatile 不保证（仅对单次读/写保证原子性）。synchronized 保证。"
+      ],
+      [
+        "内存屏障",
+        "volatile 用来保证有序性的手段：禁止指令重排，并让写对其他线程可见。"
+      ],
+      [
+        "单次读/写",
+        "volatile 只对单次读/写保证原子性。i++ 是读改写，不在这个保证里。"
+      ],
+      [
+        "锁升级",
+        "synchronized 虽有锁升级优化，仍可能落到重量级锁，涉及线程上下文切换，开销比 volatile 高。"
+      ]
+    ],
+    "table": {
+      "head": [
+        "维度",
+        "volatile",
+        "synchronized"
+      ],
+      "rows": [
+        [
+          "开销",
+          "极低（轻量级，无锁、无线程阻塞）",
+          "较高（重量级，涉及线程上下文切换，虽有锁升级优化）"
+        ],
+        [
+          "应用对象",
+          "只能修饰变量",
+          "可以修饰方法或代码块"
+        ],
+        [
+          "可见性",
+          "保证",
+          "保证"
+        ],
+        [
+          "有序性",
+          "保证（通过内存屏障）",
+          "保证（通过互斥锁实现单线程串行执行）"
+        ],
+        [
+          "原子性",
+          "不保证（仅对单次读/写保证原子性）",
+          "保证"
+        ]
+      ]
+    },
+    "html": false
+  },
+  "start-run": {
+    "title": "6、start() 和 run() 的区别",
+    "tag": "并发 Q6",
+    "body": "run 只是普通方法，在当前线程执行。start 向 JVM 注册新线程，之后由新线程调 run。start 只能一次，否则 IllegalThreadStateException。",
+    "process": null,
+    "list": [
+      "面试现场别写成 t.run()"
+    ],
+    "qs": [],
+    "view": "concurrent",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "wait": {
+    "title": "7–8、wait/notify 为什么不在 Thread 里；为什么要在同步块调用",
+    "tag": "并发 Q7–Q8",
+    "body": "wait/notify/notifyAll 定义在 java.lang.Object 上，不是 Thread。锁是对象监视器，任意对象都能当锁；若只在 Thread 上，无法表达「在某把业务锁上等待」。\n必须在 synchronized 里调用：要先持有监视器，才能进入等待集并原子释放锁；唤醒方也必须持锁才能 notify。否则 IllegalMonitorStateException。\n和 Thread.sleep() 的对照见「sleep() 和 wait() 的区别」。",
+    "process": "synchronized (lock) {\n    while (!条件成立) {\n        lock.wait();\n    }\n}",
+    "list": [
+      "标准写法 while 判断条件，不用 if"
+    ],
+    "qs": [],
+    "view": "concurrent",
+    "terms": [],
+    "table": {
+      "head": [
+        "特性",
+        "Object.wait()",
+        "Thread.sleep()"
+      ],
+      "rows": [
+        [
+          "所属类",
+          "java.lang.Object",
+          "java.lang.Thread"
+        ],
+        [
+          "锁的处理",
+          "会释放锁",
+          "不释放锁"
+        ],
+        [
+          "唤醒机制",
+          "需要 notify() / notifyAll() 唤醒，或超时",
+          "到达指定时间后自动唤醒"
+        ],
+        [
+          "前提条件",
+          "必须在 synchronized 块中调用",
+          "可以在任何地方调用"
+        ]
+      ]
+    },
+    "html": false
+  },
+  "interrupt": {
+    "title": "9、interrupted 和 isInterrupted 的区别",
+    "tag": "并发 Q9",
+    "body": "isInterrupted()：实例方法，查询中断标志，不清除。\ninterrupted()：静态方法，查询当前线程并清除标志。连续调两次第二次是 false。\n阻塞方法响应中断时会清标志并抛 InterruptedException，上层应 Thread.currentThread().interrupt() 恢复。",
+    "process": null,
+    "list": [
+      "库代码不要吞中断"
+    ],
+    "qs": [],
+    "view": "concurrent",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "sync": {
+    "title": "10 / 16–17 / 23–25、synchronized 的了解、用法、底层",
+    "tag": "并发 Q10",
+    "body": "<p>下面详细解答 <strong><code>synchronized</code> 的概念、三种用法以及底层实现原理</strong>：</p>\n<h3>1. <code>synchronized</code> 是什么？</h3>\n<p><code>synchronized</code> 是 Java 中的<strong>关键字</strong>，也是 Java 提供的<strong>内置互斥锁</strong>。</p>\n<ul>\n<li><strong>核心作用</strong>：保证同一时刻只有一个线程可以执行被保护的代码块（临界区），从而避免并发冲突。</li>\n<li><strong>特性</strong>：\n  <ul>\n    <li><strong>原子性</strong>：锁内的代码执行不会被其他线程打断。</li>\n    <li><strong>可见性</strong>：解锁前对共享变量的写入，对后续加锁的线程完全可见。</li>\n    <li><strong>有序性</strong>：保证临界区内的代码在多线程视角下具备串行执行的效果。</li>\n    <li><strong>可重入性</strong>：同一个线程在获取锁后，可以再次进入该锁保护的其他代码块，内部通过<strong>计数器</strong>记录重入次数，避免死锁。</li>\n  </ul>\n</li>\n</ul>\n<h3>2. 三种核心用法（锁的究竟是什么？）</h3>\n<p><code>synchronized</code> 的作用对象决定了锁的粒度：</p>\n<pre>public class Demo {\n    private final Object lock = new Object();\n\n    // 1. 修饰实例方法：锁的是当前实例对象 (this)\n    public synchronized void instanceMethod() {\n        // 临界区\n    }\n\n    // 2. 修饰静态方法：锁的是当前类的 Class 对象 (Demo.class)\n    public static synchronized void staticMethod() {\n        // 临界区\n    }\n\n    // 3. 修饰代码块：锁的是括号内指定的对象 (建议使用，粒度更小、性能更好)\n    public void blockMethod() {\n        synchronized (lock) { // 也可以 synchronized(this) 或 synchronized(Demo.class)\n            // 临界区\n        }\n    }\n}</pre>\n<h3>3. 底层实现原理</h3>\n<p><code>synchronized</code> 的底层原理分为<strong>字节码层面</strong>和<strong>JVM 锁膨胀机制</strong>两个维度：</p>\n<p><strong>① 字节码层面</strong></p>\n<ul>\n<li><strong>同步代码块</strong>：编译后通过 <code>monitorenter</code> 和 <code>monitorexit</code> 指令实现。\n  <ul>\n    <li><code>monitorenter</code>：尝试获取对象的 Monitor（监视器锁）。</li>\n    <li><code>monitorexit</code>：释放 Monitor。为了防止异常导致锁无法释放，编译器会自动插入额外的 <code>monitorexit</code> 处理异常路径。</li>\n  </ul>\n</li>\n<li><strong>同步方法</strong>：在 Class 文件的常量池中标记 <code>ACC_SYNCHRONIZED</code> 标志位，JVM 调用该方法时会自动先隐式获取锁。</li>\n</ul>\n<p><strong>② 对象头与 Mark Word</strong></p>\n<p>Java 对象在堆内存中包含<strong>对象头（Header）</strong>，其中 <strong>Mark Word</strong> 结构专门用来存储对象的 HashCode、GC 分代年龄以及<strong>锁状态标志位与锁指针</strong>。</p>\n<p><strong>③ 锁升级/膨胀过程（JDK 1.6 优化）</strong></p>\n<p>为了减少无竞争时的性能开销，JVM 引入了锁升级机制（不可逆）：</p>\n<ol>\n<li><strong>无锁（Unlocked）</strong>：初始状态。</li>\n<li><strong>偏向锁（Biased Lock）</strong>：\n  <ul>\n    <li><strong>场景</strong>：大部分情况下锁总是由同一个线程多次获得。</li>\n    <li><strong>原理</strong>：直接在 Mark Word 中记录当前线程 ID，后续该线程进入时无需任何 CAS 操作。</li>\n  </ul>\n</li>\n<li><strong>轻量级锁（Lightweight Lock）</strong>：\n  <ul>\n    <li><strong>场景</strong>：出现少量线程交替竞争锁。</li>\n    <li><strong>原理</strong>：偏向锁被撤销，线程在栈帧中创建 Lock Record，通过 <strong>CAS 自旋</strong> 尝试获取锁，避免线程进入操作系统阻塞状态。</li>\n  </ul>\n</li>\n<li><strong>重量级锁（Heavyweight Lock）</strong>：\n  <ul>\n    <li><strong>场景</strong>：多线程高并发激烈竞争，或自旋达到一定次数。</li>\n    <li><strong>原理</strong>：升级为重量级锁，Mark Word 指向底层的 <strong>ObjectMonitor</strong> 对象。拿不到锁的线程会被挂起进入 <code>EntryList</code> 阻塞队列，涉及操作系统<strong>用户态与内核态的切换</strong>，开销最大。</li>\n  </ul>\n</li>\n</ol>",
+    "process": null,
+    "list": [],
+    "qs": [],
+    "view": "concurrent",
+    "terms": [],
+    "table": null,
+    "html": true
+  },
+  "reentrant": {
+    "title": "synchronized 和 ReentrantLock 有什么不同",
+    "tag": "并发 Q10",
+    "body": "<p><code>synchronized</code> 和 <code>ReentrantLock</code> 都是 Java 中用于实现线程互斥同步的<strong>可重入锁</strong>，但它们的实现机制和功能特性有较大区别：</p>\n<h3>1. 核心相同点</h3>\n<ul>\n<li><strong>互斥性</strong>：同一时刻只允许一个线程获取锁并执行临界区代码。</li>\n<li><strong>可重入性</strong>：同一个线程在获取锁后，可以再次重复进入需要同一把锁的代码块而不会导致死锁。</li>\n<li><strong>内存可见性</strong>：解锁操作对后续获取同一把锁的操作具备可见性（均遵循 JMM 的 Happens-Before 原则）。</li>\n</ul>\n<h3>2. 核心不同点</h3>\n<table class=\"cmp\">\n<thead><tr><th>维度</th><th><code>synchronized</code></th><th><code>ReentrantLock</code></th></tr></thead>\n<tbody>\n<tr><td>实现层级</td><td><strong>JVM 层面</strong>（Java 关键字，底层基于 C++ 实现）</td><td><strong>API 层面</strong>（<code>java.util.concurrent.locks</code> 包，基于 AQS 框架实现）</td></tr>\n<tr><td>锁的释放</td><td><strong>自动释放</strong>（代码块执行完或抛出异常时由 JVM 自动释放锁）</td><td><strong>手动释放</strong>（必须在 <code>try-finally</code> 块的 <code>finally</code> 中显式调用 <code>unlock()</code>）</td></tr>\n<tr><td>锁中断响应</td><td><strong>不可中断</strong>（线程在等待锁时会一直阻塞，无法被响应中断）</td><td><strong>可中断</strong>（支持 <code>lockInterruptibly()</code>，等待锁的线程可响应中断并退出等待）</td></tr>\n<tr><td>超时尝试</td><td><strong>不支持</strong>（拿不到锁就一直阻塞）</td><td><strong>支持</strong>（支持 <code>tryLock(time, unit)</code>，在指定时间内拿不到锁可放弃）</td></tr>\n<tr><td>公平性</td><td><strong>仅支持非公平锁</strong></td><td><strong>支持公平锁与非公平锁</strong>（默认非公平，构造时传入 <code>true</code> 可启用公平锁）</td></tr>\n<tr><td>等待唤醒条件队列</td><td><strong>单条件队列</strong>（基于对象的 <code>wait()/notify()</code>，只能唤醒随机或全部线程）</td><td><strong>多条件队列</strong>（支持创建多个 <code>Condition</code> 对象，可精准唤醒特定条件下的线程）</td></tr>\n</tbody>\n</table>\n<h3>3. 代码对比</h3>\n<p><strong>① <code>synchronized</code> 简单优雅（自动加解锁）</strong></p>\n<pre>public void method() {\n    synchronized (this) {\n        // 业务逻辑\n    } // 退出代码块自动释放锁，抛出异常也会自动释放\n}</pre>\n<p><strong>② <code>ReentrantLock</code> 功能丰富（必须显式加解锁）</strong></p>\n<pre>private final Lock lock = new ReentrantLock();\n\npublic void method() {\n    lock.lock();\n    try {\n        // 业务逻辑\n    } finally {\n        lock.unlock(); // 必须在 finally 中手动释放，防止死锁\n    }\n}</pre>\n<h3>4. 选型建议</h3>\n<ol>\n<li><strong>优先使用 <code>synchronized</code></strong>：对于绝大多数短小、简单的临界区，优先选择 <code>synchronized</code>。它的语法更简洁，且 JVM 针对它做了大量优化（锁升级：偏向锁 → 轻量级锁 → 重量级锁），不易出现因忘记释放锁导致的死锁问题。</li>\n<li><strong>需要高级特性时选择 <code>ReentrantLock</code></strong>：当业务场景需要<strong>响应中断</strong>、<strong>超时尝试取锁</strong>、<strong>公平锁机制</strong>或<strong>多个 Condition 条件唤醒</strong>时，使用 <code>ReentrantLock</code>。</li>\n</ol>",
+    "process": null,
+    "list": [],
+    "qs": [],
+    "view": "concurrent",
+    "terms": [],
+    "table": null,
+    "html": true
+  },
+  "join3": {
+    "title": "11、三个线程 T1 T2 T3 如何保证顺序执行",
+    "tag": "并发 Q11",
+    "body": "t1.start(); t1.join(); t2.start(); t2.join(); t3.start(); 或在 t2 里 join t1，t3 join t2。\n也可用单线程池、CompletableFuture.thenRun、CountDownLatch 计数、volatile 状态机。join 最直观。",
+    "process": null,
+    "list": [
+      "join 本质是 wait 直到线程 TERMINATED"
+    ],
+    "qs": [],
+    "view": "concurrent",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "chm": {
+    "title": "12、SynchronizedMap 和 ConcurrentHashMap",
+    "tag": "并发 Q12",
+    "body": "<p>下面展开解析 <strong>SynchronizedMap</strong> 与 <strong>ConcurrentHashMap</strong> 的核心区别、实现原理及使用注意事项：</p>\n<h3>1. 核心区别对比</h3>\n<table class=\"cmp\">\n<thead><tr><th>维度</th><th><code>Collections.synchronizedMap</code></th><th><code>ConcurrentHashMap</code></th></tr></thead>\n<tbody>\n<tr><td>加锁粒度</td><td><strong>全表锁</strong>（对整张 Map 加同一把锁）</td><td><strong>细粒度锁</strong>（分段锁 / 桶头锁）</td></tr>\n<tr><td>并发性能</td><td>低（所有读写线程互相竞争同一把锁，相当于 <code>Hashtable</code>）</td><td>高（不同 Hash 槽位的读写互不干扰）</td></tr>\n<tr><td>读性能</td><td>读写均需加锁</td><td>读操作大多<strong>无锁</strong>（基于 <code>volatile</code> 保证可见性）</td></tr>\n<tr><td>Key/Value 约束</td><td>允许 <code>null</code> 作为 key 或 value（取决于传入的底层 Map）</td><td><strong>不允许</strong> <code>null</code> key 或 <code>null</code> value</td></tr>\n</tbody>\n</table>\n<h3>2. 实现原理（以 ConcurrentHashMap 演进为例）</h3>\n<p><strong>① <code>Collections.synchronizedMap</code></strong></p>\n<ul>\n<li><strong>原理</strong>：通过装饰器模式包装一个普通 Map，对每一个读写方法（如 <code>get()</code>、<code>put()</code>）都加上 <code>synchronized(mutex)</code>。</li>\n<li><strong>痛点</strong>：并发量大时，多线程串行化等待，锁竞争极其激烈。</li>\n</ul>\n<p><strong>② <code>ConcurrentHashMap</code>（JDK 1.7）</strong></p>\n<ul>\n<li><strong>分段锁（Segment）</strong>：把大 Map 拆分成多个小 Segment 数组，每个 Segment 继承自 <code>ReentrantLock</code>。</li>\n<li><strong>并发度</strong>：默认并发度为 16，即最多支持 16 个线程同时并发写入不同 Segment。</li>\n</ul>\n<p><strong>③ <code>ConcurrentHashMap</code>（JDK 1.8+）</strong></p>\n<ul>\n<li><strong>数据结构</strong>：采用 <code>数组 + 链表 + 红黑树</code>。</li>\n<li><strong>并发控制</strong>：\n  <ul>\n    <li><strong>CAS 操作</strong>：对无冲突的桶头节点初始化或写入时采用 CAS，无锁化保证性能。</li>\n    <li><strong>桶头锁（<code>synchronized</code>）</strong>：出现 Hash 冲突时，仅对<strong>链表/红黑树的头节点</strong>加锁，大大缩小了锁粒度。</li>\n  </ul>\n</li>\n</ul>\n<h3>3. 高频踩坑点与易错点</h3>\n<ol>\n<li><strong>复合操作不保证原子性</strong>：\n  <ul>\n    <li>即使 <code>ConcurrentHashMap</code> 的单个方法（如 <code>get()</code> 和 <code>put()</code>）是线程安全的，但“先检查再更新”（如 <code>if (!map.containsKey(key)) map.put(key, val)</code>）这种<strong>复合操作仍然存在线程安全问题</strong>。</li>\n    <li><strong>解决方案</strong>：使用 <code>putIfAbsent()</code>、<code>computeIfAbsent()</code> 或 <code>replace()</code> 等原子的复合 API。</li>\n  </ul>\n</li>\n<li><strong>弱一致性（Weak Consistency）</strong>：\n  <ul>\n    <li><code>size()</code> 计数与迭代器（Iterator）都是<strong>弱一致性</strong>的。迭代过程中允许其他线程修改 Map，不会抛出 <code>ConcurrentModificationException</code>。</li>\n  </ul>\n</li>\n<li><strong>不支持 <code>null</code> 键值</strong>：\n  <ul>\n    <li><code>ConcurrentHashMap</code> 不允许 <code>key</code> 或 <code>value</code> 为 <code>null</code>，主要是为了消除“<code>get(key)</code> 返回 <code>null</code> 是因为值就是 <code>null</code>，还是因为 key 不存在”的歧义（并发下不能依靠 <code>containsKey()</code> 来二次校验）。</li>\n  </ul>\n</li>\n</ol>",
+    "process": null,
+    "list": [],
+    "qs": [],
+    "view": "concurrent",
+    "terms": [],
+    "table": null,
+    "html": true
+  },
+  "thread-safe": {
+    "title": "13 / 18、什么是线程安全；Vector 是线程安全类吗",
+    "tag": "并发 Q13",
+    "body": "多线程交替执行仍保证不变量、无数据竞争、看到合理中间状态。实现：不可变、无共享、栈封闭、加锁、并发工具、ThreadLocal（注意泄漏）。\nVector 方法同步，单方法线程安全，复合操作（先 size 再 get）仍要外部加锁。StringBuffer 同理。现在更常用并发集合。",
+    "process": null,
+    "list": [
+      "类声明线程安全 ≠ 你的业务组合安全"
+    ],
+    "qs": [],
+    "view": "concurrent",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "yield": {
+    "title": "14、yield 方法有什么作用",
+    "tag": "并发 Q14",
+    "body": "提示调度器：当前线程愿意让出 CPU。不释放锁，状态仍 RUNNABLE，不保证真的让出，不能用来同步。调试或防饿死的弱提示，生产别靠它。",
+    "process": null,
+    "list": [
+      "和 wait/sleep 完全不是一类"
+    ],
+    "qs": [],
+    "view": "concurrent",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "pool": {
+    "title": "15 / 20–21 / 26 / 28–29、线程池：为何用、种类、创建、execute/submit",
+    "tag": "并发 线程池",
+    "body": "为什么：复用线程降创建销毁成本；控制并发度防止把机器打满；统一收口任务排队、拒绝、监控。\n核心参数：corePoolSize、maximumPoolSize、keepAliveTime、workQueue、threadFactory、handler。\n流程：核心线程没满 → 建核心线程；满了 → 入队；队满 → 建到最大线程；还满 → 拒绝策略（Abort、CallerRuns、Discard、DiscardOldest）。\n种类：Fixed、Cached（Integer.MAX 无界，危险）、Single、Scheduled。禁止 Executors 无界队列，用 ThreadPoolExecutor 明确队列容量。\nexecute 无返回值，异常到线程的 UncaughtExceptionHandler。submit 返回 Future，异常在 get 时包装成 ExecutionException。\n创建：手动 new ThreadPoolExecutor。Spring 里也可 ThreadPoolTaskExecutor。",
+    "process": "提交任务\n → 工作线程 < core → 新建核心线程\n → 否则入 workQueue\n → 队列满且 < max → 新建非核心线程\n → 否则 RejectedExecutionHandler",
+    "list": [
+      "Cached/Fixed+无界队列会造成 OOM",
+      "核心线程默认不超时，允许 allowCoreThreadTimeOut"
+    ],
+    "qs": [],
+    "view": "concurrent",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "callable": {
+    "title": "27、Runnable 和 Callable 的区别",
+    "tag": "并发 Q27",
+    "body": "这题才把两个任务接口对比，不要和 Q1「实现多线程」混在一起。\njava.lang.Runnable：void run()，无返回值，不能抛受检异常。实现多线程的基本方式之一（Q1）。\njava.util.concurrent.Callable<V>：V call() throws Exception，有返回值，可抛受检异常。在并发包，不是 java.lang。\n线程池 execute(Runnable) 无返回；submit(Callable) 得 Future，get() 取结果，异常包成 ExecutionException。\n要把 Callable 丢给 Thread，需要 FutureTask（它同时是 Runnable 和 Future）：new Thread(new FutureTask<>(callable)).start()。\n需要结果或要抛受检异常用 Callable；只丢进后台跑用 Runnable。",
+    "process": null,
+    "list": [
+      "包名不同：java.lang.Runnable vs java.util.concurrent.Callable",
+      "FutureTask 把 Callable 适配成 Runnable"
+    ],
+    "qs": [],
+    "view": "concurrent",
+    "terms": [
+      [
+        "java.lang.Runnable",
+        "void run()。Q1 实现多线程的第二种。"
+      ],
+      [
+        "java.util.concurrent.Callable",
+        "V call() throws Exception。有返回值的任务，不是第三种「创建线程」的语法。"
+      ],
+      [
+        "FutureTask",
+        "实现 RunnableFuture = Runnable + Future，把 Callable 包成可 start / 可 submit 的任务。"
+      ]
+    ],
+    "table": null,
+    "html": false
+  },
+  "ioc": {
+    "title": "1 / 9、Spring 的 IoC；IoC 理解",
+    "tag": "Spring Q1 Q9",
+    "body": "<p><strong>依赖注入（Dependency Injection，简称 DI）</strong> 是一种设计模式，简单来说，就是“不需要你自己去 new 对象，而是由外部把你需要用到的对象直接送（注入）给你”。</p>\n<p>Spring 里的 <strong>IoC（控制反转）</strong> 主要通过 DI 实现：对象的创建和装配交给容器，业务代码不再自己 <code>new</code>。</p>\n<h3>一个直观的比喻</h3>\n<ul>\n<li><strong>传统做法（不使用 DI）：</strong> 你想开车去上班，必须<strong>自己在代码里“制造”一辆车</strong>（<code>Car car = new Car()</code>）。如果车的构造变了（比如引擎参数变了），你就得修改自己的代码重新造车。</li>\n<li><strong>依赖注入（使用 DI）：</strong> 你只需要声明“我需要一辆车”（打车或者租车），<strong>外部系统（比如 Spring 容器）会直接把一辆准备好的车派给你</strong>，你拿来就用，不需要关心这辆车是怎么制造出来的。</li>\n</ul>\n<h3>代码对比</h3>\n<p><strong>1. 不使用依赖注入（硬编码依赖）</strong></p>\n<p>类内部直接 <code>new</code> 依赖对象，两者紧密耦合：</p>\n<pre>public class UserService {\n    // UserService 自己创建了 UserDao，产生了强耦合\n    private UserDao userDao = new UserDao();\n\n    public void register() {\n        userDao.save();\n    }\n}</pre>\n<p><strong>问题：</strong> 如果 <code>UserDao</code> 修改了构造函数，或者想替换成 <code>UserDaoImpl2</code>，<code>UserService</code> 的代码就必须跟着改；测试时也很难做模拟测试（Mock）。</p>\n<p><strong>2. 使用依赖注入（推荐）</strong></p>\n<p>类只声明自己需要什么，对象的创建和传递由外部控制：</p>\n<pre>public class UserService {\n    private UserDao userDao;\n\n    // 通过构造函数由外部把 UserDao 注入进来\n    public UserService(UserDao userDao) {\n        this.userDao = userDao;\n    }\n\n    public void register() {\n        userDao.save();\n    }\n}</pre>\n<h3>常见的注入方式</h3>\n<ol>\n<li><strong>构造器注入（Constructor Injection）</strong>：通过构造函数传入依赖（最推荐，能保证依赖不为空且不可变）。</li>\n<li><strong>Setter 方法注入（Setter Injection）</strong>：通过 <code>setXxx()</code> 方法传入依赖（适合可选依赖）。</li>\n<li><strong>属性/字段注入（Field Injection）</strong>：在框架（如 Spring）中直接在字段上加上注解（如 <code>@Autowired</code> 或 <code>@Resource</code>）。</li>\n</ol>\n<h3>依赖注入的核心好处</h3>\n<ul>\n<li><strong>解耦（Decoupling）：</strong> 业务逻辑和依赖对象的创建逻辑分离，修改依赖对象不会影响使用它的类。</li>\n<li><strong>方便单元测试（Testing）：</strong> 测试时可以非常方便地注入虚拟数据或 Mock 对象。</li>\n<li><strong>统一管理生命周期：</strong> 对象的创建、初始化、销毁都交给框架（如 Spring 容器）统一管理，避免内存泄漏或重复创建。</li>\n</ul>\n<p>以下是 Java（以 Spring 框架为例）中三种依赖注入方式的具体代码示例：</p>\n<h3>1. 构造器注入（Constructor Injection）—— <strong>官方推荐</strong></h3>\n<p>通过类的构造函数将依赖对象传入。能保证依赖不为空，且有利于创建不可变（<code>final</code>）对象。</p>\n<pre>@Service\npublic class UserService {\n\n    private final UserDao userDao;\n\n    // 通过构造函数注入依赖\n    //（在 Spring 4.3+ 中，如果只有一个构造函数，@Autowired 注解可以省略）\n    @Autowired\n    public UserService(UserDao userDao) {\n        this.userDao = userDao;\n    }\n\n    public void register() {\n        userDao.save();\n    }\n}</pre>\n<h3>2. Setter 方法注入（Setter Injection）</h3>\n<p>通过类的 <code>setXxx()</code> 方法注入依赖。适合可选依赖或允许在运行期改变的依赖。</p>\n<pre>@Service\npublic class UserService {\n\n    private UserDao userDao;\n\n    // 通过 Setter 方法注入依赖\n    @Autowired\n    public void setUserDao(UserDao userDao) {\n        this.userDao = userDao;\n    }\n\n    public void register() {\n        userDao.save();\n    }\n}</pre>\n<h3>3. 属性/字段注入（Field Injection）</h3>\n<p>直接在类的成员变量/字段上使用注解注入。写法最简洁，但缺点是不便于做无框架的单元测试，且容易隐藏过多的类依赖关系。</p>\n<pre>@Service\npublic class UserService {\n\n    // 直接在字段上使用注解注入\n    @Autowired  // 或使用 @Resource\n    private UserDao userDao;\n\n    public void register() {\n        userDao.save();\n    }\n}</pre>\n<h3>辅助接口与类定义（仅作参考）</h3>\n<pre>// UserDao 接口\npublic interface UserDao {\n    void save();\n}\n\n// UserDao 实现类\n@Repository\npublic class UserDaoImpl implements UserDao {\n    @Override\n    public void save() {\n        System.out.println(\"保存用户信息到数据库...\");\n    }\n}</pre>\n<h3>三种方式简要对比</h3>\n<table class=\"cmp\">\n<thead><tr><th>注入方式</th><th>优点</th><th>缺点</th><th>推荐度</th></tr></thead>\n<tbody>\n<tr><td>构造器注入</td><td>可声明 <code>final</code> 变量；避免 NPE；脱离 Spring 容器也很容易进行单元测试</td><td>依赖较多时构造函数显得冗长；容易引发构造器循环依赖</td><td>最推荐</td></tr>\n<tr><td>Setter 注入</td><td>支持可选依赖；可以在运行时重新注入或修改对象</td><td>对象可能处于未完全初始化的状态（非不可变）</td><td>可选依赖适用</td></tr>\n<tr><td>属性注入</td><td>写法极简、干净</td><td>强依赖 Spring 框架；不便于脱离容器写单测；容易违反单一职责原则</td><td>尽量少用</td></tr>\n</tbody>\n</table>\n<p>在 Spring 框架中，<code>@Autowired</code> 和 <code>@Resource</code> 都用于<strong>依赖注入（DI）</strong>，作用都是自动帮你在 Bean 中装配需要的对象，不需要你自己手动 <code>new</code>。</p>\n<p>两者的核心区别在于<strong>来源</strong>、<strong>默认寻找依赖的方式（按类型还是按名称）</strong>以及<strong>匹配机制</strong>：</p>\n<h3>1. <code>@Autowired</code>（Spring 原生注解）</h3>\n<ul>\n<li><strong>来源：</strong> Spring 框架自带的注解（<code>org.springframework.beans.factory.annotation.Autowired</code>）。</li>\n<li><strong>寻找机制：</strong> <strong>默认优先“按类型”（byType）匹配</strong>。</li>\n<li>容器会在内部查找对应接口/类的实现 Bean。</li>\n<li>如果同一种类型有<strong>多个实现类</strong>，它会回退到按属性名称（byName）匹配。如果名称也对不上，启动就会报错（报 <code>NoUniqueBeanDefinitionException</code>）。</li>\n<li>解决多实现类冲突：通常结合 <code>@Qualifier(\"beanName\")</code> 显式指定 Bean 名称。</li>\n</ul>\n<p><strong>代码示例：</strong></p>\n<pre>@Service\npublic class UserService {\n\n    // 1. 默认按类型 UserDao 寻找 Bean\n    @Autowired\n    private UserDao userDao;\n\n    // 2. 如果 UserDao 有多个实现类（如 MySqlUserDao、OracleUserDao），需配合 @Qualifier 指定 Bean 名称\n    @Autowired\n    @Qualifier(\"mySqlUserDao\")\n    private UserDao activeUserDao;\n}</pre>\n<h3>2. <code>@Resource</code>（J2EE / Jakarta 标准注解）</h3>\n<ul>\n<li><strong>来源：</strong> Java 标准规范（JDK / JakartaEE）提供的注解（<code>javax.annotation.Resource</code> 或 <code>jakarta.annotation.Resource</code>）。</li>\n<li><strong>寻找机制：</strong> <strong>默认优先“按名称”（byName）匹配</strong>。</li>\n<li>容器会先看注解里有没有指定 <code>name</code> 属性，或者拿字段名作为名称去找对应 Bean。</li>\n<li>如果按名称找不到，它会回退到按类型（byType）匹配。</li>\n</ul>\n<p><strong>代码示例：</strong></p>\n<pre>@Service\npublic class UserService {\n\n    // 1. 默认先按字段名 \"userDao\" 去查找 Bean；找不到再按 UserDao 类型找\n    @Resource\n    private UserDao userDao;\n\n    // 2. 显式指定 Bean 名称，直接精准匹配名为 \"mySqlUserDao\" 的 Bean\n    @Resource(name = \"mySqlUserDao\")\n    private UserDao activeUserDao;\n}</pre>\n<h3>对比总结</h3>\n<table class=\"cmp\">\n<thead><tr><th>特性</th><th><code>@Autowired</code></th><th><code>@Resource</code></th></tr></thead>\n<tbody>\n<tr><td>规范/来源</td><td>Spring 框架自身定义</td><td>Java 标准规范 (JSR-250)</td></tr>\n<tr><td>匹配顺序</td><td><strong>先按类型 (byType)</strong>，再按名称 (byName)</td><td><strong>先按名称 (byName)</strong>，再按类型 (byType)</td></tr>\n<tr><td>指定名称的方式</td><td>需额外搭配 <code>@Qualifier(\"name\")</code></td><td>直接配置属性 <code>@Resource(name = \"name\")</code></td></tr>\n<tr><td>与 Spring 耦合</td><td>强耦合 Spring 框架</td><td>属于 Java 标准，切换到其它兼容 IoC 容器时更具通用性</td></tr>\n</tbody>\n</table>\n<p>在实际开发中，项目大多统一约定使用一种方式：使用 <code>@Autowired</code> 时遇到多实现类配 <code>@Qualifier</code> 即可；使用 <code>@Resource</code> 则更习惯直接用字段名或 <code>name</code> 属性来明确注入的具体实现。</p>",
+    "process": "启动\n → 读取 XML / 注解 / 配置类\n → 解析成 BeanDefinition 注册\n → 实例化（构造或工厂方法）\n → 填充依赖（DI）\n → 初始化回调（PostConstruct / InitializingBean）\n → 放入单例池\n业务代码 getBean / 自动注入，不再自己 new",
+    "list": [],
+    "qs": [],
+    "view": "spring",
+    "terms": [],
+    "table": null,
+    "html": true
+  },
+  "aop": {
+    "title": "1 / 8、Spring 的 AOP 机制与理解",
+    "tag": "Spring Q1 Q8",
+    "body": "<p><strong>AOP（Aspect-Oriented Programming，面向切面编程）</strong> 是一种编程范式。核心思想是：把与核心业务无关、但多个模块都会用到的公共行为（日志、事务、权限、性能监控等）从业务代码里抽出来，封装成<strong>切面（Aspect）</strong>，运行时再动态织入。</p>\n<p>作用：<strong>不改原有业务代码</strong>，统一增强或叠加功能。</p>\n<h3>一、为什么需要 AOP</h3>\n<p>OOP 里若给 <code>UserService</code> / <code>OrderService</code> 每个方法都加日志和事务，只能手写重复代码：</p>\n<pre>public void createUser() {\n    System.out.println(\"【日志】开始执行 createUser\"); // 重复\n    try {\n        userDao.save(); // 核心业务\n        System.out.println(\"【日志】执行成功\");\n    } catch (Exception e) {\n        System.out.println(\"【日志】执行异常\");\n    }\n}</pre>\n<ul>\n<li><strong>痛点：</strong> 冗余、业务与非业务耦合、难维护。</li>\n<li><strong>AOP：</strong> 日志独立成切面，声明“所有 Service 方法前后插日志”，业务方法只留业务。</li>\n</ul>\n<h3>二、核心概念</h3>\n<ol>\n<li><strong>Aspect（切面）：</strong> 封装横切关注点的类，内含通知和切入点。</li>\n<li><strong>Join point（连接点）：</strong> 可被拦截的位置。Spring AOP 里<strong>通常是方法执行</strong>。</li>\n<li><strong>Pointcut（切入点）：</strong> 描述拦截哪些 Join point 的表达式。</li>\n<li><strong>Advice（通知）：</strong> 在连接点上要做的事。\n  <ul>\n    <li><strong>Before：</strong> 方法执行前。</li>\n    <li><strong>AfterReturning：</strong> 正常返回后。</li>\n    <li><strong>AfterThrowing：</strong> 抛异常后。</li>\n    <li><strong>After / Finally：</strong> 无论是否异常，最后都跑。</li>\n    <li><strong>Around：</strong> 最强，可完全控制调用（前后嵌入，甚至不调用目标方法）。</li>\n  </ul>\n</li>\n<li><strong>Target Object：</strong> 被增强的原始业务类。</li>\n<li><strong>Proxy：</strong> 框架生成的带增强逻辑的对象，客户端实际调用的是代理。</li>\n</ol>\n<h3>三、底层：动态代理</h3>\n<p><strong>JDK 动态代理</strong>：目标类<strong>至少实现一个接口</strong>；运行时按接口生成代理类（反射）。</p>\n<p><strong>CGLIB</strong>：目标类<strong>没有接口</strong>（或普通类）；改字节码生成<strong>子类</strong>当代理。<code>final</code> 类/方法不能被 CGLIB 代理。</p>\n<p>Spring Boot 2.x 之后默认倾向统一用 CGLIB（即使实现了接口），代理行为更一致。</p>\n<h3>四、AspectJ 注解示例</h3>\n<pre>@Aspect\n@Component\npublic class LogAspect {\n    @Pointcut(\"execution(* com.example.service..*.*(..))\")\n    public void serviceMethods() {}\n\n    @Before(\"serviceMethods()\")\n    public void doBefore(JoinPoint joinPoint) {\n        System.out.println(\"准备调用：\" + joinPoint.getSignature().getName());\n    }\n\n    @Around(\"serviceMethods()\")\n    public Object doAround(ProceedingJoinPoint pjp) throws Throwable {\n        long start = System.currentTimeMillis();\n        Object result = pjp.proceed();\n        System.out.println(\"耗时：\" + (System.currentTimeMillis() - start) + \"ms\");\n        return result;\n    }\n}</pre>\n<h3>五、经典场景</h3>\n<ol>\n<li><strong>声明式事务：</strong> <code>@Transactional</code> 本质是 AOP：前开事务，成功提交，异常回滚。</li>\n<li><strong>统一日志：</strong> 拦 Controller/Service，打印入参、返回值、异常。</li>\n<li><strong>权限校验：</strong> 进 Controller 前查权限 / Token。</li>\n<li><strong>性能与链路：</strong> 统计耗时、慢查询、Trace ID。</li>\n<li><strong>限流/防刷：</strong> 进业务前用 Redis 数请求次数。</li>\n</ol>\n<h3>六、增强失效：类内自调用</h3>\n<p>同类里 <code>this.xxx()</code> 会导致 <code>@Transactional</code> 等 AOP 失效。</p>\n<p><strong>原理：</strong> 切面只在外部走<strong>代理对象</strong>时生效。内部互相调用走的是 <code>this</code>，绕过代理，事务/日志都不会套上。</p>",
+    "process": null,
+    "list": [
+      "代理对象 ≠ this 调用",
+      "JDK vs CGLIB 见节点「CGLIB」"
+    ],
+    "qs": [],
+    "view": "spring",
+    "terms": [],
+    "table": null,
+    "html": true
+  },
+  "cglib": {
+    "title": "JDK 动态代理 vs CGLIB",
+    "tag": "Spring · AOP 底层",
+    "body": "<p>Spring AOP 底层有两种动态代理机制，对比是面试高频考点。</p>\n<h3>一、CGLIB 与 JDK 动态代理的核心区别</h3>\n<table class=\"cmp\">\n<thead><tr><th>对比维度</th><th>JDK 动态代理</th><th>CGLIB 动态代理</th></tr></thead>\n<tbody>\n<tr><td>底层原理</td><td>基于 Java 反射机制</td><td>基于 ASM 框架直接修改/生成字节码</td></tr>\n<tr><td>实现机制</td><td>动态生成目标<strong>接口</strong>的实现类</td><td>动态生成目标类的<strong>子类</strong>（继承关系）</td></tr>\n<tr><td>目标类限制</td><td>目标类必须实现<strong>至少一个接口</strong></td><td>目标类<strong>无需</strong>实现接口</td></tr>\n<tr><td>限制条件</td><td>无</td><td>无法代理 <code>final</code> 类和 <code>final</code> 方法（子类无法重写）</td></tr>\n<tr><td>性能表现</td><td>生成代理类速度快，方法调用早期略慢</td><td>生成代理类相对较慢，但方法执行效率较高</td></tr>\n</tbody>\n</table>\n<p><strong>Spring Boot 的默认策略：</strong></p>\n<ul>\n<li><strong>Spring Boot 1.x：</strong> 目标类实现了接口，默认用 JDK 动态代理；没实现接口用 CGLIB。</li>\n<li><strong>Spring Boot 2.x 起：</strong> 默认统一为 CGLIB（<code>spring.aop.proxy-target-class=true</code>），避免接口强转异常，代理行为更一致。</li>\n</ul>\n<h3>二、CGLIB 的底层工作原理</h3>\n<p>当 CGLIB 为类（如 <code>UserService</code>）生成代理时：</p>\n<ol>\n<li><strong>生成子类：</strong> 在内存中动态创建继承 <code>UserService</code> 的子类（例如 <code>UserService$$EnhancerBySpringCGLIB</code>）。</li>\n<li><strong>重写方法：</strong> 子类重写父类中所有非 <code>final</code> 的公有方法。</li>\n<li><strong>设置拦截器（MethodInterceptor）：</strong> 调用代理对象方法时，实际进入子类重写方法；子类把请求转发给 <code>MethodInterceptor</code>，在方法执行前后插入切面逻辑（事务、日志等）。</li>\n</ol>",
+    "process": null,
+    "list": [],
+    "qs": [],
+    "view": "spring",
+    "terms": [],
+    "table": null,
+    "html": true
+  },
+  "autowired": {
+    "title": "2、Autowired 和 Resource 的区别",
+    "tag": "Spring Q2",
+    "body": "<p><code>@Autowired</code> 和 <code>@Resource</code> 都用来做 <strong>DI</strong>，自动装配 Bean，不必自己 <code>new</code>。差别在<strong>来源</strong>和<strong>默认按类型还是按名称</strong>。</p>\n<table class=\"cmp\">\n<thead><tr><th>特性</th><th><code>@Autowired</code></th><th><code>@Resource</code></th></tr></thead>\n<tbody>\n<tr><td>规范/来源</td><td>Spring 自带（<code>org.springframework.beans.factory.annotation.Autowired</code>）</td><td>Java 标准 JSR-250（<code>javax.annotation.Resource</code> / Jakarta）</td></tr>\n<tr><td>匹配顺序</td><td><strong>先 byType</strong>，多个实现再 byName；对不上就 <code>NoUniqueBeanDefinitionException</code></td><td><strong>先 byName</strong>（<code>name</code> 或字段名），找不到再 byType</td></tr>\n<tr><td>指定名称</td><td>额外配 <code>@Qualifier(\"beanName\")</code></td><td><code>@Resource(name = \"beanName\")</code></td></tr>\n<tr><td>与 Spring 耦合</td><td>强耦合 Spring</td><td>标准注解，换兼容 IoC 容器更通用</td></tr>\n</tbody>\n</table>\n<pre>@Autowired\nprivate UserDao userDao;                    // 按类型\n@Autowired\n@Qualifier(\"mySqlUserDao\")\nprivate UserDao activeUserDao;              // 多实现时指定名字\n\n@Resource\nprivate UserDao userDao;                    // 先按字段名 userDao\n@Resource(name = \"mySqlUserDao\")\nprivate UserDao activeUserDao;              // 直接按名字</pre>\n<p>项目里定一种即可：<code>@Autowired</code> + 多实现配 <code>@Qualifier</code>；或 <code>@Resource</code> 用字段名 / <code>name</code>。</p>",
+    "process": null,
+    "list": [],
+    "qs": [],
+    "view": "spring",
+    "terms": [],
+    "table": null,
+    "html": true
+  },
+  "di": {
+    "title": "3、依赖注入方式有几种",
+    "tag": "Spring Q3",
+    "body": "<p>类只声明需要什么，对象由容器创建并注入。常见三种：</p>\n<ol>\n<li><strong>构造器注入（最推荐）</strong>：必依赖、可 <code>final</code>、不为 null，脱离容器也好测。Spring 4.3+ 只有一个构造器时可省略 <code>@Autowired</code>。依赖太多会显得冗长，且<strong>构造器循环依赖解不开</strong>。</li>\n<li><strong>Setter 注入</strong>：适合可选依赖，运行期可再 set。对象可能半初始化，不是不可变。</li>\n<li><strong>字段注入</strong>：<code>@Autowired</code> / <code>@Resource</code> 打在字段上，最短。难做无 Spring 的单测，也容易藏一堆隐藏依赖，尽量少用。</li>\n</ol>\n<pre>@Service\npublic class UserService {\n    private final UserDao userDao;\n    public UserService(UserDao userDao) { this.userDao = userDao; } // 构造器\n}\n\n@Service\npublic class UserService {\n    private UserDao userDao;\n    @Autowired\n    public void setUserDao(UserDao userDao) { this.userDao = userDao; } // Setter\n}\n\n@Service\npublic class UserService {\n    @Autowired\n    private UserDao userDao; // 字段，尽量少用\n}</pre>\n<table class=\"cmp\">\n<thead><tr><th>方式</th><th>优点</th><th>缺点</th><th>推荐</th></tr></thead>\n<tbody>\n<tr><td>构造器</td><td><code>final</code>、避免 NPE、好单测</td><td>参数多会冗长；构造器循环依赖</td><td>最推荐</td></tr>\n<tr><td>Setter</td><td>可选依赖；运行时可变</td><td>可能未完全初始化</td><td>可选依赖用</td></tr>\n<tr><td>字段</td><td>写法最短</td><td>绑死 Spring；单测差；易违反单一职责</td><td>尽量少用</td></tr>\n</tbody>\n</table>",
+    "process": null,
+    "list": [
+      "循环依赖：单例 setter/字段可被三级缓存解决，构造器循环不行"
+    ],
+    "qs": [],
+    "view": "spring",
+    "terms": [],
+    "table": null,
+    "html": true
+  },
+  "bean": {
+    "title": "10–12、Bean 生命周期、作用域、XML 注入",
+    "tag": "Spring Q10–Q12",
+    "body": "<p>Spring 中极其核心的三个概念：<strong>Bean 的生命周期</strong>、<strong>作用域（Scope）</strong> 以及 <strong>XML 注入方式</strong>。</p>\n<h3>一、Bean 的生命周期（Lifecycle）</h3>\n<p>Spring Bean 从创建到销毁经历了一套严格的流程。面试时可以按照“四个主要阶段、九个细分步骤”来记忆：</p>\n<p><strong>1. 完整流程图解</strong></p>\n<pre>【阶段一：创建与填充】\n1. 实例化 (Instantiation)         -&gt; JVM 为 Bean 分配内存（类似于 new 对象）\n2. 属性填充 (Populate)           -&gt; 依赖注入（DI），注入 @Autowired 或 @Resource 的依赖\n\n【阶段二：感知 Aware 接口】\n3. Aware 接口回调                 -&gt; 若实现了 BeanNameAware/BeanFactoryAware/ApplicationContextAware，传入对应容器资源\n\n【阶段三：初始化】\n4. BPP 前置处理 (postProcessBeforeInitialization) -&gt; 执行 BeanPostProcessor 的前置方法\n5. 初始化 (Initialization)        -&gt; 按顺序执行：\n                                    ① @PostConstruct 注解方法\n                                    ② InitializingBean 接口的 afterPropertiesSet()\n                                    ③ 自定义 init-method\n6. BPP 后置处理 (postProcessAfterInitialization) -&gt; 执行 BeanPostProcessor 的后置方法\n                                    ⚠️【重点】：AOP 动态代理（如生成事务/日志代理对象）就在这里包装完成！\n\n【阶段四：就绪与销毁】\n7. 就绪 (Ready)                  -&gt; Bean 准备就绪，供应用程序使用\n8. 销毁 (Destroy)                -&gt; 容器关闭时，按顺序执行：\n                                    ① @PreDestroy 注解方法\n                                    ② DisposableBean 接口的 destroy()\n                                    ③ 自定义 destroy-method</pre>\n<p><strong>📌 关键考点/避坑点：</strong></p>\n<ul>\n<li><strong>AOP 代理何时生成？</strong> 在 <code>BeanPostProcessor</code> 的<strong>后置处理阶段</strong>（<code>postProcessAfterInitialization</code>）对目标 Bean 进行动态代理包装。</li>\n<li><strong>Prototype 作用域的销毁：</strong> 对于 <code>prototype</code>（多例）Bean，Spring 容器只管创建和初始化，<strong>不负责后续的销毁处理</strong>（销毁由 GC 或开发者手动负责）。</li>\n</ul>\n<h3>BeanPostProcessor 接口</h3>\n<p><code>BeanPostProcessor</code> 接口非常简洁，只包含两个方法（默认都是空实现）：</p>\n<pre>public interface BeanPostProcessor {\n\n    // 在 Bean 的初始化方法（如 @PostConstruct、init-method）执行【之前】调用\n    default Object postProcessBeforeInitialization(Object bean, String beanName) throws BeansException {\n        return bean; // 返回原对象或加工后的对象\n    }\n\n    // 在 Bean 的初始化方法【之后】调用\n    default Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {\n        return bean; // 返回原对象，或者包装/代理后的对象\n    }\n}</pre>\n<h3>核心应用场景与 Spring 内部实现</h3>\n<p><code>BeanPostProcessor</code> 是 Spring 许多核心功能（如 AOP、注解解析）的幕后推手：</p>\n<p><strong>1. 实现 AOP 动态代理（最核心应用）</strong></p>\n<p>Spring 的 AOP 动态代理机制就是通过 <code>AbstractAutoProxyCreator</code>（它实现了 <code>BeanPostProcessor</code>）在 <code>postProcessAfterInitialization</code> 方法里完成的。</p>\n<p><strong>流程：</strong> 检查当前 Bean 是否匹配某个切面（Aspect），如果匹配，就在后置处理阶段生成该 Bean 的 JDK/CGLIB 代理对象并返回。</p>\n<h3>二、Bean 的作用域（Scope）</h3>\n<p>作用域决定了 Spring 容器如何创建和管理 Bean 实例的数量：</p>\n<table class=\"cmp\">\n<thead><tr><th>作用域</th><th>说明</th><th>适用场景</th></tr></thead>\n<tbody>\n<tr><td><code>singleton</code>（默认）</td><td>在整个 Spring IoC 容器中，<strong>只存在一个 Bean 实例</strong>（单例）。</td><td>无状态的服务层组件，如 <code>@Service</code>、<code>@Repository</code>、<code>@Controller</code>。</td></tr>\n<tr><td><code>prototype</code></td><td>每次从容器中获取 Bean（如 <code>getBean()</code>）时，都会<strong>创建一个全新的实例</strong>（多例）。</td><td>有状态的 Bean（含有线程不安全的可变成员变量）。</td></tr>\n<tr><td><code>request</code>（Web）</td><td>一次 HTTP 请求创建一个 Bean 实例，请求结束即销毁。</td><td>绑定单个 HTTP 请求上下文的数据。</td></tr>\n<tr><td><code>session</code>（Web）</td><td>同一个 HTTP Session 共享一个 Bean 实例，Session 过期即销毁。</td><td>存放登录用户信息、购物车。</td></tr>\n<tr><td><code>application</code>（Web）</td><td>在 <code>ServletContext</code> 生命周期内共享同一个 Bean 实例。</td><td>全局应用级配置数据。</td></tr>\n<tr><td><code>websocket</code>（Web）</td><td>在 WebSocket 会话生命周期内共享一个 Bean 实例。</td><td>WebSocket 连接上下文。</td></tr>\n</tbody>\n</table>\n<p><strong>⚠️ 注意陷阱：</strong> 单例 Bean（<code>singleton</code>）在多线程并发访问时存在<strong>线程安全隐患</strong>！因此<strong>单例 Bean 内千万不要持有与特定请求/线程相关的可变成员变量</strong>。如果非要持有所状态变量，需要使用 <code>ThreadLocal</code> 或将作用域改为 <code>prototype</code>。</p>\n<h3>三、XML 注入方式（了解即可，传统配置）</h3>\n<p>在注解（如 <code>@Autowired</code>）普及前，Spring 主要是通过 XML 配置文件实现依赖注入的：</p>\n<ol>\n<li><strong>Setter 注入：</strong> 使用 <code>&lt;property&gt;</code> 标签（调用无参构造器 + setter 方法）。</li>\n</ol>\n<pre>&lt;bean id=\"userService\" class=\"com.example.UserService\"&gt;\n    &lt;property name=\"userDao\" ref=\"userDao\"/&gt;\n&lt;/bean&gt;</pre>\n<ol start=\"2\">\n<li><strong>构造器注入：</strong> 使用 <code>&lt;constructor-arg&gt;</code> 标签（调用有参构造函数）。</li>\n</ol>\n<pre>&lt;bean id=\"userService\" class=\"com.example.UserService\"&gt;\n    &lt;constructor-arg ref=\"userDao\"/&gt;\n&lt;/bean&gt;</pre>\n<ol start=\"3\">\n<li><strong>p 命名空间 / c 命名空间（简写）：</strong>\n  <ul>\n    <li><code>p:</code> 代表 Property（Setter 注入简写）：<code>&lt;bean id=\"userService\" p:userDao-ref=\"userDao\"/&gt;</code></li>\n    <li><code>c:</code> 代表 Constructor（构造器注入简写）：<code>&lt;bean id=\"userService\" c:userDao-ref=\"userDao\"/&gt;</code></li>\n  </ul>\n</li>\n<li><strong>工厂方法注入：</strong>\n  <ul>\n    <li><strong>静态工厂：</strong> 指定 <code>factory-method</code>。</li>\n    <li><strong>实例工厂：</strong> 先定义工厂 Bean，再通过 <code>factory-bean</code> 和 <code>factory-method</code> 注入。</li>\n  </ul>\n</li>\n</ol>",
+    "process": null,
+    "list": [],
+    "qs": [],
+    "view": "spring",
+    "terms": [],
+    "table": null,
+    "html": true
+  },
+  "mvc": {
+    "title": "5–7、Spring MVC 流程、重定向、常用注解",
+    "tag": "Spring Q5–Q7",
+    "body": "流程：请求到 DispatcherServlet → HandlerMapping 找 Handler → HandlerAdapter 调 Controller → 返回 ModelAndView 或 @ResponseBody 写响应 → ViewResolver 解析视图 → 渲染。\n转发 forward：服务器内部跳转，URL 不变，request 共享。重定向 redirect: 前缀，302，浏览器新请求，URL 变。\n注解：@Controller @RestController @RequestMapping @GetMapping @PostMapping @RequestParam @PathVariable @RequestBody @ResponseBody @ExceptionHandler。",
+    "process": "HttpRequest\n → DispatcherServlet\n → HandlerMapping\n → HandlerAdapter → Controller\n → ModelAndView / MessageConverter\n → ViewResolver → View.render",
+    "list": [
+      "过滤器在 Servlet 层，拦截器在 MVC 层"
+    ],
+    "qs": [],
+    "view": "spring",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "boot": {
+    "title": "Spring Boot 核心理念、运行机制与生态区别",
+    "tag": "Boot 篇 Q1 Q3 Q16",
+    "body": "<p><strong>Spring Boot</strong> 是基于 Spring 的脚手架与套件，核心哲学是<strong>“约定优于配置（Convention Over Configuration）”</strong>，大幅简化了传统 Spring 的配置繁琐与依赖冲突问题。</p>\n<h3>一、核心特性与解决痛点</h3>\n<ul>\n<li><strong>告别 XML 地狱：</strong> 引入<strong>自动装配（Auto-Configuration）</strong>机制，按 Classpath 自动推断并配置 Bean。</li>\n<li><strong>告别依赖版本冲突：</strong> 提供 <strong>Starter 起步依赖</strong> 与 BOM 统一版本仲裁，开箱即用。</li>\n<li><strong>告别外部 Servlet 容器：</strong> 内嵌 Tomcat / Jetty / Undertow，直接将依赖打包成自包含的可执行 <strong>Fat Jar</strong>，一条 <code>java -jar</code> 即可拉起。</li>\n</ul>\n<h3>二、Spring / Spring MVC / Spring Boot / Spring Cloud 对比</h3>\n<table class=\"cmp\">\n<thead><tr><th>框架</th><th>核心定位</th><th>关键职责</th></tr></thead>\n<tbody>\n<tr><td>Spring</td><td>底座与容器</td><td>提供 IoC 依赖注入、AOP 切面、事务管理底层基础设施</td></tr>\n<tr><td>Spring MVC</td><td>Web 表现层框架</td><td>提供 DispatcherServlet、Controller、请求映射与数据绑定</td></tr>\n<tr><td>Spring Boot</td><td>快速开发脚手架</td><td>整合 Spring 与 MVC，提供自动装配、内嵌容器、生产监控</td></tr>\n<tr><td>Spring Cloud</td><td>分布式微服务治理</td><td>构建在 Boot 之上，解决注册发现、配置中心、网关、熔断协同</td></tr>\n</tbody>\n</table>",
+    "process": null,
+    "list": [
+      "核心注解 @SpringBootApplication",
+      "内嵌 Tomcat 独立 jar 运行",
+      "Boot 是微服务单体底座，Cloud 是分布式协同套件"
+    ],
+    "qs": [],
+    "view": "spring",
+    "terms": [
+      [
+        "约定优于配置 (Convention over Configuration)",
+        "软件设计范式。框架为常见配置项提供合理的默认约定（如默认端口 8080、默认静态目录、默认数据源驱动），开发者只需专注覆盖个性化配置，免除大量样板配置。"
+      ],
+      [
+        "Fat Jar / 独立运行",
+        "Spring Boot 通过 spring-boot-maven-plugin 插件把应用字节码与所有第三方依赖 jar 包、内嵌 Servlet 容器打包成单个可执行 jar，内置自定义类加载器启动应用。"
+      ]
+    ],
+    "table": null,
+    "html": true
+  },
+  "starter": {
+    "title": "Starters、自动装配流程、配置优先级与 Actuator",
+    "tag": "Boot Q2 Q4 Q7 Q10–Q13 Q15",
+    "body": "<p><strong>Starter</strong> 是包含特定功能依赖组合与对应 AutoConfiguration 的起步包（如 <code>spring-boot-starter-web</code>）。</p>\n<h3>一、自动装配执行三步走（高频考点）</h3>\n<ol>\n<li><strong>启动入口：</strong> <code>@SpringBootApplication</code> 上标注了 <code>@EnableAutoConfiguration</code>。</li>\n<li><strong>收集候选配置类：</strong> 底层通过 <code>@Import(AutoConfigurationImportSelector.class)</code> 扫描所有 jar 包中的 <code>META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports</code>（旧版本为 <code>spring.factories</code>）。</li>\n<li><strong>条件注解过滤：</strong> 利用 <code>@ConditionalOnClass</code>、<code>@ConditionalOnMissingBean</code>、<code>@ConditionalOnProperty</code> 精准裁决，只有满足条件且用户未自定义时才注册 Bean。</li>\n</ol>\n<h3>二、配置加载优先级（由高到低）</h3>\n<p><strong>命令行参数</strong>（<code>--server.port</code>） &gt; <code>SPRING_APPLICATION_JSON</code> &gt; <strong>操作系统环境变量</strong> &gt; Java 系统属性（<code>-D</code>） &gt; 外部 Profile 配置（<code>application-prod.yml</code>） &gt; 内部打包配置 &gt; 默认内部 <code>application.yml</code>。</p>\n<h3>三、生产监控 Actuator 与安全防护</h3>\n<p>提供 <code>/actuator/health</code>、<code>/actuator/metrics</code> 等运维端点。<strong>生产严禁无脑暴露全端点（include=*）</strong>，敏感端点（如 env、heapdump）需配合 Spring Security 鉴权或独立管理端口。</p>",
+    "process": null,
+    "list": [
+      "自动配置可用 debug=true 打印匹配报告",
+      "条件注解 @ConditionalOnMissingBean 让用户优先定制",
+      "生产环境收拢 Actuator 敏感端点"
+    ],
+    "qs": [],
+    "view": "spring",
+    "terms": [
+      [
+        "自动装配 (Auto-Configuration)",
+        "Spring Boot 根据类路径（Classpath）中存在的类库与配置文件参数，自动向 Spring IoC 容器注册所需 Bean 的机制。"
+      ],
+      [
+        "Actuator",
+        "Spring Boot 提供的生产就绪监控子系统，可开箱即用暴露健康检查、环境参数、线程 Dump、JVM 内存指标等 REST 端点。"
+      ]
+    ],
+    "table": null,
+    "html": true
+  },
+  "cloud": {
+    "title": "Spring Cloud 微服务：Nacos、Eureka、Ribbon 与 CAP (AP/CP)",
+    "tag": "Cloud Q1–Q3 Q6 Q10",
+    "body": "<p><strong>Spring Cloud</strong> 是构建在 <strong>Spring Boot</strong> 之上的微服务综合治理框架，为分布式系统提供了服务注册发现、配置中心、网关路由、客户端负载均衡、熔断降级等标准治理能力。</p>\n<h3>一、服务注册中心对比：Nacos vs Eureka vs ZooKeeper</h3>\n<table class=\"cmp\">\n<thead><tr><th>对比维度</th><th>Nacos</th><th>Eureka</th><th>ZooKeeper</th></tr></thead>\n<tbody>\n<tr><td>CAP 模式</td><td><strong>支持 AP / CP 动态切换</strong>（默认 AP 临时实例）</td><td><strong>偏向 AP</strong>（高可用优先）</td><td><strong>偏向 CP</strong>（强一致优先）</td></tr>\n<tr><td>节点架构</td><td>Distro（AP） / Raft（CP）</td><td>Peer-to-Peer 对等去中心化</td><td>Leader / Follower 主从模式</td></tr>\n<tr><td>健康检查机制</td><td>临时实例客户端心跳，持久实例服务端探测</td><td>客户端心跳续约（30s）</td><td>TCP 长连接心跳 KeepAlive</td></tr>\n<tr><td>变更推送通知</td><td><strong>UDP 实时推送 + HTTP 长轮询</strong>（毫秒级）</td><td>客户端定时轮询拉取（秒级延迟）</td><td>Watch 监听机制通知</td></tr>\n<tr><td>自我保护模式</td><td>无（采用高效健康检测）</td><td><strong>有</strong>（15分钟心跳丢失>15%不剔除实例）</td><td>无（半数节点不通则无法选举）</td></tr>\n<tr><td>生态整合</td><td><strong>注册中心 + 配置中心一体化</strong>，带控制台</td><td>仅注册发现，需额外搭建配置中心</td><td>仅分布式协调，无配置管理控制台</td></tr>\n</tbody>\n</table>\n<h3>二、CAP 定理与 AP / CP 模式权衡</h3>\n<ul>\n<li><strong>CAP 权衡前提：</strong> 在分布式网络中，网络分区故障（P）不可避免，强一致性（C）与高可用性（A）无法兼得。</li>\n<li><strong>AP 模式（可用性优先）：</strong> 保证每个请求都能快速响应，允许节点间存在短暂数据不一致，追求最终一致性（如 Eureka、Nacos 临时实例）。即使注册中心某节点数据滞后，也绝不阻塞服务调用。</li>\n<li><strong>CP 模式（强一致优先）：</strong> 保证任何节点读到的都是最新数据。在发生网络分区或选举同步期间，宁可阻塞或拒绝服务（牺牲可用性），也绝不返回旧数据（如 ZooKeeper、Nacos 持久实例）。微服务注册中心普遍推荐 AP。</li>\n</ul>\n<h3>三、客户端负载均衡：Ribbon 工作原理</h3>\n<ul>\n<li><strong>核心机制：</strong> 与 Nginx 集中式反向代理不同，<strong>Ribbon 是客户端负载均衡器</strong>，嵌入在服务消费方内部。</li>\n<li><strong>调用链路：</strong> 消费者从注册中心拉取提供者实例列表缓存在本地 → Ribbon 拦截发起请求（如结合 RestTemplate / OpenFeign） → 根据负载均衡策略算法计算出目标机器 IP → 直接发起点对点通信。</li>\n<li><strong>常见规则：</strong> <code>RoundRobinRule</code>（轮询）、<code>RandomRule</code>（随机）、<code>WeightedResponseTimeRule</code>（响应时间加权）、<code>BestAvailableRule</code>（并发量最小）。</li>\n</ul>",
+    "process": null,
+    "list": [
+      "微服务注册中心选型优先保 AP（可用性）",
+      "Eureka 自我保护防止网络抖动误杀实例",
+      "Ribbon 是客户端本地软负载均衡"
+    ],
+    "qs": [],
+    "view": "spring",
+    "terms": [
+      [
+        "Nacos",
+        "阿里巴巴开源的动态服务发现、配置管理和服务管理平台。兼具注册中心与分布式配置中心；支持 AP（Distro 协议，默认临时实例）与 CP（Raft 协议，持久实例）动态切换；基于长轮询与 UDP 实现毫秒级变更推送，提供可视化控制台。"
+      ],
+      [
+        "Eureka",
+        "Netflix 开源的服务注册与发现组件。采用去中心化对等网络架构（Peer-to-Peer），实例状态异步复制，遵循 AP 原则（高可用优先）。自带自我保护机制：当网络分区或 15 分钟心跳丢失率超过 15% 时不注销实例，优先保注册表可用。"
+      ],
+      [
+        "Ribbon",
+        "Netflix 开源的客户端负载均衡器。运行在服务调用方本地，拉取并缓存注册表中的服务实例列表，本地通过轮询、随机、加权响应时间等算法挑选目标机器直接发起 RPC/HTTP 调用，无需通过中心化硬件负载均衡。"
+      ],
+      [
+        "AP / CP (CAP 定理)",
+        "分布式系统的 CAP 权衡。网络分区（P）必然存在的前提下：AP（可用性优先）：保证每次请求都能及时得到响应，允许数据在短时间内不一致，最终一致即可（如 Eureka、Nacos 临时实例）；CP（强一致性优先）：保证任何时刻读到的都是最新数据，在同步未完成或发生网络分区时宁可拒绝服务或阻塞（牺牲可用性），也绝不返回脏数据（如 ZooKeeper、Nacos 持久实例）。"
+      ],
+      [
+        "脏读 (Dirty Read)",
+        "读取到未提交或已被修改但不一致的陈旧/无效数据。在数据库事务中指读到了另一个并发事务尚未提交的数据；在微服务/缓存体系中，指数据已更新但读取端未能及时同步失效，造成读到脏数据。"
+      ],
+      [
+        "游标位移 (Cursor Offset)",
+        "JDBC / MyBatis 逻辑分页通过游标移动跳过行数的机制。由于全量数据依然拉取到内存，性能极低，大表严禁使用。"
+      ]
+    ],
+    "table": null,
+    "html": true
+  },
+  "hystrix": {
+    "title": "4 / 8–9、服务熔断、降级、Hystrix 断路器",
+    "tag": "Cloud Q4 Q8 Q9",
+    "body": "降级：下游慢或失败时走本地兜底（默认值、缓存），保证主链路。\n熔断：失败率到阈值，断路器打开，短时间内不再打下游，避免雪崩；半开状态试探成功再关闭。\nHystrix 用线程池或信号量隔离。现在社区多用 Resilience4j、Sentinel、Cloud CircuitBreaker 抽象。需要：是的，依赖链一长没有熔断会拖垮自身线程池。",
+    "process": "关闭：正常调用\n打开：失败率↑ → 快速失败走 fallback\n半开：放少量请求试探\n  成功 → 关闭；失败 → 打开",
+    "list": [
+      "隔离舱：一个依赖一个线程池/信号量"
+    ],
+    "qs": [],
+    "view": "spring",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "mybatis": {
+    "title": "MyBatis 核心：ORM 原理、#{} vs ${}、游标分页、缓存与动态 SQL",
+    "tag": "MyBatis 篇",
+    "body": "<p><strong>MyBatis</strong> 是一款优秀的半自动 ORM（对象关系映射）持久层框架。与 Hibernate/JPA 自动生成 SQL 不同，MyBatis 让开发者直接掌控 SQL，同时自动完成参数预编译绑定和结果集对象映射。</p>\n<h3>一、#{} 与 ${} 的本质区别（SQL 注入）</h3>\n<table class=\"cmp\">\n<thead><tr><th>对比维度</th><th>#{} 占位符</th><th>${} 字符串拼接</th></tr></thead>\n<tbody>\n<tr><td>底层机制</td><td>JDBC <code>PreparedStatement</code> 预编译占位符 <code>?</code></td><td>JDBC <code>Statement</code> 纯文本直接拼装</td></tr>\n<tr><td>安全性</td><td><strong>安全，天然防 SQL 注入</strong></td><td><strong>极高注入风险</strong>（恶意参数篡改语义）</td></tr>\n<tr><td>适用场景</td><td>绝大部分参数传递（查询条件、插入字段）</td><td><strong>表名、分表后缀、排序字段（<code>ORDER BY ${col}</code>）</strong></td></tr>\n<tr><td>安全规范</td><td>-</td><td>必须在 Java 代码层做<strong>严格白名单校验</strong>或正则过滤</td></tr>\n</tbody>\n</table>\n<h3>二、分页机制：逻辑分页（游标位移）vs 物理分页</h3>\n<ul>\n<li><strong>逻辑分页（RowBounds / 游标位移）：</strong><br>\n底层发送<strong>全量 SQL 查询</strong>到数据库，数据库返回完整结果集（<code>ResultSet</code>），JDBC 驱动在内存中通过<strong>游标位移</strong>（指针从第一行逐行偏移跳过 <code>offset</code> 行）截取所需数据。<strong>缺点：</strong>全量数据依然传输并加载到内存，大表或深分页时网络 IO 爆满，引发严重 CPU 消耗与 Full GC / OOM，<strong>生产严禁使用</strong>。</li>\n<li><strong>物理分页（PageHelper / 拦截器改写）：</strong><br>\n利用 MyBatis <code>Interceptor</code> 插件机制拦截 <code>StatementHandler.prepare</code>，通过 AST（如 JSqlParser）把原始 SQL 动态改写为带数据库分页方言的语句（如 MySQL 的 <code>LIMIT offset, size</code>）。只有当前页数据流向网络与内存，性能极高。</li>\n</ul>\n<h3>三、实体映射与动态 SQL 标签</h3>\n<ul>\n<li><strong>列名与属性映射：</strong>支持 SQL 别名（<code>AS</code>）、<code>&lt;resultMap&gt;</code> 显式映射、全局开启 <code>mapUnderscoreToCamelCase</code> 驼峰转换。</li>\n<li><strong>关联映射：</strong>一对一用 <code>&lt;association&gt;</code>，一对多用 <code>&lt;collection&gt;</code>（支持嵌套结果或嵌套查询）。</li>\n<li><strong>批量插入：</strong>小批量用 <code>&lt;foreach&gt;</code> 拼接单条多 VALUES；大批量用 <code>ExecutorType.BATCH</code> 批量预编译批处理（分批 flushStatements）。</li>\n<li><strong>动态 SQL：</strong><code>&lt;if&gt;</code>、<code>&lt;where&gt;</code>、<code>&lt;set&gt;</code>、<code>&lt;trim&gt;</code>、<code>&lt;choose&gt;</code>、<code>&lt;foreach&gt;</code>、<code>&lt;bind&gt;</code>。</li>\n</ul>",
+    "process": null,
+    "list": [
+      "能用 #{} 绝不用 ${}",
+      "分页严禁用 RowBounds 游标位移，必须物理分页",
+      "批量导入结合 ExecutorType.BATCH"
+    ],
+    "qs": [],
+    "view": "spring",
+    "terms": [
+      [
+        "游标位移 (Cursor Offset)",
+        "MyBatis 逻辑分页（RowBounds）的底层机制。JDBC 执行全量 SQL 查询后，数据库返回完整结果集（ResultSet），MyBatis 驱动内存指针（Cursor）从第一行逐行移动（位移/跳过）到指定的 offset 偏移量位置，再开始读取数据行。缺点是全量数据仍走网络传输并加载进内存，数据量大时耗时且极易引发 Full GC / OOM。生产必须使用物理分页（如 PageHelper 改写 SQL 加 LIMIT）替代。"
+      ],
+      [
+        "#{} 与 ${}",
+        "#{} 是预编译占位符，映射为 PreparedStatement 的 '?'，可防止 SQL 注入；${} 是纯字符串拼接替换，使用 Statement 直接拼装 SQL，存在 SQL 注入风险，仅在动态表名、排序字段等无法使用占位符的位置配合白名单使用。"
+      ]
+    ],
+    "table": null,
+    "html": true
+  },
+  "cache1": {
+    "title": "11、MyBatis 一级、二级缓存与脏读问题",
+    "tag": "MyBatis Q11",
+    "body": "<p>MyBatis 提供了两级缓存机制，用于减少对数据库的重复查询：</p>\n<h3>一、一级缓存（本地会话缓存）</h3>\n<ul>\n<li><strong>作用域：</strong> <code>SqlSession</code> 级别，<strong>默认强制开启</strong>。</li>\n<li><strong>实现机制：</strong> <code>BaseExecutor</code> 内部维护一个普通的 <code>PerpetualCache</code>（底层为 <code>HashMap</code>）。</li>\n<li><strong>失效时机：</strong> 只要当前 <code>SqlSession</code> 执行了 <code>insert/update/delete</code>、手动调用 <code>clearCache()</code>，或会话 commit/close，一级缓存立即清空。</li>\n<li><strong>局限：</strong> 仅在同一个会话内有效，分布式或不同会话间无法共享，作用有限。</li>\n</ul>\n<h3>二、二级缓存（命名空间缓存）与脏读灾难</h3>\n<ul>\n<li><strong>作用域：</strong> <code>Mapper Namespace</code> 级别，跨 <code>SqlSession</code> 共享。</li>\n<li><strong>开启要求：</strong> 全局开启 <code>cacheEnabled=true</code>，Mapper XML 添加 <code>&lt;cache/&gt;</code>，涉及实体类必须实现 <code>Serializable</code> 接口。</li>\n<li><strong>为什么生产环境普遍禁用二级缓存？</strong>\n  <ol>\n    <li><strong>多表关联脏读灾难：</strong> 二级缓存按 Namespace 隔离。若订单 Mapper 联合查询了用户表，当用户 Mapper 更新了用户信息时，订单 Namespace 的二级缓存<strong>完全无法感知</strong>，依然返回陈旧的用户数据，产生严重<strong>脏读</strong>。</li>\n    <li><strong>分布式集群失效：</strong> 默认基于单 JVM 内存，多实例部署时各节点缓存无法同步，造成集群节点间数据不一致。</li>\n    <li><strong>业界主流实践：</strong> 关闭 MyBatis 二级缓存，将缓存治理统一上移到业务服务层，通过 <strong>Redis 分布式缓存</strong> 做精准主动控制与失效。</li>\n  </ol>\n</li>\n</ul>",
+    "process": null,
+    "list": [
+      "一级缓存同 SqlSession 且无增删改才命中",
+      "多表关联下二级缓存极易产生脏读",
+      "生产建议关闭二级缓存，用 Redis 替代"
+    ],
+    "qs": [],
+    "view": "spring",
+    "terms": [
+      [
+        "脏读 (Dirty Read)",
+        "读取到未提交或已被修改但不一致的陈旧/无效数据。在数据库事务中指读到了另一个并发事务尚未提交的数据（若回滚则成为脏数据）；在 MyBatis 缓存体系中，指多表关联查询或分布式环境下，其他 Session/服务已经更新了数据表，但本命名空间/本节点的二级缓存未能同步失效，导致查询依然命中旧缓存，造成业务数据严重不一致。"
+      ],
+      [
+        "一级缓存 vs 二级缓存",
+        "一级缓存基于 SqlSession（生命周期与会话一致，增删改自动清空）；二级缓存基于 Mapper 命名空间（跨会话共享，易引发多表关联脏读，分布式下数据脱节，通常生产禁用，改用 Redis）。"
+      ]
+    ],
+    "table": null,
+    "html": true
+  },
+  "mysql": {
+    "title": "三范式、引擎、InnoDB 与 MyISAM",
+    "tag": "MySQL Q1–Q3",
+    "body": "三范式：1NF 字段原子；2NF 非主属性完全依赖主键；3NF 非主属性不传递依赖。反范式为了查询性能可冗余。\n引擎：InnoDB、MyISAM、Memory、CSV 等。InnoDB 默认。\nInnoDB：事务、行锁、外键、崩溃恢复、聚簇索引（主键即数据）、MVCC。\nMyISAM：表锁、无事务、非聚簇，COUNT(*) 快（存了行数），现已少用。",
+    "process": null,
+    "list": [
+      "现网 OLTP 用 InnoDB"
+    ],
+    "qs": [],
+    "view": "data",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "index": {
+    "title": "5 / 16、索引问题；创建索引的三种方式",
+    "tag": "MySQL Q5 Q16",
+    "body": "InnoDB 索引是 B+ 树：非叶存键，叶存数据（聚簇）或主键（二级索引）。适合范围扫描。\n最左前缀、覆盖索引避免回表、不要在索引列上函数、区分度低的列不适合单独索引、最左匹配才能用复合索引。\n创建：CREATE TABLE 时 KEY/INDEX；CREATE INDEX idx ON t(col)；ALTER TABLE ADD INDEX。\n删除：DROP INDEX / ALTER TABLE DROP INDEX。\nEXPLAIN 看 type、key、rows、Extra。",
+    "process": null,
+    "list": [
+      "回表：二级索引找到主键再回聚簇树"
+    ],
+    "qs": [],
+    "view": "data",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "tx": {
+    "title": "4 / 7 / 10、事务、drop/delete/truncate、并发问题",
+    "tag": "MySQL Q4 Q7 Q10",
+    "body": "事务 ACID：原子、一致、隔离、持久。InnoDB 靠 redo（持久）/ undo（回滚与 MVCC）+ 锁 + MVCC。\n开启：START TRANSACTION / BEGIN；结束 COMMIT 或 ROLLBACK。autocommit 默认开时每条语句自己是事务。\ndelete 删行可回滚、记 undo/redo、可带 where。truncate 整表快速清空，本质更接近 DDL、隐式提交、自增重置。drop 删表结构。\n并发问题：脏读读到未提交；不可重复读两次读中间被改；幻读两次范围读中间多出行。丢失更新是后写覆盖前写。",
+    "process": "BEGIN\n → 执行 DML（写 undo / redo，加锁或建 ReadView）\n → COMMIT：redo 刷盘，释放锁，事务可见\n → 或 ROLLBACK：用 undo 还原\ndelete：逐行删，可回滚\ntruncate / drop：隐式提交，不能当事务内普通 delete",
+    "list": [
+      "truncate/drop 不要当 delete 用",
+      "崩溃恢复靠 redo 重放 + undo 回滚未提交"
+    ],
+    "qs": [],
+    "view": "data",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "isolate": {
+    "title": "11、事务隔离级别；MySQL 默认",
+    "tag": "MySQL Q11",
+    "body": "读未提交 RU：能读未提交，脏读。读已提交 RC：每次语句新 ReadView，不可重复读。可重复读 RR：事务开始建 ReadView，InnoDB 默认，配合 next-key 锁减少幻读。串行化 Serializable：读写都锁成串行，最安全最慢。\nInnoDB 普通 SELECT 是快照读（MVCC）；SELECT ... FOR UPDATE / LOCK IN SHARE MODE / 更新语句是当前读，看最新已提交并加锁。\n很多业务改 RC 降低间隙锁、提高并发；对幻读敏感的对账用 RR + 当前读。",
+    "process": "RU：读未提交 → 脏读\nRC：语句级 ReadView → 不可重复读\nRR：事务级 ReadView + next-key → InnoDB 默认\nSerializable：锁升级成串行\n快照读：MVCC\n当前读：最新版本 + 行锁/间隙锁",
+    "list": [
+      "快照读 vs 当前读（for update）",
+      "隔离级别用 SET TRANSACTION 或会话变量"
+    ],
+    "qs": [],
+    "view": "data",
+    "terms": [
+      [
+        "脏读 (Dirty Read)",
+        "在数据库并发事务中，事务 A 读到了事务 B 已经修改但尚未提交的数据。如果事务 B 后续发生回滚（Rollback），则事务 A 读到的数据在数据库中从未真实持久化存在过，属于脏数据。读未提交（RU）隔离级别下会发生脏读，读已提交（RC）及以上可杜绝。"
+      ]
+    ],
+    "table": null,
+    "html": false
+  },
+  "shard": {
+    "title": "12–13、大表如何优化；分库分表后主键",
+    "tag": "MySQL Q12 Q13",
+    "body": "大表：1 限定范围（时间、归档）。2 读写分离。3 垂直拆（冷热列、大字段）。4 水平拆（按 id/时间分表）。\n先索引和 SQL，再硬件，最后分库。\n拆分后自增主键会冲突：号段模式、雪花 ID、UUID（无序会打散页）、数据库 sequence 服务。",
+    "process": null,
+    "list": [
+      "水平拆后跨库 join/事务变分布式问题"
+    ],
+    "qs": [],
+    "view": "data",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "redis": {
+    "title": "Redis 总述：为何快、单线程、原子性、事务、和 Memcache",
+    "tag": "Redis Q4 Q5 Q8 Q10 Q11",
+    "body": "内存存储 + 高效结构 + I/O 多路复用，命令执行单线程（6.0 多 IO 线程但仍单线程执行命令），无锁、无上下文切换。\n单命令原子。事务 MULTI/EXEC 排队执行不回滚，不是关系数据库那种失败全撤；要用 Lua 做真正原子脚本。\nMemcache 只有简单 KV、不持久化、不支持丰富结构；Redis 有五类结构、持久化、复制、脚本。\n性能问题：大 key、热 key、连接打满、fork 生成 RDB 导致延迟、禁用危险命令 keys。方案：拆 key、本地缓存+Redis、连接池、监控 slowlog。",
+    "process": null,
+    "list": [
+      "单线程不是慢，慢在大 key 和阻塞命令"
+    ],
+    "qs": [],
+    "view": "data",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "persist": {
+    "title": "1、Redis 持久化机制",
+    "tag": "Redis Q1",
+    "body": "RDB：某时刻快照，fork 子进程写 dump.rdb，恢复快，丢最后一次快照后的数据。save 阻塞主线程，bgsave 子进程。\nAOF：写命令追加日志，appendfsync 可选 always / everysec / no。everysec 最多丢 1 秒。rewrite 把日志压成最短重建命令。\n4.0+ 混合持久化：AOF 文件前面是 RDB 快照，后面是增量命令，兼顾恢复速度和完整度。\n主从复制：全量 RDB + 增量 backlog，也是一种把数据留在从节点的手段。",
+    "process": "RDB：满足 save 规则 → fork → 子进程写临时 rdb → 替换 dump.rdb\nAOF：命令执行 → 追加 aof buf → fsync（always/everysec/no）\nAOF rewrite：fork → 读当前数据生成精简命令 → 替换旧 AOF\n混合：AOF 文件 = RDB 中间态 + 之后的命令",
+    "list": [
+      "生产至少开一种，常用 everysec AOF + 定时 RDB",
+      "fork 瞬时会撑高内存，大实例要盯延迟"
+    ],
+    "qs": [],
+    "view": "data",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "cache-issue": {
+    "title": "2、缓存雪崩、穿透、击穿、预热、更新、降级",
+    "tag": "Redis Q2",
+    "body": "穿透：查询不存在的数据，一直打到 DB。方案：布隆过滤器、缓存空值短 TTL、参数校验。\n击穿：热点 key 过期瞬间大量请求打 DB。方案：互斥锁重建、逻辑过期、热点永不过期+异步刷新。\n雪崩：大量 key 同时过期或 Redis 宕机。方案：TTL 加随机、多级缓存、Redis 高可用、熔断降级。\n预热：高峰前把热点写入缓存。更新：Cache Aside 先更 DB 再删缓存。降级：Redis 挂了走 DB 或默认值并限流。",
+    "process": "穿透：不存在 → 布隆/空值\n击穿：热点过期 → 互斥重建 / 逻辑过期\n雪崩：同时过期或宕机 → 随机 TTL / 高可用 / 熔断\n更新：写 DB → 删缓存（Cache Aside）",
+    "list": [
+      "Cache Aside 最常见",
+      "不要无脑 Cache Aside 的反向：先更缓存"
+    ],
+    "qs": [],
+    "view": "data",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "expire": {
+    "title": "7、过期策略以及内存淘汰",
+    "tag": "Redis Q7",
+    "body": "过期：惰性删除（访问时发现过期）+ 定期随机抽样删除。不是到点立刻全删。\n内存满：noeviction 报错；volatile-lru/lfu/ttl/random 只对设了 TTL 的键；allkeys-lru/lfu/random 对所有键。\n热点用 LFU；一般 LRU。",
+    "process": null,
+    "list": [
+      "冷数据可被淘汰，热点要单独策略"
+    ],
+    "qs": [],
+    "view": "data",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "redis-type": {
+    "title": "6、Redis 数据类型和使用场景",
+    "tag": "Redis Q6",
+    "body": "String：缓存、计数、分布式锁 SET NX EX。Hash：对象字段。List：队列、最新列表。Set：去重、标签、抽奖。ZSet：排行榜、延迟队列（分值为时间）。\n还有 Stream、Bitmap、HyperLogLog、Geo。",
+    "process": null,
+    "list": [
+      "锁用 SET NX EX + token 再删"
+    ],
+    "qs": [],
+    "view": "data",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "redis-fast": {
+    "title": "5 / 8、单线程的 Redis 为什么快",
+    "tag": "Redis Q5",
+    "body": "数据在内存；IO 多路复用；命令实现是 O(1) 或 O(logN) 的高效结构；单线程执行无锁。慢在：大 key、跨槽、fork、AOF fsync、客户端协议解析。6.0 多线程只加速网络读写。",
+    "process": null,
+    "list": [
+      "快是执行模型，不是无限快"
+    ],
+    "qs": [],
+    "view": "data",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "nginx": {
+    "title": "Nginx 是什么、特性、处理 HTTP、Master/Worker、用途、和 Apache",
+    "tag": "Nginx 篇",
+    "body": "<p>Nginx 最核心的定位可以概括为<strong>四大功能</strong>与<strong>两大高并发架构特性</strong>；再配合 Master/Worker 进程模型处理 HTTP 请求阶段（rewrite / access / content / log）。</p>\n<h3>一、四大核心功能</h3>\n<ol>\n<li><strong>反向代理（Reverse Proxy）</strong><br>客户端把请求发给 Nginx，Nginx 在内部转发给后端真实业务机（如 Spring Boot、Node.js），拿到响应后再返回给用户。<br><strong>作用：</strong> 隐藏后端真实 IP、保护内网服务；统一做跨域、鉴权、过滤等入口治理。</li>\n<li><strong>静态服务器（Static Web Server）</strong><br>直接把磁盘上的 HTML、CSS、JS、图片、视频等静态资源返回给客户端，不经 Java/Python 等业务进程。<br><strong>优点：</strong> 路径短、CPU/内存占用极低，适合 CDN 边缘与前端资源托管。</li>\n<li><strong>负载均衡（Load Balancing）</strong><br>后端有多台实例（A/B/C）时，按算法把流量分摊：<code>round_robin</code> 轮询、<code>ip_hash</code> 会话粘滞、<code>least_conn</code> 最少连接等。<br><strong>作用：</strong> 避免单机被打满，提升可用性与水平扩展能力。</li>\n<li><strong>SSL 终结（SSL Termination）</strong><br>客户端与 Nginx 走加密 <code>HTTPS</code>，Nginx 解密后以明文 <code>HTTP</code> 转发给内网后端。<br><strong>作用：</strong> 加解密集中在网关，减轻业务机 CPU；内网可简化证书与协议栈。</li>\n</ol>\n<h3>二、两大核心特性（高并发秘诀）</h3>\n<ol>\n<li><strong>事件驱动、异步非阻塞（Event-driven &amp; Asynchronous Non-blocking）</strong><br><strong>传统阻塞模型：</strong> 来一个连接就占一个线程，等待网络或磁盘 I/O 时线程被挂起。<br><strong>Nginx：</strong> 少量 Worker（常对齐 CPU 核数），用 <code>epoll</code> / <code>kqueue</code> 等多路复用：同时监视大量连接，<em>哪个就绪处理哪个</em>，不在单连接上空等。</li>\n<li><strong>C10K 友好（C10K Friendly）</strong><br><strong>C10K</strong> = Concurrent 10,000 connections，即单机如何稳定承载约一万并发连接的经典问题。<br>Nginx 凭借事件驱动 + 非阻塞 I/O + 多 Worker，内存占用低（大量长连接往往只需数百 MB 级），可轻松突破 C10K，并继续向 C100K / C1000K 扩展（受内核参数与业务逻辑约束）。</li>\n</ol>\n<h3>三、请求处理与扩展能力</h3>\n<ul>\n<li><strong>Master / Worker：</strong> Master 读 <code>nginx.conf</code>、管理 Worker、支持平滑 <code>reload</code>；Worker 用 epoll 收连接，经 rewrite → access → content → filter（gzip 等）→ log。</li>\n<li><strong>常见能力：</strong> 缓存、限流、<code>gzip</code>、HTTP/2、热更新配置；生产上常用于静态资源、反代 Java 集群、HTTPS 入口、网关限流。</li>\n<li><strong>与 Apache：</strong> Apache 偏多进程/线程同步模型，模块生态与动态内容传统更强；Nginx 在静态与反向代理场景通常更省内存、吞吐更高。</li>\n</ul>",
+    "process": "Master：读 nginx.conf、拉起/回收 Worker、平滑 reload\nWorker（多进程，通常一核一个）：\n  accept 连接（epoll/kqueue）\n  → rewrite 改 URI\n  → access 鉴权/限流\n  → content 反代或读静态\n  → filter（gzip 等）\n  → log\nreload：Master 换新 Worker，旧连接在旧 Worker 上处理完再退",
+    "list": [
+      "四大功能：反代、静态、负载均衡、SSL 终结",
+      "两大特性：事件驱动非阻塞 + C10K 友好",
+      "reload 热加载配置不丢连接",
+      "worker_processes auto；连接数看 worker_connections"
+    ],
+    "qs": [],
+    "view": "middleware",
+    "terms": [
+      [
+        "反向代理",
+        "客户端只访问 Nginx，由 Nginx 转发到内网真实服务并回写响应；可隐藏后端拓扑并统一入口策略。"
+      ],
+      [
+        "SSL 终结",
+        "在 Nginx 侧完成 HTTPS 解密（及可选的对客户端加密），内网后端常用 HTTP，减轻业务机 TLS 开销。"
+      ],
+      [
+        "C10K",
+        "单机同时维持约 1 万并发连接的挑战；Nginx 以 epoll/kqueue 与少量 Worker 进程应对，内存与上下文切换成本远低于「一连接一线程」。"
+      ],
+      [
+        "epoll / kqueue",
+        "Linux / BSD 上的 I/O 多路复用机制；Worker 在一个事件循环里监听大量 socket，就绪后再读写，实现异步非阻塞。"
+      ]
+    ],
+    "table": null,
+    "html": true
+  },
+  "tomcat": {
+    "title": "Tomcat 是什么、Connector/Container、集群与 Session 共享",
+    "tag": "Tomcat 篇",
+    "body": "<p><strong>Apache Tomcat</strong> 是 Apache 基金会维护的<strong>免费开源 Java Web 应用服务器（Servlet 容器）</strong>。用 Java 开发的 Web 项目（含 Spring Boot 接口）由 Tomcat <strong>运行 Servlet 并处理 HTTP 请求</strong>，相当于 Web 应用的「发动机」。</p>\n<h3>一、形象比喻：餐厅模型</h3>\n<ul>\n<li><strong>浏览器 / 客户端：</strong> 顾客，发起 HTTP 请求（如访问登录页）。</li>\n<li><strong>Tomcat：</strong> 服务员 + 厨房前台，监听端口（默认 <code>8080</code>），解析 HTTP，把请求交给业务代码，再把 HTML/JSON 写回。</li>\n<li><strong>Servlet / 业务代码：</strong> 厨师，执行业务逻辑（查库、校验密码等）。</li>\n</ul>\n<h3>二、两大核心组件</h3>\n<ul>\n<li><strong>Connector（连接器）：</strong> 负责网络 I/O，监听端口，把 HTTP 字节流封装为 <code>HttpServletRequest</code>。</li>\n<li><strong>Container（容器 / Catalina）：</strong> 负责调度 Servlet，执行业务后得到 <code>HttpServletResponse</code>，再交回 Connector 输出。</li>\n</ul>\n<h3>三、与 Spring Boot 的关系</h3>\n<ul>\n<li><strong>传统：</strong> 独立安装 Tomcat，将项目打成 <code>.war</code> 放入 <code>webapps</code> 部署。</li>\n<li><strong>现代：</strong> Spring Boot <strong>内嵌（Embed）Tomcat</strong>，执行 <code>main</code> 即自动拉起容器，打成可执行 Fat Jar，<code>java -jar</code> 即可运行。</li>\n</ul>\n<h3>四、Tomcat 集群是什么？</h3>\n<p>将<strong>多个独立 Tomcat 节点</strong>组成整体，共同对外提供 Java Web 服务。单机并发有限（默认量级约数百）、存在单点故障时，用多节点 + 前端网关（常见为 <strong>Nginx 反向代理 / 负载均衡</strong>）分担流量。</p>\n<ol>\n<li><strong>高并发与负载均衡：</strong> Nginx 等把请求均匀分到各 Tomcat，提升整体吞吐。</li>\n<li><strong>高可用与容灾：</strong> 某节点宕机时，健康检查把流量切到其余节点，用户基本无感知。</li>\n</ol>\n<h3>五、核心难点：Session 共享（面试高频）</h3>\n<p>请求被分到不同 Tomcat 时，登录态（Session）如何保持一致？常见三种方案：</p>\n<ol>\n<li><strong>Redis 集中存储 Session（生产最常用）：</strong> Session 写入 Redis，任意 Tomcat 节点读取；扩缩容、重启不影响登录态。</li>\n<li><strong>Nginx <code>ip_hash</code>：</strong> 同一客户端 IP 固定打到同一 Tomcat。<strong>缺点：</strong> 该节点宕机则 Session 丢失；扩缩容时哈希漂移，粘滞性差。</li>\n<li><strong>Tomcat Session 复制（Session Replication）：</strong> 本机生成 Session 后组播同步到集群内其他节点。<strong>缺点：</strong> 占带宽与内存，节点超过约 4～5 台性能急剧下降，生产<strong>很少用</strong>。</li>\n</ol>",
+    "process": "HTTP 请求 → Connector 监听端口、解析协议\n  → Container 匹配 Context / Wrapper\n  → 调用 Servlet（Filter 链）\n  → HttpServletResponse 经 Connector 写回客户端\n集群典型链路：\n  用户 → Nginx（LB）→ Tomcat A/B/C\n  Session：优先 Redis；或 ip_hash / 复制（慎用）",
+    "list": [
+      "Connector 接请求，Container 跑 Servlet",
+      "Spring Boot 默认内嵌 Tomcat",
+      "集群 Session：优先 Redis，其次 ip_hash，慎用 Session 复制",
+      "Nginx 反代 + 多 Tomcat 是常见生产拓扑"
+    ],
+    "qs": [],
+    "view": "middleware",
+    "terms": [
+      [
+        "Servlet 容器",
+        "实现 Servlet/JSP 规范的运行环境，管理 Web 应用生命周期与请求分发；Tomcat 即此类容器。"
+      ],
+      [
+        "Connector",
+        "Tomcat 中负责接受连接、协议解析与 I/O 的组件，与 Container 配合完成一次 HTTP 往返。"
+      ],
+      [
+        "Tomcat 集群",
+        "多台 Tomcat 并行对外服务，通常前置负载均衡；需单独解决 Session 一致性与健康检查。"
+      ],
+      [
+        "Session 共享",
+        "分布式下同一用户会话在任意节点可读；企业实践以 Redis 等外部存储为主。"
+      ]
+    ],
+    "table": null,
+    "html": true
+  },
+  "proxy": {
+    "title": "7、正向代理和反向代理；未定义 server_name",
+    "tag": "Nginx Q5 Q7",
+    "body": "正向代理：代理客户端访问外部（科学上网、公司出口）。反向代理：代理服务端，客户端以为自己在访问这台服务器，实际转到内网 Tomcat 集群。\n未定义的 Host 可用 server 配 server_name _ 并 return 444 丢掉，防止乱 Host 打到默认站点。",
+    "process": null,
+    "list": [
+      "CDN 边缘也是一种反向缓存代理"
+    ],
+    "qs": [],
+    "view": "middleware",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "zk": {
+    "title": "ZooKeeper：协调服务、ZNode、Watcher、ACL、分布式锁",
+    "tag": "ZK 篇",
+    "body": "<p><strong>ZooKeeper（ZK）</strong> 是 Apache 开源的高可用、高性能<strong>分布式协调服务</strong>。多机环境下选主、统一配置、抢锁等协调问题复杂，ZK 充当分布式一致性与协调的「管家」。</p>\n<h3>1. 典型应用场景</h3>\n<ul>\n<li><strong>分布式锁：</strong> 利用节点特性实现排他锁 / 共享锁，避免多机同时操作同一资源。</li>\n<li><strong>统一配置管理：</strong> 配置集中存 ZK，变更后通过 Watcher 通知订阅方（早期配置中心思路）。</li>\n<li><strong>命名 / 服务注册发现：</strong> Dubbo、老版 Kafka 等将提供者地址注册到 ZK，调用方拉取可用列表。</li>\n<li><strong>Master 选主：</strong> 多节点抢占创建临时节点，成功者成为 Master。</li>\n<li><strong>分布式队列：</strong> 如 FIFO 队列等协调结构。</li>\n</ul>\n<h3>2. 数据模型（ZNode 树）</h3>\n<p>类似 Unix 目录树（如 <code>/app/config</code>）。每个 <strong>ZNode</strong> 可有子节点，也可存数据。为保性能，<strong>单节点默认上限约 1MB</strong>，只适合元数据 / 配置，不存业务大对象。</p>\n<h3>3. 四种节点类型</h3>\n<ol>\n<li><strong>PERSISTENT（持久）：</strong> 显式删除前一直存在。</li>\n<li><strong>PERSISTENT_SEQUENTIAL（持久顺序）：</strong> 持久 + 名后自动递增序号（如 <code>node-0000000001</code>）。</li>\n<li><strong>EPHEMERAL（临时）：</strong> 与客户端 <strong>Session</strong> 绑定，断连 / 宕机后 ZK <strong>自动删除</strong>（注册、心跳常用）。</li>\n<li><strong>EPHEMERAL_SEQUENTIAL（临时顺序）：</strong> 临时 + 序号，<strong>分布式锁与选主最常用</strong>。</li>\n</ol>\n<h3>4. Watcher 监听</h3>\n<ul>\n<li>在 ZNode 上注册监听，数据变更或子节点增删时 ZK <strong>异步推送</strong>通知。</li>\n<li><strong>一次性：</strong> 触发一次即失效，需持续监听须在回调里<strong>重新注册</strong>。</li>\n</ul>\n<h3>5. ACL 与 Chroot</h3>\n<p>格式 <code>scheme:id:permissions</code>：</p>\n<ul>\n<li><strong>Scheme：</strong> <code>world</code>、<code>auth</code>、<code>digest</code>（用户名密码）、<code>ip</code> 等。</li>\n<li><strong>Permissions：</strong> <strong>C</strong>reate、<strong>R</strong>ead、<strong>W</strong>rite、<strong>D</strong>elete、<strong>A</strong>dmin。</li>\n<li><strong>Chroot：</strong> 连接指定子树（如 <code>127.0.0.1:2181/app_a</code>），将客户端可见根隔离到该路径下。</li>\n</ul>\n<h3>6. 部署与集群规则</h3>\n<ul>\n<li><strong>模式：</strong> 单机、伪集群（多端口）、生产集群。</li>\n<li><strong>奇数台：</strong> 建议 3、5、7…，最少 3 台。</li>\n<li><strong>Quorum 过半存活：</strong> 超过半数节点存活才能服务（3 台最多挂 1，5 台最多挂 2）；奇数台在容错与防脑裂间更省机器。</li>\n</ul>\n<h3>7. ZNode 为什么要存数据？</h3>\n<p>ZK 不是大容量库，但节点必须能存<strong>少量控制数据</strong>：</p>\n<ol>\n<li><strong>配置：</strong> 路径即配置项，数据即值（如 JDBC URL）；改数据 + Watcher 下发变更。</li>\n<li><strong>选主 / 发现：</strong> 路径表示「谁是 Master」，数据可带 IP、端口、权重、Epoch 等联系方式。</li>\n<li><strong>一致更新：</strong> 数据带 <code>zxid</code> / <code>dataVersion</code>，支持 CAS 乐观锁，配合 ZAB 保证原子更新。</li>\n</ol>\n<p><strong>结论：</strong> ZNode 存的是协调所需的<strong>元数据 / 控制数据</strong>，不是业务海量数据。</p>\n<h3>8. 如何用 ZK 实现分布式锁？</h3>\n<p>核心：<strong>临时顺序节点</strong> + <strong>Watcher</strong>；标准实现（如 <strong>Curator</strong>）用「监听前驱」避免惊群。</p>\n<ol>\n<li><strong>加锁：</strong> 在锁目录（如 <code>/locks/lock_</code>）下各客户端创建<strong>临时顺序节点</strong>；列出子节点排序，<strong>序号最小者持锁</strong>执行业务。</li>\n<li><strong>等待：</strong> 未获锁者只 Watcher <strong>前驱节点</strong>（B 监听 A，C 监听 B），而非监听整个目录。</li>\n<li><strong>释放：</strong> 持锁方删除节点；宕机则 Session 过期，<strong>临时节点自动删</strong>；前驱删除触发后继再检查是否最小。</li>\n</ol>\n<h3>9. ZK 锁 vs Redis 锁（如 Redisson）</h3>\n<table class=\"cmp\">\n<thead><tr><th>维度</th><th>ZooKeeper 分布式锁</th><th>Redis 分布式锁</th></tr></thead>\n<tbody>\n<tr><td>可靠性</td><td><strong>高</strong>，ZAB 强一致，临时节点会话断开自动释放，不易死锁</td><td><strong>中/高</strong>，主从延迟下可能丢锁（Redlock 仍有争议）</td></tr>\n<tr><td>性能</td><td><strong>较低</strong>，ZNode 与 Watcher 开销大，适合中等并发</td><td><strong>极高</strong>，内存 + Lua，吞吐高</td></tr>\n<tr><td>死锁释放</td><td>Session 过期删临时节点</td><td>TTL + 看门狗续期</td></tr>\n</tbody>\n</table>\n<p>客户端：原生 API、<strong>Curator</strong>、ZkClient。写操作走 Leader，细节见词条 <strong>ZAB</strong>。</p>",
+    "process": "分布式锁（Curator 思路）：\n  在 /locks/lock_ 下创建 EPHEMERAL_SEQUENTIAL\n  → 子节点排序，最小者获锁\n  → 否则 watch 前驱节点，前驱删除后再判断\n  → 业务完成 delete；宕机 Session 超时自动删临时节点\n写请求（集群）：Client → Leader（ZAB 提议）→ 过半 Ack → Commit",
+    "list": [
+      "四种 ZNode：持久 / 持久顺序 / 临时 / 临时顺序",
+      "Watcher 一次性，需重新注册",
+      "集群奇数台 + 过半 Quorum",
+      "锁：临时顺序 + 监听前驱，避免惊群"
+    ],
+    "qs": [],
+    "view": "middleware",
+    "terms": [
+      [
+        "ZNode",
+        "ZK 树形命名空间中的节点，可存小数据（约 1MB 内）并有子节点；是配置、注册、锁等协调信息的载体。"
+      ],
+      [
+        "Session",
+        "客户端与 ZK 集群的会话；临时节点生命周期绑定 Session，断连超时后临时节点被删除。"
+      ],
+      [
+        "Quorum",
+        "过半原则：集群需超过半数节点存活才能对外服务，并与选主、写提交过半 Ack 一致。"
+      ],
+      [
+        "惊群效应",
+        "锁释放时若所有等待者同时被唤醒抢锁，会造成流量尖峰；ZK 标准锁通过只监听前驱节点缓解。"
+      ]
+    ],
+    "table": null,
+    "html": true
+  },
+  "zab": {
+    "title": "4 / 16 / 27、ZAB 协议、顺序一致性、和 Paxos",
+    "tag": "ZK Q4 Q16 Q27",
+    "body": "ZAB：原子广播，选主 + 广播。Leader 处理写，提议 ZXID，过半 Ack 提交再广播 Commit，保证事务顺序。\n崩溃后选 ZXID 最大的当新 Leader，再同步差异。\n和 Paxos：ZAB 针对主备和消息广播做了工程化，恢复阶段不同；思想都是过半。Chubby 是 Google 锁服务，ZK 是开源近似。",
+    "process": "写请求 → Leader 提议\n → Follower Ack 过半\n → Commit 广播\n → 各节点按 ZXID 顺序应用",
+    "list": [],
+    "qs": [],
+    "view": "middleware",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "kafka": {
+    "title": "Kafka 总述：架构、Follower、场景、高性能、与传统 MQ",
+    "tag": "Kafka 篇",
+    "body": "<p><strong>Apache Kafka</strong> 是分布式、高吞吐、基于<strong>发布/订阅</strong>的开源消息队列 / 流处理平台，核心使命是高效传输与持久化海量消息（起源于 LinkedIn，后捐赠 Apache）。</p>\n<h3>Kafka 架构图</h3>\n<pre>                     +-------------------------------------------------------+\n                     |                    Kafka Cluster                      |\n                     |                                                       |\n+--------------+     |   +-------------------+       +-------------------+   |     +--------------+\n|   Producer   | ====&gt;   |  Broker 1         | &lt;===&gt; |  Broker 2         |   | ====&gt;   Consumer   |\n| (消息生产者) |     |   |                   |  同步 |                   |   |     | (消息消费者) |\n+--------------+     |   |  Topic A          | (ISR) |  Topic A          |   |     +--------------+\n                     |   |  [ Partition 0 ]  |       |  [ Partition 0 ]  |   |\n                     |   |  ★ LEADER ★      |       |  ☆ FOLLOWER ☆    |   |\n                     |   +-------------------+       +-------------------+   |\n                     |             ^                           ^             |\n                     +-------------|---------------------------|-------------+\n                                   |                           |\n                                   v                           v\n                     +-------------------------------------------------------+\n                     |              ZooKeeper / KRaft 集群                    |\n                     |         (管理集群元数据、元数据同步、Leader 选举)       |\n                     +-------------------------------------------------------+</pre>\n<h3>Follower 副本是干啥的？</h3>\n<p>只有 <strong>Partition Leader</strong> 对外处理 Producer 写入与 Consumer 读取；Follower 平时不主动对外读写，主要作用：</p>\n<ol>\n<li><strong>数据热备份（高可用）：</strong> Follower 像内部消费者一样向 Leader <code>FETCH</code> 日志并追加到本地磁盘；Leader Broker 宕机时，从 <strong>ISR（In-Sync Replicas）</strong> 中选举新 Leader，尽量无感切换。</li>\n<li><strong>ISR 与选举资格：</strong> Follower 须在 <code>replica.lag.time.max.ms</code> 内跟上 Leader 才留在 ISR；只有 ISR 内副本可当选 Leader，降低丢数据风险。</li>\n<li><strong>就近读（Kafka 2.4+，可选）：</strong> 默认读写都在 Leader；配置机架感知 <code>client.rack</code> 时，Consumer 可就近从同机房 Follower <strong>读</strong>（写仍在 Leader），省跨机房带宽。</li>\n</ol>\n<h3>一、核心应用场景</h3>\n<ul>\n<li><strong>系统解耦：</strong> 生产者只写 Kafka，消费者只拉 Kafka，上下游可独立演进。</li>\n<li><strong>流量削峰 / 异步：</strong> 高峰请求先入队，后端按能力 Pull 消费，保护 DB 与核心服务。</li>\n<li><strong>日志收集与实时流处理：</strong> PV、点击流、系统日志等，配合 Spark/Flink 分析。</li>\n</ul>\n<h3>二、核心架构与概念</h3>\n<ul>\n<li><strong>Producer / Consumer：</strong> 发消息与拉消息的应用；Consumer 多为 <strong>Pull</strong>，自控速率。</li>\n<li><strong>Consumer Group：</strong> 组内一条消息只被一个 Consumer 消费；不同组可各自重复消费（广播 / 多订阅）。</li>\n<li><strong>Broker：</strong> 单机 Kafka 实例，多 Broker 组成集群。</li>\n<li><strong>Topic / Partition：</strong> Topic 为逻辑分类；Partition 分布在 Broker 上，是并行吞吐与扩展的关键。</li>\n<li><strong>顺序性：</strong> <strong>仅单 Partition 内有序</strong>，跨分区不保证。</li>\n<li><strong>ISR：</strong> 与 Leader 保持同步的副本集合；配合 <code>acks=all</code>、<code>min.insync.replicas</code> 等保证可靠性。</li>\n<li><strong>协调：</strong> 老集群用 ZooKeeper 管元数据与选举；新版本可用 <strong>KRaft</strong> 内置元数据层。消费位移提交到内部 topic（早期也在 ZK）。</li>\n</ul>\n<h3>三、为什么吞吐极高？</h3>\n<ol>\n<li><strong>磁盘顺序写（Append-only）：</strong> 日志追加写，避开随机寻道，速度可接近顺序写盘能力。</li>\n<li><strong>零拷贝（sendfile）：</strong> PageCache → 网卡，减少用户态/内核态拷贝与切换。</li>\n<li><strong>Pull 消费：</strong> 消费者按处理能力拉取，不易被推爆。</li>\n<li><strong>批量与压缩：</strong> Producer Batch + Gzip/Snappy/Zstd，降低网络与磁盘 I/O。</li>\n</ol>\n<h3>四、Kafka 与传统 MQ（如 RabbitMQ）</h3>\n<table class=\"cmp\">\n<thead><tr><th>特性</th><th>Kafka</th><th>传统 MQ（如 RabbitMQ）</th></tr></thead>\n<tbody>\n<tr><td>设计定位</td><td>极致吞吐、日志流 / 大数据管道</td><td>灵活路由、复杂事务、可靠推模式</td></tr>\n<tr><td>消费模式</td><td><strong>Pull（拉）</strong></td><td>多为 <strong>Push（推）</strong></td></tr>\n<tr><td>消息留存</td><td>消费后不立即删，按时间/大小保留，可<strong>回放</strong></td><td>Ack 后通常删除</td></tr>\n<tr><td>顺序性</td><td><strong>单 Partition 内有序</strong></td><td>单队列可保证有序</td></tr>\n</tbody>\n</table>",
+    "process": "Producer 写 Partition Leader\n  → Follower ISR 同步 FETCH\n  → Consumer Group Pull + commit offset\nLeader 宕机 → Controller 从 ISR 选新 Leader\n协调：ZK / KRaft 维护 Broker、Topic、分区 Leader 元数据",
+    "list": [
+      "Leader 读写，Follower 备份 + ISR 选举",
+      "顺序：单分区内有序，跨分区不保证",
+      "高性能：顺序写、零拷贝、Pull、批量压缩",
+      "多消费组：同一条消息可被各组各消费一次"
+    ],
+    "qs": [],
+    "view": "middleware",
+    "terms": [
+      [
+        "ISR",
+        "In-Sync Replicas：与 Leader 保持同步的副本集合；Leader 故障时从中选举新 Leader，配合 acks 策略保证尽量不丢消息。"
+      ],
+      [
+        "Partition Leader",
+        "分区主副本，承担该分区对外的生产写入与消费者读取（默认）；Follower 从 Leader 拉取同步。"
+      ],
+      [
+        "Consumer Group",
+        "消费者逻辑分组：组内分区分配后，一条消息只被一个成员消费；不同组之间互不影响，可重复消费。"
+      ],
+      [
+        "KRaft",
+        "Kafka 内置 Raft 元数据模式，逐步替代 ZooKeeper 管理集群元数据与 Controller 选举。"
+      ]
+    ],
+    "table": null,
+    "html": true
+  },
+  "ack": {
+    "title": "11–18、ack、手动提交、活锁、消费位置、顺序、高可用、丢数据、重复消费",
+    "tag": "Kafka Q11–Q18",
+    "body": "acks=0 不管；=1 等 Leader；=all 等 ISR 全部，最可靠。\n关闭 enable.auto.commit，处理完再 commit，避免没处理就提交丢数据；提交太早则重复。\n活锁：失败一直重试占着分区。用暂停、死信队列、限次。\nseek 可重置 offset。顺序消费：同一 key 进同一分区，单线程消费该分区。\n高可用：多副本、跨 AZ、ISR、Controller。减少丢失：acks=all、replication≥3、min.insync.replicas≥2、刷盘配置。\n去重：业务幂等键、Kafka 幂等 Producer + 事务。",
+    "process": null,
+    "list": [
+      "扣款类必须幂等+可靠 ack"
+    ],
+    "qs": [],
+    "view": "middleware",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "mq": {
+    "title": "MQ 核心：解耦异步削峰、四大 MQ 对比、高可用可靠、顺序与积压",
+    "tag": "MQ 篇",
+    "body": "<p><strong>消息队列（MQ）</strong> 是分布式系统中常用的异步通信与缓冲中间件。以下从价值、代价、选型、可靠性到顺序与积压做系统梳理。</p>\n<h3>一、为什么用 MQ？（三大核心优势）</h3>\n<ol>\n<li><strong>解耦（Decoupling）：</strong> 系统 A 若直连 B/C/D，新增 E 要改 A，C 挂掉 A 也受影响。A 只投递 MQ，谁需要谁订阅，解除强依赖。</li>\n<li><strong>异步（Asynchronous）：</strong> 注册写库 20ms + 短信/邮件/券各 50ms，同步要 170ms。写库后发 MQ 即返回，下游异步处理，主链路延迟大幅下降。</li>\n<li><strong>削峰 / 填谷（Peak Clipping）：</strong> 秒杀 5000 QPS 打向只能扛 1000 QPS 的 DB 会崩。请求先入 MQ，消费端按自身上限（如 800 QPS）Pull 处理，削平尖峰。</li>\n</ol>\n<h3>二、引入 MQ 的缺点与代价</h3>\n<ul>\n<li><strong>复杂度上升：</strong> 重复、丢失、顺序、积压、死信等都要治理。</li>\n<li><strong>可用性依赖：</strong> MQ 故障会拖垮依赖链路，需集群与高可用方案。</li>\n<li><strong>一致性：</strong> 主流程先返回成功，下游异步失败则短期不一致，多为<strong>最终一致性</strong>而非强一致。</li>\n</ul>\n<h3>三、四大主流 MQ 对比</h3>\n<table class=\"cmp\">\n<thead><tr><th>特性</th><th>ActiveMQ</th><th>RabbitMQ</th><th>RocketMQ</th><th>Kafka</th></tr></thead>\n<tbody>\n<tr><td>单机吞吐量</td><td>万级（较慢）</td><td>万级（较慢）</td><td><strong>十万级</strong></td><td><strong>百万级（极高）</strong></td></tr>\n<tr><td>时延</td><td>毫秒级</td><td><strong>微秒级（极低）</strong></td><td>毫秒级</td><td>毫秒级</td></tr>\n<tr><td>开发语言</td><td>Java</td><td>Erlang</td><td>Java</td><td>Scala / Java</td></tr>\n<tr><td>核心优势</td><td>老牌、协议多</td><td>路由灵活、社区活跃</td><td>事务/延迟/死信等丰富</td><td>极致吞吐、分区扩展</td></tr>\n<tr><td>适用场景</td><td>老旧项目维护</td><td>中小企业、低延迟</td><td>金融/电商高并发复杂业务</td><td>日志、大数据、流处理</td></tr>\n</tbody>\n</table>\n<h3>四、高可用与可靠性保障</h3>\n<ol>\n<li><strong>高可用（HA）：</strong> RabbitMQ 镜像队列（主从复制）；RocketMQ / Kafka 多 Broker + 分区多副本（Leader-Follower），Leader 宕机选举切换。</li>\n<li><strong>可靠性（尽量不丢）：</strong>\n<ul>\n<li><strong>生产：</strong> 发送确认（Kafka <code>acks=all</code>、RabbitMQ Confirm 等），Broker 应答后再算成功。</li>\n<li><strong>存储：</strong> 持久化落盘，并同步到副本（Sync Replication）后再应答。</li>\n<li><strong>消费：</strong> 业务处理成功后再<strong>手动 ACK</strong>，避免自动 ACK 导致「未处理却已签收」。</li>\n</ul>\n</li>\n</ol>\n<h3>五、顺序消费与消息积压</h3>\n<ol>\n<li><strong>顺序消费：</strong> 同一队列/分区 + 同一消费者顺序处理。局部顺序（如订单流水）用 <code>orderId</code> Hash 进同一 Partition/Queue。</li>\n<li><strong>消息积压（Backlog）：</strong>\n<ul>\n<li>临时扩容消费端，并增加分区/队列分流积压。</li>\n<li>临时降级：极简消费者只落库/写日志，先打通 MQ，高峰后再回放。</li>\n<li>下游 Bug 导致重试卡死时，优先修复消费逻辑。</li>\n</ul>\n</li>\n</ol>",
+    "process": "生产：发送 → Broker 持久化 + 副本同步 → 生产确认\n消费：拉取 → 业务成功 → 手动 ACK\n异常：重试 / 死信队列\n积压：扩消费者与分区 → 临时降级落库 → 修下游 → 回放",
+    "list": [
+      "价值：解耦、异步、削峰",
+      "代价：复杂度、MQ 依赖、最终一致",
+      "不丢：生产确认 + 持久化副本 + 消费后 ACK",
+      "顺序：同分区/队列 + 同消费者；积压先扩容再降级"
+    ],
+    "qs": [],
+    "view": "middleware",
+    "terms": [
+      [
+        "削峰填谷",
+        "突发流量先写入 MQ 缓冲，消费者按处理能力匀速消费，保护 DB 与核心服务不被瞬时打满。"
+      ],
+      [
+        "最终一致性",
+        "主流程与异步下游允许短暂不一致，通过重试、对账、幂等等手段在可接受时间内收敛到一致。"
+      ],
+      [
+        "Confirm / acks",
+        "生产侧确认 Broker 已可靠接收；Kafka 常用 acks=all，RabbitMQ 常用 Publisher Confirm。"
+      ],
+      [
+        "消息积压",
+        "消费速度长期低于生产速度导致队列堆积；需扩容、加分区、临时降级或修复慢/错消费端。"
+      ]
+    ],
+    "table": null,
+    "html": true
+  },
+  "es": {
+    "title": "Elasticsearch：倒排、读写搜、ILM、选主、乐观锁、调优与监控",
+    "tag": "ES 篇",
+    "body": "<p><strong>Elasticsearch（ES）</strong> 基于 Lucene 的分布式、RESTful 搜索与数据分析引擎，常用于日志检索、全文搜索、实时分析。</p>\n<h3>1. 倒排索引（Inverted Index）</h3>\n<ul>\n<li><strong>正排：</strong> 文档 ID → 内容 / 词项（类似关系库按行存）。</li>\n<li><strong>倒排：</strong> 词项（Term）→ 文档 ID 列表 + 词频（TF）+ 位置（Offset）。</li>\n</ul>\n<p><strong>查找过程：</strong></p>\n<ol>\n<li>查 <strong>Term Dictionary</strong>，用 <strong>FST</strong> 在内存快速定位词项。</li>\n<li>取 <strong>Posting List</strong>，得到含该词的文档列表。</li>\n<li>多条件时对多个 Posting List 做交/并集（SkipList 或 Bitset）。</li>\n</ol>\n<h3>2. 索引 / 搜索 / 更新</h3>\n<h4>① 写入（索引）</h4>\n<ol>\n<li><strong>协调节点：</strong> 任意节点接收请求，按 <code>hash(_id) % primary_shards</code> 路由主分片。</li>\n<li><strong>主分片：</strong> 写内存 <strong>Index Buffer</strong>，并追加 <strong>Translog</strong>。</li>\n<li><strong>Refresh（近实时）：</strong> 默认约 1s，Buffer 生成新 <strong>Segment</strong> 进 OS Page Cache，<strong>可被搜索</strong>。</li>\n<li><strong>Flush：</strong> Translog 满或周期触发，Segment fsync 落盘并清空 Translog。</li>\n<li><strong>副本：</strong> 主分片成功后并发写 Replica，全部成功再响应客户端。</li>\n</ol>\n<h4>② 搜索（Query Then Fetch）</h4>\n<ol>\n<li><strong>Query：</strong> 协调节点广播到相关分片（主/副本轮询）；各分片只返 doc id + Score；协调节点全局排序取 Top N。</li>\n<li><strong>Fetch：</strong> 按 Top N id 向分片 <code>mget</code> 拉 <code>_source</code>，拼装返回。</li>\n</ol>\n<h4>③ 更新</h4>\n<p>Segment <strong>不可变</strong>：<strong>删除</strong>写 <code>.del</code> 标记；<strong>更新</strong>删旧写新；<strong>Segment Merge</strong> 时才物理清理。</p>\n<h3>3. 数据多了怎么办？</h3>\n<ol>\n<li><strong>ILM：</strong> Hot / Warm / Cold / Delete，热节点 SSD 写近期，温冷大盘存历史。</li>\n<li><strong>Rollover：</strong> 按天/周索引（如 <code>logs-2026.09</code>），或达 50GB / 1 亿条滚动新索引。</li>\n<li><strong>Shrink &amp; Force Merge：</strong> 历史索引缩主分片数；合并碎片 Segment，清删除标记、释磁盘。</li>\n</ol>\n<h3>4. Master 选举</h3>\n<ul>\n<li>仅 <code>node.master: true</code> 节点可参选。</li>\n<li><strong>防脑裂：</strong> ES 6.x 及以前 <code>discovery.zen.minimum_master_nodes = (N/2)+1</code>；ES 7.x+ Raft 风格 + 动态 <strong>Voting Configuration</strong>，弱化手动 minimum_master_nodes。</li>\n</ul>\n<h3>5. 并发一致性（乐观锁 OCC）</h3>\n<ul>\n<li><strong>内部版本：</strong> ES 7.x 用 <code>_primary_term</code> + <code>_seq_no</code>，更新带当前序号，服务端已变则拒绝，客户端重试。</li>\n<li><strong>外部版本：</strong> <code>version_type=external</code>，外部版本（如 DB 时间戳）大于当前即可写。</li>\n</ul>\n<h3>6. Linux &amp; JVM 调优</h3>\n<ul>\n<li><strong>Linux：</strong> 禁用或压低 Swap（<code>vm.swappiness=1</code>）；<code>max_map_count</code> ≥ 262144；<code>nofile</code> ≥ 65536；SSD 可用 noop/deadline。</li>\n<li><strong>JVM：</strong> 堆通常 ≤ 32GB（compressed OOPs），约物理内存 50%，留 50% 给 OS Page Cache 供 Lucene；GC 优先 <strong>G1</strong>，避免 CMS 碎片。</li>\n</ul>\n<h3>7. 聚合、监控与高级能力</h3>\n<ul>\n<li><strong>Aggregation：</strong> 基于 <strong>Doc Values</strong> 列式存储，少占堆。</li>\n<li><strong>监控：</strong> <code>_cluster/health</code>（Green/Yellow/Red）；Kibana Monitoring、Prometheus+Grafana、Elastic APM。</li>\n<li><strong>纠错建议：</strong> Term/Phrase Suggester、拼音分词、Levenshtein 编辑距离补全与拼写纠错。</li>\n</ul>",
+    "process": "写入：协调节点路由 → 主分片 Index Buffer + Translog\n  → refresh → Segment（可搜）\n  → flush → fsync\n  → replica 同步\n搜索：Query（分片 id+score，协调排序 TopN）\n  → Fetch（mget _source）\n更新：.del 标记 + 新文档写入；merge 后物理删除",
+    "list": [
+      "倒排：Term → Posting List；FST 查词典",
+      "refresh 可搜 ≠ flush 持久化",
+      "Query Then Fetch 两阶段",
+      "ILM + Rollover 控索引体积；乐观锁用 seq_no"
+    ],
+    "qs": [],
+    "view": "middleware",
+    "terms": [
+      [
+        "Segment",
+        "Lucene 底层不可变段文件；写入经 refresh 生成新段，更新删除靠标记与合并。"
+      ],
+      [
+        "Translog",
+        "预写日志，保证节点恢复前未 flush 的数据可重放。"
+      ],
+      [
+        "Query Then Fetch",
+        "先在各分片算分并取 Top N 文档 id，再按 id 拉取完整 _source 的两阶段搜索模型。"
+      ],
+      [
+        "Doc Values",
+        "列式、磁盘映射的字段值存储，聚合与排序常用，减轻堆压力。"
+      ]
+    ],
+    "table": null,
+    "html": true
+  },
+  "invert": {
+    "title": "倒排索引是什么；如何根据一个词找到文档",
+    "tag": "ES Q2 Q15",
+    "body": "正排：文档 → 词。倒排：词 → 文档列表。分词后 term 查字典（FST），拿到 postings 列表，再算 TF-IDF/BM25 打分。\nLucene 内部：segment 不可变，字典+倒排表+存储字段+doc values。",
+    "process": null,
+    "list": [
+      "和 MySQL B+ 树适合精确/范围，倒排适合全文"
+    ],
+    "qs": [],
+    "view": "middleware",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "linux": {
+    "title": "Linux 篇命令总览",
+    "tag": "Linux Q1–Q47",
+    "body": "路径：绝对路径 / 开头；当前目录 . ；上层 .. ；主目录 ~ ；切换 cd。\n看进程 ps / ps aux / ps -ef；退出 exit；当前路径 pwd。清屏 clear；中断 Ctrl+C；睡眠 sleep；id 看用户；man / --help 看帮助。\nls -l / -a / -h。软链 ln -s，硬链 ln。建目录 mkdir -p；建文件 touch；复制 cp -r。\n看文件 cat/more/less/head/tail/nl。echo 'hello world'。终端设备 /dev/tty；黑洞 /dev/null。\n移动/改名 mv。删 rm -rf 慎用；空目录 rmdir。通配 * ? []。统计 wc -lwm。\ngrep -i 忽略大小写，-v 反选。进程状态 R 运行 S 睡眠 D 不可断睡眠 Z 僵尸 T 停止。\n后台 command & ；nohup；jobs；fg；bg。杀进程 kill / kill -9。信号 kill -l。\n找文件 find /path -name。谁在登录 who / w / tty。历史 history。磁盘 df -h；目录体积 du -sh。网络 ping；地址 ip addr / ifconfig。环境 env / export。\nPATH 里找可执行文件。alias。du 目录占用 vs df 文件系统容量。awk 按列处理文本。绑定按键 bind。compgen -c 列命令。dirs 目录栈。kill -9 -1 危险。hash 缓存命令路径。let / (( )) 算术。less 分页。数据字典属系统用户。quota。\n日志：tail -f、less、grep、journalctl。",
+    "process": null,
+    "list": [
+      "Q1 cd / . .. ~",
+      "Q2 ps、exit、pwd",
+      "Q3 clear、Ctrl+C、sleep、id、man",
+      "Q4 ls -l/-a/-h",
+      "Q5 ln -s 软链，ln 硬链",
+      "Q6 mkdir/touch/cp",
+      "Q7 cat more less head tail",
+      "Q8 echo、引号保留空格",
+      "Q9 /dev/tty  /dev/null",
+      "Q10 mv",
+      "Q11 cp -r -i",
+      "Q12 rm -r  rmdir",
+      "Q13 * ? []",
+      "Q14 wc",
+      "Q15 grep -i -v",
+      "Q16 进程状态 R/S/D/Z/T",
+      "Q17 &  nohup",
+      "Q18 ps aux  ps -p",
+      "Q19 jobs",
+      "Q20 fg bg",
+      "Q21 kill -15 / -9",
+      "Q22 kill -l",
+      "Q23 find",
+      "Q24 who w tty",
+      "Q25 history",
+      "Q26 df du",
+      "Q27 ping",
+      "Q28 ip addr",
+      "Q29 env printenv",
+      "Q30 PS1 / export",
+      "Q31 PATH",
+      "Q32 which type",
+      "Q33 alias",
+      "Q34 du vs df",
+      "Q35 awk",
+      "Q36 bind",
+      "Q37 compgen -c",
+      "Q38 dirs",
+      "Q39 kill 任务，不建议无脑 kill -9 -1",
+      "Q40 hash",
+      "Q41 let (( )) expr",
+      "Q42 less more",
+      "Q43 数据字典系统表",
+      "Q44 man --help",
+      "Q45 quota",
+      "Q46 常用：ls cd grep find ps top netstat ss tail",
+      "Q47 tail -f / less / journalctl / grep"
+    ],
+    "qs": [],
+    "view": "eng",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "ps": {
+    "title": "进程查看与后台任务",
+    "tag": "Linux Q2 Q16–Q21",
+    "body": "ps aux 看所有进程；top/htop 动态。状态 R/S/D/Z。后台 command &，jobs 列任务，fg 拉前台，bg 继续后台。kill PID 先 15 再 9。nohup 防挂断。",
+    "process": null,
+    "list": [
+      "Z 僵尸要收割父进程"
+    ],
+    "qs": [],
+    "view": "eng",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "dsa": {
+    "title": "常用数据结构与练习题",
+    "tag": "算法篇",
+    "body": "数组：连续内存、按下标 O(1)，插入删除 O(n)。\n栈：后进先出，调用栈、括号匹配。\n队列：先进先出，BFS、缓冲。\n链表：插入删除指针操作，无下标随机。\n图：邻接表/矩阵，最短路、拓扑。\n树：分层，BST、堆。\n前缀树 Trie：字符串检索、补全。\n哈希表：期望 O(1) 查找，冲突链/开放寻址。\n练习：洗牌 Fisher-Yates；判断 2 的幂 n>0 && (n&(n-1))==0；日期星期用蔡勒或累计天数；篮子交换用第三个引用或 XOR（对象交换引用）。更多题用 LeetCode。",
+    "process": null,
+    "list": [
+      "口述先复杂度再代码"
+    ],
+    "qs": [],
+    "view": "eng",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "tree": {
+    "title": "树 / 前缀树",
+    "tag": "算法篇",
+    "body": "树：除根外每节点一父。二叉树、BST、平衡树、堆。前缀树每个边一个字符，共享前缀省空间，用于词典、IP 路由、ES 纠错相关结构。",
+    "process": null,
+    "list": [
+      "堆是完全二叉树，优先队列"
+    ],
+    "qs": [],
+    "view": "eng",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "hash": {
+    "title": "哈希表",
+    "tag": "算法篇 · 对接 HashMap",
+    "body": "key 经哈希函数到桶。冲突用链或开放寻址。装载因子过高冲突多。Java HashMap 链过长改红黑树。",
+    "process": null,
+    "list": [
+      "和基础篇 HashMap put 流程同一知识"
+    ],
+    "qs": [],
+    "view": "eng",
+    "terms": [],
+    "table": null,
+    "html": false
+  },
+  "resume": {
+    "title": "简历篇",
+    "tag": "PDF 末章",
+    "body": "为何重要：面试官 30 秒决定问什么，简历是提问脚本。\n先从面试：简历上的技能都会被追问，不会的不要写。再从面试：项目经历要能讲目标、你的动作、结果、坑。\n必知：真实、可验证、和职位匹配。两大法则：1 只写能讲 10 分钟的；2 用结果说话（指标、范围、角色）。\n项目：背景-职责-难点-方案-收益。专业技能：按熟练分层，和项目对应。\n排版：一页优先、对齐、少花哨、PDF 投递。小 tips：联系方式对、GitHub 可点、不要大段形容词。",
+    "process": null,
+    "list": [
+      "不会的框架从技能栏拿掉",
+      "量化：QPS、耗时、规模"
+    ],
+    "qs": [],
+    "view": "eng",
+    "terms": [],
+    "table": null,
+    "html": false
+  }
+};
+    const CHAPTER = {
+  "overview": [
+    "base",
+    "jvm",
+    "concurrent",
+    "spring",
+    "data",
+    "middleware",
+    "eng"
+  ],
+  "base": [
+    "java-feat",
+    "oop",
+    "types",
+    "ident",
+    "instof",
+    "box",
+    "override",
+    "eq",
+    "string",
+    "coll",
+    "hashmap",
+    "collection",
+    "ref",
+    "generic",
+    "create-obj",
+    "hash-collide",
+    "copy",
+    "final",
+    "static",
+    "float",
+    "plus-eq",
+    "try-finally",
+    "exc",
+    "oom",
+    "proc-thread",
+    "serialize",
+    "io",
+    "reflect",
+    "lsm"
+  ],
+  "jvm": [
+    "jvm-sum",
+    "jmm",
+    "heap",
+    "stack",
+    "pc",
+    "metaspace",
+    "gc",
+    "g1",
+    "minor",
+    "fullgc",
+    "gc-algo",
+    "reach",
+    "classload",
+    "obj-alloc",
+    "obj-create",
+    "obj-struct",
+    "perm-gc",
+    "tune",
+    "tune-tool",
+    "oom-handle",
+    "jdk8-meta",
+    "jvm-args"
+  ],
+  "concurrent": [
+    "thread",
+    "stop-thread",
+    "notify",
+    "sleep",
+    "volatile",
+    "start-run",
+    "wait",
+    "interrupt",
+    "sync",
+    "reentrant",
+    "join3",
+    "chm",
+    "thread-safe",
+    "yield",
+    "pool",
+    "callable"
+  ],
+  "spring": [
+    "ioc",
+    "aop",
+    "cglib",
+    "autowired",
+    "di",
+    "bean",
+    "mvc",
+    "boot",
+    "starter",
+    "cloud",
+    "hystrix",
+    "mybatis",
+    "cache1"
+  ],
+  "data": [
+    "mysql",
+    "index",
+    "tx",
+    "isolate",
+    "shard",
+    "redis",
+    "persist",
+    "cache-issue",
+    "expire",
+    "redis-type",
+    "redis-fast"
+  ],
+  "middleware": [
+    "nginx",
+    "tomcat",
+    "proxy",
+    "zk",
+    "zab",
+    "kafka",
+    "ack",
+    "mq",
+    "es",
+    "invert"
+  ],
+  "eng": [
+    "linux",
+    "ps",
+    "dsa",
+    "tree",
+    "hash",
+    "resume"
+  ]
+};
+    const VIEW = {
+  "base": "base",
+  "jvm": "jvm",
+  "concurrent": "concurrent",
+  "spring": "spring",
+  "data": "data",
+  "middleware": "middleware",
+  "eng": "eng",
+  "java-feat": "base",
+  "oop": "base",
+  "types": "base",
+  "ident": "base",
+  "instof": "base",
+  "box": "base",
+  "override": "base",
+  "eq": "base",
+  "string": "base",
+  "coll": "base",
+  "hashmap": "base",
+  "collection": "base",
+  "ref": "base",
+  "generic": "base",
+  "create-obj": "base",
+  "hash-collide": "base",
+  "copy": "base",
+  "final": "base",
+  "static": "base",
+  "float": "base",
+  "plus-eq": "base",
+  "try-finally": "base",
+  "exc": "base",
+  "oom": "base",
+  "proc-thread": "base",
+  "serialize": "base",
+  "io": "base",
+  "reflect": "base",
+  "lsm": "base",
+  "jvm-sum": "jvm",
+  "jmm": "jvm",
+  "heap": "jvm",
+  "stack": "jvm",
+  "pc": "jvm",
+  "metaspace": "jvm",
+  "gc": "jvm",
+  "g1": "jvm",
+  "minor": "jvm",
+  "fullgc": "jvm",
+  "gc-algo": "jvm",
+  "reach": "jvm",
+  "classload": "jvm",
+  "obj-alloc": "jvm",
+  "obj-create": "jvm",
+  "obj-struct": "jvm",
+  "perm-gc": "jvm",
+  "tune": "jvm",
+  "tune-tool": "jvm",
+  "oom-handle": "jvm",
+  "jdk8-meta": "jvm",
+  "jvm-args": "jvm",
+  "thread": "concurrent",
+  "stop-thread": "concurrent",
+  "notify": "concurrent",
+  "sleep": "concurrent",
+  "volatile": "concurrent",
+  "start-run": "concurrent",
+  "wait": "concurrent",
+  "interrupt": "concurrent",
+  "sync": "concurrent",
+  "reentrant": "concurrent",
+  "join3": "concurrent",
+  "chm": "concurrent",
+  "thread-safe": "concurrent",
+  "yield": "concurrent",
+  "pool": "concurrent",
+  "callable": "concurrent",
+  "ioc": "spring",
+  "aop": "spring",
+  "cglib": "spring",
+  "autowired": "spring",
+  "di": "spring",
+  "bean": "spring",
+  "mvc": "spring",
+  "boot": "spring",
+  "starter": "spring",
+  "cloud": "spring",
+  "hystrix": "spring",
+  "mybatis": "spring",
+  "cache1": "spring",
+  "mysql": "data",
+  "index": "data",
+  "tx": "data",
+  "isolate": "data",
+  "shard": "data",
+  "redis": "data",
+  "persist": "data",
+  "cache-issue": "data",
+  "expire": "data",
+  "redis-type": "data",
+  "redis-fast": "data",
+  "nginx": "middleware",
+  "tomcat": "middleware",
+  "proxy": "middleware",
+  "zk": "middleware",
+  "zab": "middleware",
+  "kafka": "middleware",
+  "ack": "middleware",
+  "mq": "middleware",
+  "es": "middleware",
+  "invert": "middleware",
+  "linux": "eng",
+  "ps": "eng",
+  "dsa": "eng",
+  "tree": "eng",
+  "hash": "eng",
+  "resume": "eng"
+};
+
+    const titleEl = document.getElementById("detail-title");
+    const tagEl = document.getElementById("detail-tag");
+    const descEl = document.getElementById("detail-desc");
+    const processEl = document.getElementById("detail-process");
+    const processTitle = document.getElementById("detail-process-title");
+    const tableEl = document.getElementById("detail-table");
+    const tableTitle = document.getElementById("detail-table-title");
+    const listEl = document.getElementById("detail-list");
+    const pointsTitle = document.getElementById("detail-points-title");
+    const termsEl = document.getElementById("detail-terms");
+    const termsTitle = document.getElementById("detail-terms-title");
+    const searchEl = document.getElementById("search");
+
+    function showDetail(id) {
+      const d = DICT[id];
+      if (!d) return;
+      titleEl.textContent = d.title;
+      tagEl.textContent = d.tag;
+      descEl.classList.toggle("rich", !!d.html);
+      if (d.html) {
+        descEl.innerHTML = d.body || "";
+      } else {
+        descEl.textContent = d.body || "";
+      }
+      const tbl = d.table;
+      if (tableEl && tbl && tbl.head && tbl.rows) {
+        const esc = (s) => String(s).replace(/</g, "");
+        const head = "<thead><tr>" + tbl.head.map((h) => "<th>" + esc(h) + "</th>").join("") + "</tr></thead>";
+        const body = "<tbody>" + tbl.rows.map((row) => "<tr>" + row.map((c) => "<td>" + esc(c) + "</td>").join("") + "</tr>").join("") + "</tbody>";
+        tableEl.innerHTML = "<table class=\"cmp\">" + head + body + "</table>";
+        tableEl.style.display = "block";
+        if (tableTitle) tableTitle.style.display = "block";
+      } else if (tableEl) {
+        tableEl.innerHTML = "";
+        tableEl.style.display = "none";
+        if (tableTitle) tableTitle.style.display = "none";
+      }
+      if (d.process) {
+        processEl.style.display = "block";
+        if (processTitle) processTitle.style.display = "block";
+        processEl.textContent = d.process;
+      } else {
+        processEl.style.display = "none";
+        if (processTitle) processTitle.style.display = "none";
+        processEl.textContent = "";
+      }
+      const lines = (d.list || []).slice();
+      (d.qs || []).forEach((qid) => {
+        const q = DICT[qid];
+        if (q && q.title) lines.push(q.title);
+      });
+      listEl.innerHTML = lines.map((li) => "<li>" + String(li).replace(/</g, "") + "</li>").join("");
+      pointsTitle.style.display = lines.length ? "block" : "none";
+      const terms = d.terms || [];
+      if (termsTitle && termsEl) {
+        termsTitle.style.display = terms.length ? "block" : "none";
+        termsEl.innerHTML = terms.map((pair) => {
+          const name = String(pair[0] || "").replace(/</g, "");
+          const defn = String(pair[1] || "").replace(/</g, "");
+          return "<dt>" + name + "</dt><dd>" + defn + "</dd>";
+        }).join("");
+      }
+      document.querySelectorAll(".node").forEach((n) => n.classList.toggle("active", n.dataset.id === id));
+      document.querySelectorAll(".q-index button").forEach((b) => b.classList.toggle("active", b.dataset.id === id));
+    }
+
+    function renderIndexes() {
+      document.querySelectorAll(".q-index").forEach((box) => {
+        const ch = box.dataset.chapter;
+        const ids = CHAPTER[ch] || [];
+        box.innerHTML = ids.map((id) => {
+          const d = DICT[id];
+          if (!d) return "";
+          return "<button type=\"button\" data-id=\"" + id + "\">" + d.title.replace(/</g, "") + "</button>";
+        }).join("");
+        box.querySelectorAll("button").forEach((b) => {
+          b.addEventListener("click", () => showDetail(b.dataset.id));
+        });
+      });
+    }
+
+    document.querySelectorAll(".node").forEach((node) => {
+      node.addEventListener("click", () => showDetail(node.dataset.id));
+    });
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById("view-" + tab.dataset.view).classList.add("active");
+        const first = (CHAPTER[tab.dataset.view] || [])[0];
+        if (first) showDetail(first);
+      });
+    });
+
+    searchEl.addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      if (!q) return;
+      let best = null, bestScore = 0;
+      Object.entries(DICT).forEach(([id, d]) => {
+        let s = 0;
+        if (id.toLowerCase() === q) s = 100;
+        else if (id.toLowerCase().includes(q)) s = 90;
+        else if ((d.title || "").toLowerCase().includes(q)) s = 80;
+        else if ((d.tag || "").toLowerCase().includes(q)) s = 60;
+        else if ((d.process || "").toLowerCase().includes(q)) s = 40;
+        else if (d.table && ((d.table.head || []).some((h) => String(h).toLowerCase().includes(q)) || (d.table.rows || []).some((row) => row.some((c) => String(c).toLowerCase().includes(q))))) s = 35;
+        else if ((d.list || []).some((x) => String(x).toLowerCase().includes(q))) s = 30;
+        else if ((d.terms || []).some((p) => String(p[0] || "").toLowerCase().includes(q) || String(p[1] || "").toLowerCase().includes(q))) s = 25;
+        else if ((d.body || "").toLowerCase().includes(q)) s = 10;
+        if (s > bestScore) { bestScore = s; best = id; }
+      });
+      if (!best) return;
+      showDetail(best);
+      const view = VIEW[best] || "overview";
+      document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.view === view));
+      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + view));
+    });
+
+    renderIndexes();
+    showDetail("gc");
+
+    (function setupReadingScale() {
+      const key = "java-map-reading-scale";
+      const apply = (scale) => {
+        document.documentElement.style.setProperty("--reading-scale", String(scale));
+        localStorage.setItem(key, String(scale));
+        document.querySelectorAll(".scale-btn").forEach((btn) => {
+          const v = parseFloat(btn.getAttribute("data-reading-scale") || "1");
+          btn.classList.toggle("active", Math.abs(v - scale) < 0.001);
+        });
+      };
+      const saved = parseFloat(localStorage.getItem(key) || "1") || 1;
+      apply(saved > 1.2 ? (saved >= 1.24 ? 1.3 : 1.15) : 1);
+      document.querySelectorAll(".scale-btn").forEach((btn) => {
+        btn.addEventListener("click", () => apply(parseFloat(btn.getAttribute("data-reading-scale") || "1")));
+      });
+    })();
+  </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</body>
+</html>
