@@ -69,6 +69,8 @@ export interface EducationItem {
 }
 
 export interface ResumeData {
+  /** 预览/导出文案语言；英文简历设为 en */
+  locale?: "zh" | "en";
   profile: Profile;
   skills: SkillBlock[];
   works: ExperienceItem[];
@@ -78,6 +80,8 @@ export interface ResumeData {
   research?: ExperienceItem[];
   portfolio?: PortfolioItem[];
   sections?: ResumeSection[];
+  /** Removed modules retain their title and content for later restoration. */
+  hiddenSections?: ResumeSection[];
 }
 
 export type SectionKind =

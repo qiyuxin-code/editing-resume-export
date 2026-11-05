@@ -48,9 +48,28 @@
   min-height: auto;
 }
 
+.resume-measure-host {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 794px;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
 .page-clip {
   width: 794px;
   height: 1123px;
+  overflow: hidden;
+}
+
+.page-body {
+  box-sizing: border-box;
+  height: 1123px;
+}
+
+.page-slice {
   overflow: hidden;
 }
 
@@ -88,7 +107,7 @@
 .cv-name {
   font-size: 22px;
   font-weight: 700;
-  margin-bottom: 8px;
+  margin-bottom: 16px;
   color: #111;
 }
 
@@ -129,6 +148,8 @@
 
 .cv-item {
   margin-bottom: 8px;
+  break-inside: avoid;
+  page-break-inside: avoid;
 }
 
 .cv-item-row {
@@ -188,6 +209,8 @@
   margin: 0 0 4px;
   padding-left: 1em;
   text-indent: -1em;
+  break-inside: avoid;
+  page-break-inside: avoid;
 }
 
 .cv-html p {

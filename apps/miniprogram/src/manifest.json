@@ -1,0 +1,6 @@
+{
+  "name": "简历轻编辑", "appid": "", "description": "本地简历轻编辑与文件导入", "versionName": "0.1.0", "versionCode": "100", "vueVersion": "3",
+  "mp-weixin": { "appid": "", "setting": { "urlCheck": true }, "usingComponents": true },
+  "h5": { "title": "简历轻编辑" },
+  "uniStatistics": { "enable": false }
+}

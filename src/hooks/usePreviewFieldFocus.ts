@@ -3,7 +3,7 @@ import { useEffect } from "react";
 /** 预览区点击内容时,回调对应 data-field-path */
 export function usePreviewFieldFocus(onFocus: (path: string) => void) {
   useEffect(() => {
-    const preview = document.querySelector(".print-show");
+    const preview = document.querySelector<HTMLElement>(".print-show");
     if (!preview) return;
 
     function onClick(e: MouseEvent) {

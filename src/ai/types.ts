@@ -90,3 +90,15 @@ export interface BackendStatus {
   /** 后端不可用时给用户看的提示 */
   reason?: string;
 }
+
+/** 整文档翻译并自动应用的结果 */
+export interface TranslateApplyResult {
+  ok: boolean;
+  data?: ResumeData;
+  appliedCount?: number;
+  failedCount?: number;
+  error?: string;
+}
+
+export const TRANSLATE_INSTRUCTION =
+  "把整份简历翻译成英文,保持简历语气专业简洁。保留 HTML 标签结构,专有名词和技术栈保持业界通用英文写法。";

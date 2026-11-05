@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import type { ChatMessage, SelectionContext } from "../ai/types";
-import type { UseAIChatOptions } from "../hooks/useAIChat";
-import { useAIChat } from "../hooks/useAIChat";
-import { clearSettings, loadSettings, saveSettings as persistSettings } from "../ai/settings";
 import { collectDocumentFields } from "../ai/document";
+import { clearSettings, loadSettings, saveSettings as persistSettings } from "../ai/settings";
+import type { ChatMessage, SelectionContext } from "../ai/types";
+import type { ResumeData } from "../types";
+import type { useAIChat } from "../hooks/useAIChat";
 import { AIDiffCard } from "./AIDiffCard";
 import { AIDocumentDiffCard } from "./AIDocumentDiffCard";
 import { AISettingsPanel } from "./AISettingsPanel";
 import { IconButton } from "./IconButton";
 
-interface Props extends UseAIChatOptions {
+interface Props {
   open: boolean;
   onClose: () => void;
   /** 右键唤醒时带过来的上下文:显示在输入框上方,等待用户输入优化方向 */
@@ -17,6 +17,9 @@ interface Props extends UseAIChatOptions {
   onPendingContextConsumed: () => void;
   /** 浮窗机器人位置(视口坐标);面板弹出在该位置附近 */
   anchor?: { x: number; y: number };
+  data: ResumeData;
+  variant: string;
+  chat: ReturnType<typeof useAIChat>;
 }
 
 const WELCOME: ChatMessage[] = [
@@ -54,9 +57,10 @@ export function AIChatPanel({
   pendingContext,
   onPendingContextConsumed,
   anchor,
-  ...chatOptions
+  data,
+  variant,
+  chat,
 }: Props) {
-  const chat = useAIChat(chatOptions);
   const [input, setInput] = useState("");
   const [showSettings, setShowSettings] = useState<boolean>(() => loadSettings() === null);
   const [saveHint, setSaveHint] = useState<string | null>(null);
@@ -152,22 +156,6 @@ export function AIChatPanel({
   function handleClearSettings() {
     clearSettings();
     chat.setSettings(null);
-  }
-
-  /** 保存当前(翻译后的)数据为新版本文件 */
-  async function saveAsNewVariant() {
-    if (savingVariant) return;
-    setSavingVariant(true);
-    setSaveHint(null);
-    const id = "En";
-    const label = "英文版";
-    const res = await chat.saveTranslatedVariant(id, label, chatOptions.data);
-    setSavingVariant(false);
-    if (res.ok) {
-      setSaveHint(`已保存为「${label}」,刷新页面后顶栏会出现新版本按钮。`);
-    } else {
-      setSaveHint(`保存失败:${res.error ?? "未知错误"}`);
-    }
   }
 
   return (
@@ -274,13 +262,13 @@ export function AIChatPanel({
           {/* 快捷工具栏 + 选中内容 + input */}
           <div className="border-t border-base-300 bg-base-100 p-2">
             {/* 快捷操作:翻译 / 优化 / 翻译并保存 */}
-            <div className="mb-2 flex items-center gap-1.5">
+            <div className="mb-2 flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 className="btn btn-ghost btn-xs gap-1"
                 disabled={chat.sending}
                 onClick={() => {
-                  chat.sendDocument("把整份简历翻译成英文,保持简历语气专业简洁", collectDocumentFields(chatOptions.data));
+                  chat.translateAndApplyAll(collectDocumentFields(data));
                 }}
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden>
@@ -298,7 +286,7 @@ export function AIChatPanel({
                 onClick={() => {
                   chat.sendDocument(
                     "优化整份简历,使表达更专业简洁,突出量化成果,只列出需要修改的字段",
-                    collectDocumentFields(chatOptions.data),
+                    collectDocumentFields(data),
                   );
                 }}
               >
@@ -308,6 +296,30 @@ export function AIChatPanel({
                   <path d="M10 18.5c1.8 3.6 10.2 3.6 12 0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
                 </svg>
                 优化
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-xs gap-1"
+                disabled={chat.sending || savingVariant}
+                onClick={async () => {
+                  setSaveHint(null);
+                  setSavingVariant(true);
+                  const res = await chat.translateAndSaveVariant(variant, collectDocumentFields(data));
+                  setSavingVariant(false);
+                  if (res.ok) {
+                    setSaveHint(`已翻译并保存为「英文版」(${res.variantId}),刷新页面后顶栏会出现新版本按钮。`);
+                  } else {
+                    setSaveHint(`翻译并保存失败:${res.error ?? "未知错误"}`);
+                  }
+                }}
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden>
+                  <path
+                    fill="currentColor"
+                    d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"
+                  />
+                </svg>
+                翻译并保存
               </button>
             </div>
 

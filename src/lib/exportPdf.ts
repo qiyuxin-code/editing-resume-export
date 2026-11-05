@@ -1,6 +1,6 @@
 import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
-import { PAGE_H } from "./paginate";
+import { PAGE_H, pageTopMargin, sliceHeightForPage } from "./paginate";
 
 function withoutModernColors(css: string) {
   return css
@@ -122,7 +122,8 @@ export async function exportResumePdf(filename: string) {
   for (let i = 0; i < starts.length; i++) {
     const start = starts[i];
     const next = starts[i + 1] ?? start + PAGE_H;
-    const clipH = Math.min(PAGE_H, next - start);
+    const topMargin = pageTopMargin(i);
+    const sliceH = sliceHeightForPage(start, next, i);
     const slice = document.createElement("canvas");
     slice.width = canvas.width;
     slice.height = Math.round(PAGE_H * ratio);
@@ -135,17 +136,23 @@ export async function exportResumePdf(filename: string) {
       0,
       Math.round(start * ratio),
       canvas.width,
-      Math.round(clipH * ratio),
+      Math.round(sliceH * ratio),
       0,
-      0,
+      Math.round(topMargin * ratio),
       canvas.width,
-      Math.round(clipH * ratio),
+      Math.round(sliceH * ratio),
     );
     if (i > 0) pdf.addPage();
     pdf.addImage(slice.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, pageW, pageH);
     for (const link of links) {
-      if (link.y + link.h <= start || link.y >= start + clipH) continue;
-      pdf.link(link.x * mmPerPx, (link.y - start) * mmPerPx, link.w * mmPerPx, link.h * mmPerPx, { url: link.href });
+      if (link.y + link.h <= start || link.y >= start + sliceH) continue;
+      pdf.link(
+        link.x * mmPerPx,
+        (link.y - start + topMargin) * mmPerPx,
+        link.w * mmPerPx,
+        link.h * mmPerPx,
+        { url: link.href },
+      );
     }
   }
 

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { ResumeData } from "../types";
-import { PAGE_H, PAGE_W, computePageStarts } from "../lib/paginate";
+import { PAGE_H, PAGE_W, computePageStarts, pageTopMargin, sliceHeightForPage } from "../lib/paginate";
 import { ResumeDocument } from "./ResumeDocument";
 
 export function ResumePreview({ data }: { data: ResumeData }) {
@@ -43,24 +43,38 @@ export function ResumePreview({ data }: { data: ResumeData }) {
         className="relative flex flex-col items-center gap-4"
         style={{ height: pages * PAGE_H * scale + (pages - 1) * 16 }}
       >
-        <div className="pointer-events-none absolute top-0 left-[-9999px]" aria-hidden>
+        <div className="resume-measure-host" aria-hidden>
           <div ref={measureRef} className="resume-page measure" data-page-starts={starts.join(",")}>
             <ResumeDocument data={data} />
           </div>
         </div>
         {starts.map((start, i) => {
           const next = starts[i + 1] ?? start + PAGE_H;
-          const clipH = Math.min(PAGE_H, next - start);
+          const topMargin = pageTopMargin(i);
+          const sliceH = sliceHeightForPage(start, next, i);
+          const pageStyle: React.CSSProperties =
+            typeof CSS !== "undefined" && CSS.supports("zoom", "1")
+              ? { zoom: scale, width: PAGE_W, height: PAGE_H }
+              : {
+                  transform: `scale(${scale})`,
+                  transformOrigin: "top left",
+                  width: PAGE_W,
+                  height: PAGE_H,
+                };
           return (
             <div
               key={`${start}-${i}`}
               className="relative bg-white shadow-[0_8px_24px_rgba(20,24,40,0.18)]"
               style={{ width: PAGE_W * scale, height: PAGE_H * scale }}
             >
-              <div className="export-page resume-page origin-top-left" style={{ transform: `scale(${scale})` }}>
-                <div className="page-clip" style={{ height: clipH }}>
-                  <div className="page-shift" style={{ transform: `translateY(${-start}px)` }}>
-                    <ResumeDocument data={data} />
+              <div className="export-page origin-top-left" style={pageStyle}>
+                <div className="page-clip">
+                  <div className="page-body" style={{ paddingTop: topMargin }}>
+                    <div className="page-slice" style={{ height: sliceH }}>
+                      <div className="page-shift" style={{ transform: `translateY(${-start}px)` }}>
+                        <ResumeDocument data={data} />
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>

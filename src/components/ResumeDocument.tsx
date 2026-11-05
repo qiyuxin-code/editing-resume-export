@@ -1,5 +1,14 @@
 import type { ReactNode } from "react";
 import {
+  extraLabel,
+  formatDateLabel,
+  labelSeparator,
+  profileLabel,
+  resolveLocale,
+  socialLabel,
+  type ResumeLocale,
+} from "../lib/locale";
+import {
   EXTRA_FIELDS,
   SOCIAL_FIELDS,
   hasSocialEntry,
@@ -13,25 +22,6 @@ import {
   type ResumeSection,
   type SocialEntry,
 } from "../types";
-
-function formatMonth(value: string) {
-  if (!value) return "";
-  const [y, m] = value.split("-");
-  if (!y || !m) return value;
-  return `${y}年${m}月`;
-}
-
-function range(start: string, end: string) {
-  const a = formatMonth(start);
-  const b = formatMonth(end);
-  if (!a && !b) return "";
-  return `${a} - ${b}`;
-}
-
-function dateLabel(start: string, end: string) {
-  const text = range(start, end);
-  return text ? `• ${text}` : "";
-}
 
 function htmlWithTextBullets(html: string) {
   const doc = new DOMParser().parseFromString(`<div>${html}</div>`, "text/html");
@@ -76,36 +66,38 @@ function SocialValue({ entry, linkable }: { entry: SocialEntry; linkable?: boole
   );
 }
 
-function profileMetaItems(profile: ResumeData["profile"]) {
+function profileMetaItems(profile: ResumeData["profile"], locale: ResumeLocale) {
   const salary = [profile.salaryMin, profile.salaryMax].filter(Boolean).join(" - ");
   const items: { key: string; label: string; value: ReactNode }[] = [];
   const push = (key: string, label: string, value: ReactNode) => {
     if (value) items.push({ key, label, value });
   };
 
-  push("phone", "电话", profile.phone);
-  push("email", "邮箱", profile.email);
-  push("city", "现居城市", profile.city);
-  push("status", "状态", profile.status);
-  push("intention", "求职意向", profile.intention);
+  push("phone", profileLabel(locale, "phone"), profile.phone);
+  push("email", profileLabel(locale, "email"), profile.email);
+  push("city", profileLabel(locale, "city"), profile.city);
+  push("status", profileLabel(locale, "status"), profile.status);
+  push("intention", profileLabel(locale, "intention"), profile.intention);
   if (hasSocialEntry(profile.social.website)) {
-    push("website", "个人网站", <SocialValue entry={profile.social.website!} linkable />);
+    push("website", profileLabel(locale, "website"), <SocialValue entry={profile.social.website!} linkable />);
   }
-  push("targetCity", "意向城市", profile.targetCity);
-  push("salary", "期望薪资", salary);
+  push("targetCity", profileLabel(locale, "targetCity"), profile.targetCity);
+  push("salary", profileLabel(locale, "salary"), salary);
   for (const s of SOCIAL_FIELDS) {
     if (s.key === "website" || !hasSocialEntry(profile.social[s.key])) continue;
-    push(s.key, s.label, <SocialValue entry={profile.social[s.key]!} linkable={s.linkable} />);
+    push(s.key, socialLabel(locale, s.key), <SocialValue entry={profile.social[s.key]!} linkable={s.linkable} />);
   }
   for (const s of EXTRA_FIELDS) {
-    push(s.key, s.label, profile.extra[s.key]);
+    push(s.key, extraLabel(locale, s.key), profile.extra[s.key]);
   }
   return items;
 }
 
 export function ResumeDocument({ data }: { data: ResumeData }) {
+  const locale = resolveLocale(data);
   const { profile } = data;
-  const meta = profileMetaItems(profile);
+  const meta = profileMetaItems(profile, locale);
+  const sep = labelSeparator(locale);
 
   return (
     <div className="cv-sheet">
@@ -115,13 +107,13 @@ export function ResumeDocument({ data }: { data: ResumeData }) {
         ) : null}
         <div className="cv-user">
           <div className="cv-name" data-field-path="profile.name">
-            {profile.name || "姓名"}
+            {profile.name || profileLabel(locale, "name")}
           </div>
           {meta.length ? (
             <div className="cv-profile-row">
               {meta.map((item) => (
                 <span key={item.key} data-field-path={metaFieldPath(item.key)}>
-                  <label>{item.label}：</label>
+                  <label>{item.label}{sep}</label>
                   {item.value}
                 </span>
               ))}
@@ -133,13 +125,21 @@ export function ResumeDocument({ data }: { data: ResumeData }) {
       {sectionsOf(data)
         .filter((s) => s.kind !== "profile")
         .map((section) => (
-          <SectionView key={section.id} section={section} data={data} />
+          <SectionView key={section.id} section={section} data={data} locale={locale} />
         ))}
     </div>
   );
 }
 
-function SectionView({ section, data }: { section: ResumeSection; data: ResumeData }) {
+function SectionView({
+  section,
+  data,
+  locale,
+}: {
+  section: ResumeSection;
+  data: ResumeData;
+  locale: ResumeLocale;
+}) {
   if (section.kind === "skills") {
     if (!data.skills.some((s) => s.html.replace(/<[^>]+>/g, "").trim())) return null;
     return (
@@ -151,11 +151,19 @@ function SectionView({ section, data }: { section: ResumeSection; data: ResumeDa
       </section>
     );
   }
-  if (section.kind === "works") return <ExpSection title={section.title} items={data.works} collection="works" />;
-  if (section.kind === "edus") return <EduSection title={section.title} items={data.edus} />;
-  if (section.kind === "projects") return <ExpSection title={section.title} items={data.projects} collection="projects" />;
-  if (section.kind === "orgs") return <ExpSection title={section.title} items={data.orgs ?? []} collection="orgs" />;
-  if (section.kind === "research") return <ExpSection title={section.title} items={data.research ?? []} collection="research" />;
+  if (section.kind === "works") {
+    return <ExpSection title={section.title} items={data.works} collection="works" locale={locale} />;
+  }
+  if (section.kind === "edus") return <EduSection title={section.title} items={data.edus} locale={locale} />;
+  if (section.kind === "projects") {
+    return <ExpSection title={section.title} items={data.projects} collection="projects" locale={locale} />;
+  }
+  if (section.kind === "orgs") {
+    return <ExpSection title={section.title} items={data.orgs ?? []} collection="orgs" locale={locale} />;
+  }
+  if (section.kind === "research") {
+    return <ExpSection title={section.title} items={data.research ?? []} collection="research" locale={locale} />;
+  }
   if (section.kind === "portfolio") return <PortfolioSection title={section.title} items={data.portfolio ?? []} />;
   const html = section.html?.replace(/<[^>]+>/g, "").trim();
   if (!html) return null;
@@ -171,10 +179,12 @@ function ExpSection({
   title,
   items,
   collection,
+  locale,
 }: {
   title: string;
   items: ExperienceItem[];
   collection: "works" | "projects" | "orgs" | "research";
+  locale: ResumeLocale;
 }) {
   if (!items.length) return null;
   return (
@@ -187,7 +197,7 @@ function ExpSection({
               {item.title}
             </strong>
             <span className="cv-date" data-field-path={`${collection}.${item.id}.start`}>
-              {dateLabel(item.start, item.end)}
+              {formatDateLabel(item.start, item.end, locale)}
             </span>
           </div>
           <div className="cv-item-row sub">
@@ -203,7 +213,15 @@ function ExpSection({
   );
 }
 
-function EduSection({ title, items }: { title: string; items: EducationItem[] }) {
+function EduSection({
+  title,
+  items,
+  locale,
+}: {
+  title: string;
+  items: EducationItem[];
+  locale: ResumeLocale;
+}) {
   if (!items.length) return null;
   return (
     <section className="cv-section">
@@ -215,7 +233,7 @@ function EduSection({ title, items }: { title: string; items: EducationItem[] })
               {item.school}
             </strong>
             <span className="cv-date" data-field-path={`edus.${item.id}.start`}>
-              {dateLabel(item.start, item.end)}
+              {formatDateLabel(item.start, item.end, locale)}
             </span>
           </div>
           <div className="cv-item-row sub">

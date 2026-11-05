@@ -9,7 +9,9 @@ import type {
   ChatMessage,
   DocumentField,
   SelectionContext,
+  TranslateApplyResult,
 } from "../ai/types";
+import { TRANSLATE_INSTRUCTION } from "../ai/types";
 
 let seq = 0;
 function msgId() {
@@ -256,6 +258,112 @@ export function useAIChat({ data, onChange }: UseAIChatOptions) {
     [],
   );
 
+  /** 整文档翻译并自动应用全部建议 */
+  const translateAndApplyAll = useCallback(
+    async (document: DocumentField[], instruction = TRANSLATE_INSTRUCTION): Promise<TranslateApplyResult> => {
+      const trimmed = instruction.trim();
+      if (!trimmed || sending) return { ok: false, error: "正在处理其他请求" };
+      if (!document.length) return { ok: false, error: "当前简历没有可翻译的文本字段" };
+
+      const userMsg: ChatMessage = {
+        id: msgId(),
+        role: "user",
+        kind: "text",
+        text: trimmed,
+        createdAt: Date.now(),
+      };
+      setMessages((prev) => [...prev, userMsg]);
+      setSending(true);
+      setError(null);
+
+      const controller = new AbortController();
+      abortRef.current = controller;
+      try {
+        const history = buildHistory(messagesRef.current);
+        const res = await optimize(
+          { history, instruction: trimmed, document, settings: settings ?? undefined },
+          controller.signal,
+        );
+
+        const suggestions = res.suggestions ?? [];
+        if (!suggestions.length) {
+          const text = res.text?.trim() || "未返回翻译建议";
+          setMessages((prev) => [
+            ...prev,
+            { id: msgId(), role: "assistant", kind: "text", text, createdAt: Date.now() },
+          ]);
+          return { ok: false, error: text };
+        }
+
+        let nextData = data;
+        let appliedCount = 0;
+        let failedCount = 0;
+        const appliedMap: Record<string, string> = {};
+
+        for (const suggestion of suggestions) {
+          const applied = applySuggestionValue(nextData, suggestion.path, suggestion.original, suggestion.suggested);
+          if (applied) {
+            nextData = applied;
+            appliedCount += 1;
+            appliedMap[suggestion.id] = suggestion.suggested;
+          } else {
+            failedCount += 1;
+          }
+        }
+
+        onChange(() => nextData);
+        setApplied((prev) => ({ ...prev, ...appliedMap }));
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: msgId(),
+            role: "assistant",
+            kind: "suggestions",
+            text:
+              failedCount > 0
+                ? `已自动应用 ${appliedCount} 处翻译,${failedCount} 处需手动确认。`
+                : `已自动应用全部 ${appliedCount} 处翻译。`,
+            suggestions,
+            documentMode: true,
+            createdAt: Date.now(),
+          },
+        ]);
+
+        return { ok: appliedCount > 0, data: nextData, appliedCount, failedCount };
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return { ok: false, error: "已取消" };
+        }
+        const message = err instanceof Error ? err.message : "请求失败,请稍后再试";
+        setError(message);
+        return { ok: false, error: message };
+      } finally {
+        if (abortRef.current === controller) abortRef.current = null;
+        setSending(false);
+      }
+    },
+    [data, onChange, sending, settings],
+  );
+
+  /** 翻译当前简历并保存为新的本地版本文件 */
+  const translateAndSaveVariant = useCallback(
+    async (
+      sourceVariantId: string,
+      document: DocumentField[],
+    ): Promise<{ ok: boolean; error?: string; variantId?: string }> => {
+      const translated = await translateAndApplyAll(document);
+      if (!translated.ok || !translated.data) {
+        return { ok: false, error: translated.error ?? "翻译失败" };
+      }
+
+      const variantId = sourceVariantId.endsWith("En") ? sourceVariantId : `${sourceVariantId}En`;
+      const saved = await saveTranslatedVariant(variantId, "英文版", translated.data);
+      if (!saved.ok) return { ok: false, error: saved.error ?? "保存失败" };
+      return { ok: true, variantId };
+    },
+    [saveTranslatedVariant, translateAndApplyAll],
+  );
+
   const clear = useCallback(() => {
     setMessages([]);
     setError(null);
@@ -265,6 +373,6 @@ export function useAIChat({ data, onChange }: UseAIChatOptions) {
   return {
     messages, sending, error, backend, applied, settings, setSettings,
     ensureBackend, send, sendDocument, stop, applySuggestion, discardSuggestion,
-    saveTranslatedVariant, clear,
+    saveTranslatedVariant, translateAndApplyAll, translateAndSaveVariant, clear,
   };
 }

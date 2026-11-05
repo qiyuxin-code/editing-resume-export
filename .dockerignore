@@ -1,0 +1,10 @@
+node_modules
+dist
+apps/miniprogram/node_modules
+apps/miniprogram/dist
+.git
+.env*
+**/.env.local
+tmp
+docs
+src/data/localResume*.ts

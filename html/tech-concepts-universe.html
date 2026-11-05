@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>技术概念宇宙 · 完整版</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --border: #e5e5e5;
+      --text: #1a1a1a;
+      --muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "SF Pro Display", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align: center;
+      padding: 2rem 1rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 0.03em;
+    }
+
+    header p {
+      margin-top: 0.5rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 1.5rem;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 1fr; }
+      .panel { position: static !important; max-height: 50vh; overflow-y: auto; }
+    }
+
+    .stage {
+      position: relative;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1rem;
+      min-height: 85vh;
+      overflow: hidden;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(0,0,0,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    #svg-root {
+      width: 100%;
+      height: 85vh;
+      min-height: 700px;
+    }
+
+    .node { cursor: pointer; }
+    .node circle {
+      transition: all 0.2s ease;
+    }
+    .node:hover circle {
+      stroke-width: 3;
+    }
+    .node.active circle {
+      stroke: #1a1a1a;
+      stroke-width: 3;
+    }
+    .node text {
+      pointer-events: none;
+      user-select: none;
+      fill: #fff;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .node.group text { font-size: 12px; }
+    .node.leaf text { font-size: 9px; }
+    .node.tiny text { font-size: 8px; }
+
+    .edge {
+      stroke: #d1d5db;
+      stroke-width: 1;
+      fill: none;
+    }
+
+    .panel {
+      position: sticky;
+      top: 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem 1.35rem;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .panel .badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid #1a1a1a;
+      color: #1a1a1a;
+      margin-bottom: 0.6rem;
+    }
+
+    .panel h2 {
+      font-size: 1.25rem;
+      margin-bottom: 0.35rem;
+      color: var(--text);
+    }
+
+    .panel .def {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.65;
+      margin-bottom: 0.8rem;
+    }
+
+    .formula {
+      background: #ffffff;
+      border: 1px solid #1a1a1a;
+      border-radius: 10px;
+      padding: 0.65rem 0.9rem;
+      font-family: "SF Mono", Monaco, monospace;
+      font-size: 0.78rem;
+      color: #1a1a1a;
+      overflow-x: auto;
+      margin: 0.5rem 0 0.8rem;
+      white-space: pre-wrap;
+    }
+
+    .panel .meta-title {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 0.8rem 0 0.3rem;
+    }
+
+    .panel ul {
+      list-style: none;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .panel li {
+      padding: 0.25rem 0;
+      padding-left: 1rem;
+      position: relative;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .panel li::before {
+      content: "▹";
+      position: absolute;
+      left: 0;
+      color: var(--muted);
+    }
+
+    .panel li:last-child { border-bottom: none; }
+    .panel li strong { color: var(--text); font-weight: 600; }
+
+    .hint {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      padding: 0.5rem 1rem 1.5rem;
+    }
+
+    .zoom-hint {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      font-size: 0.72rem;
+      color: #1a1a1a;
+      background: #ffffff;
+      padding: 0.35rem 0.6rem;
+      border-radius: 8px;
+      border: 1px solid #1a1a1a;
+      z-index: 10;
+    }
+
+    .search-box {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      z-index: 10;
+    }
+
+    .search-box input {
+      background: #ffffff;
+      border: 1px solid #1a1a1a;
+      border-radius: 8px;
+      color: #1a1a1a;
+      padding: 0.5rem 0.8rem;
+      font-size: 0.85rem;
+      width: 200px;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: #1a1a1a;
+      box-shadow: 0 0 0 2px rgba(26,26,26,0.15);
+    }
+
+    .search-box input::placeholder {
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>技术概念宇宙</h1>
+    <p>104 个名词 · 同分类同色系 · 饱和度区分层级 · 圆圈不重叠</p>
+  </header>
+
+  <div class="layout">
+    <div class="stage">
+      <div class="zoom-hint">拖拽平移 · 滚轮缩放</div>
+      <div class="search-box">
+        <input type="text" id="search" placeholder="搜索名词，如 NPE / SSE / 死锁" />
+      </div>
+      <svg id="svg-root" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+        <g id="viewport"></g>
+      </svg>
+    </div>
+
+    <aside class="panel" id="info-panel">
+      <span class="badge" id="info-badge">Concept</span>
+      <h2 id="info-title">点击左侧节点</h2>
+      <div class="def" id="info-def">在左侧星图中点击任意概念，查看定义、数学公式、层级归属和关联关系。支持搜索。</div>
+      <div class="formula" id="info-formula" style="display:none"></div>
+      <div class="meta-title" id="info-parent-title">所属分类</div>
+      <ul id="info-parent"></ul>
+      <div class="meta-title" id="info-related-title">关联概念</div>
+      <ul id="info-related"></ul>
+      <div class="meta-title">快速口诀</div>
+      <ul><li><strong>索引</strong>管怎么搜快，<strong>度量</strong>管怎么算近，<strong>Fusion</strong>管怎么合，<strong>Rerank</strong>管怎么精排。</li></ul>
+    </aside>
+  </div>
+
+  <p class="hint">文件：<code>docs/tech-concepts-universe.html</code> · 已合并 docs/resume-interview-prep.md 全部名词</p>
+
+  <script>
+    // 配色方案：同分类同色系，不同饱和度/明度区分层级
+    const COLORS = {
+      // 检索模块 - 蓝色系
+      retrieval: { group: "#3b82f6", mid: "#2563eb", leaf: "#1d4ed8", tiny: "#1e40af" },
+      // 相似度 - 青色系
+      similarity: { group: "#06b6d4", mid: "#0891b2", leaf: "#0e7490", tiny: "#155e75" },
+      // 融合精排 - 琥珀色系
+      fusion: { group: "#f59e0b", mid: "#d97706", leaf: "#b45309", tiny: "#92400e" },
+      // 生成 - 粉色系
+      generation: { group: "#ec4899", mid: "#db2777", leaf: "#be185d", tiny: "#9d174d" },
+      // 向量基础 - 绿色系
+      vector: { group: "#22c55e", mid: "#16a34a", leaf: "#15803d", tiny: "#166534" },
+      // 训练评估 - 紫色系
+      training: { group: "#a855f7", mid: "#9333ea", leaf: "#7e22ce", tiny: "#6b21a8" },
+      // 异常 - 红色系
+      exception: { group: "#ef4444", mid: "#dc2626", leaf: "#b91c1c", tiny: "#991b1b" },
+      // Java/JVM - 橙色系
+      jvm: { group: "#f97316", mid: "#ea580c", leaf: "#c2410c", tiny: "#9a3412" },
+      // 并发 - 玫红系
+      concurrent: { group: "#f43f5e", mid: "#e11d48", leaf: "#be123c", tiny: "#9f1239" },
+      // Spring - 黄绿系
+      spring: { group: "#84cc16", mid: "#65a30d", leaf: "#4d7c0f", tiny: "#3f6212" },
+      // 网络 - 青色系
+      network: { group: "#14b8a6", mid: "#0d9488", leaf: "#0f766e", tiny: "#115e59" },
+      // JS/浏览器 - 黄色系
+      js: { group: "#eab308", mid: "#ca8a04", leaf: "#a16207", tiny: "#854d0e" },
+      // 渲染 - 靛蓝系
+      render: { group: "#6366f1", mid: "#4f46e5", leaf: "#4338ca", tiny: "#3730a3" },
+      // 工程化 - 翠绿系
+      engineering: { group: "#10b981", mid: "#059669", leaf: "#047857", tiny: "#065f46" },
+      // 可视化 - 紫红系
+      visualization: { group: "#d946ef", mid: "#c026d3", leaf: "#a21caf", tiny: "#86198f" },
+      // 扩展 - 青绿系
+      extension: { group: "#2dd4bf", mid: "#14b8a6", leaf: "#0d9488", tiny: "#0f766e" },
+      // 数据库 - 天蓝系
+      database: { group: "#0ea5e9", mid: "#0284c7", leaf: "#0369a1", tiny: "#075985" },
+      // AI - 粉红系
+      ai: { group: "#f472b6", mid: "#ec4899", leaf: "#db2777", tiny: "#be185d" },
+      // 项目 - 紫罗兰系
+      project: { group: "#8b5cf6", mid: "#7c3aed", leaf: "#6d28d9", tiny: "#5b21b6" }
+    };
+
+    const DATA = {
+      root: {
+        id: "root", label: "技术宇宙", r: 60, x: 800, y: 500, color: "#404040",
+        def: "本对话 + docs/resume-interview-prep.md 涉及的全部技术概念总图。",
+        formula: null,
+        children: ["retrieval","similarity","fusion-rerank","generation","vector-basics","training-eval","exception","jvm","concurrent","spring","network","js-browser","render","engineering","visualization","extension","database","ai","project"]
+      },
+
+      // ===== 检索模块 - 蓝色系 =====
+      retrieval: {
+        id: "retrieval", label: "检索模块", r: 42, x: 320, y: 200, color: COLORS.retrieval.group,
+        def: "从海量候选中找出与查询相关的子集。",
+        formula: "Recall = 命中相关数 / 全部相关数",
+        children: ["embedding","ann","sparse","hybrid","tokenizer"]
+      },
+      embedding: { id: "embedding", label: "Embedding", r: 34, x: 200, y: 120, color: COLORS.retrieval.mid, def: "将文本映射为固定长度稠密向量。", formula: "vec = Encoder(text) ∈ R^d", children: ["bge","dimension"] },
+      bge: { id: "bge", label: "BGE", r: 26, x: 120, y: 70, color: COLORS.retrieval.leaf, def: "BAAI General Embedding，开源中文向量模型。", formula: "score(q,d) = cos(E_q, E_d)", children: [] },
+      dimension: { id: "dimension", label: "维度/归一化", r: 24, x: 140, y: 170, color: COLORS.retrieval.leaf, def: "embedding 向量长度；L2 归一化后 IP≈Cosine。", formula: "v̂ = v / ||v||₂", children: [] },
+      ann: { id: "ann", label: "ANN", r: 32, x: 340, y: 90, color: COLORS.retrieval.mid, def: "近似最近邻，用索引加速 topK 查找。", formula: "argmax_k sim(q, v)", children: ["hnsw","ivf","ivf-pq","flat"] },
+      hnsw: { id: "hnsw", label: "HNSW", r: 28, x: 420, y: 50, color: COLORS.retrieval.leaf, def: "分层可导航小世界图，高召回吃内存。", formula: "ef ↑ → Recall ↑", children: [] },
+      ivf: { id: "ivf", label: "IVF", r: 26, x: 500, y: 110, color: COLORS.retrieval.leaf, def: "倒排文件索引，k-means 分桶。", formula: "nprobe ↑ → Recall ↑", children: [] },
+      "ivf-pq": { id: "ivf-pq", label: "IVF_PQ", r: 24, x: 540, y: 60, color: COLORS.retrieval.tiny, def: "IVF + 乘积量化压缩。", formula: "PQ 量化", children: [] },
+      flat: { id: "flat", label: "FLAT", r: 24, x: 420, y: 170, color: COLORS.retrieval.tiny, def: "暴力全扫，精确基线。", formula: "O(N·d)", children: [] },
+      sparse: { id: "sparse", label: "Sparse", r: 32, x: 160, y: 300, color: COLORS.retrieval.mid, def: "稀疏检索：词袋/词权重，倒排索引。", formula: "term → doc list", children: ["jieba","bm25","tfidf","es"] },
+      jieba: { id: "jieba", label: "jieba", r: 24, x: 80, y: 260, color: COLORS.retrieval.leaf, def: "中文分词库，供 BM25 使用。", formula: "低代码 → 低 / 代码", children: [] },
+      bm25: { id: "bm25", label: "BM25", r: 30, x: 100, y: 380, color: COLORS.retrieval.leaf, def: "关键词打分：词频饱和、文档长度归一、IDF。", formula: "BM25 = Σ IDF · (f·(k+1)) / (f + k·(1-b+b·|d|/avgdl))", children: [] },
+      tfidf: { id: "tfidf", label: "TF-IDF", r: 22, x: 60, y: 340, color: COLORS.retrieval.tiny, def: "词频-逆文档频率。", formula: "tfidf = tf · log(N/df)", children: [] },
+      es: { id: "es", label: "倒排索引", r: 24, x: 200, y: 420, color: COLORS.retrieval.tiny, def: "词 → 文档列表索引。", formula: "term → {docId}", children: [] },
+      tokenizer: { id: "tokenizer", label: "Tokenizer 三套", r: 30, x: 260, y: 320, color: COLORS.retrieval.mid, def: "jieba / BGE / LLM 三套切分，互不替代。", formula: "jieba → 词\nBGE → 子词\nLLM → token", children: [] },
+      hybrid: { id: "hybrid", label: "Hybrid", r: 28, x: 380, y: 280, color: COLORS.retrieval.leaf, def: "Dense 与 Sparse 并行召回再融合。", formula: "Hybrid = Dense ∪ Sparse", children: [] },
+
+      // ===== 相似度 - 青色系 =====
+      similarity: {
+        id: "similarity", label: "相似度度量", r: 38, x: 700, y: 100, color: COLORS.similarity.group,
+        def: "定义两个向量「有多近」的度量函数。",
+        formula: "Metric(q, v) → score",
+        children: ["cosine","ip","l2","l1"]
+      },
+      cosine: { id: "cosine", label: "Cosine", r: 32, x: 780, y: 50, color: COLORS.similarity.mid, def: "余弦相似度，看方向不看长度。", formula: "cos(θ) = (a·b) / (||a||·||b||)", children: [] },
+      ip: { id: "ip", label: "IP 内积", r: 24, x: 860, y: 120, color: COLORS.similarity.leaf, def: "向量点积；归一化后≈Cosine。", formula: "IP = a·b = Σ aᵢbᵢ", children: [] },
+      l2: { id: "l2", label: "L2 欧氏", r: 24, x: 640, y: 40, color: COLORS.similarity.leaf, def: "直线距离。", formula: "L2 = ||a-b||₂ = √Σ(aᵢ-bᵢ)²", children: [] },
+      l1: { id: "l1", label: "L1 曼哈顿", r: 22, x: 720, y: 170, color: COLORS.similarity.tiny, def: "各维绝对差之和。", formula: "L1 = Σ |aᵢ-bᵢ|", children: [] },
+
+      // ===== 融合精排 - 琥珀色系 =====
+      "fusion-rerank": {
+        id: "fusion-rerank", label: "融合与精排", r: 38, x: 940, y: 240, color: COLORS.fusion.group,
+        def: "Hybrid 之后合并名单并精打分。",
+        formula: "Retrieval → Fusion → Rerank",
+        children: ["fusion","rerank","cross-encoder"]
+      },
+      fusion: { id: "fusion", label: "Fusion", r: 30, x: 1020, y: 160, color: COLORS.fusion.mid, def: "多路召回合并为一条有序列表。", formula: "合并去重 chunk_id", children: ["rrf","weighted-fusion"] },
+      rrf: { id: "rrf", label: "RRF", r: 26, x: 1080, y: 240, color: COLORS.fusion.leaf, def: "倒数排名融合，按排名加权。", formula: "score = Σ 1/(k + rank)", children: [] },
+      "weighted-fusion": { id: "weighted-fusion", label: "加权融合", r: 22, x: 1060, y: 320, color: COLORS.fusion.tiny, def: "分数归一化后按比例相加。", formula: "0.7·dense + 0.3·sparse", children: [] },
+      rerank: { id: "rerank", label: "Rerank", r: 28, x: 980, y: 320, color: COLORS.fusion.mid, def: "对 Fusion 后候选精打分。", formula: "Cross-Encoder(q,d)", children: [] },
+      "cross-encoder": { id: "cross-encoder", label: "Cross-Encoder", r: 24, x: 1060, y: 400, color: COLORS.fusion.leaf, def: "query+doc 拼接进单模型打分。", formula: "score = M([q; d])", children: [] },
+
+      // ===== 生成 - 粉色系 =====
+      generation: {
+        id: "generation", label: "生成与上下文", r: 40, x: 1000, y: 520, color: COLORS.generation.group,
+        def: "LLM 基于检索片段生成答案。",
+        formula: "LLM(prompt + context)",
+        children: ["llm","rag","prompt-layer","mcp","fewshot","temperature"]
+      },
+      llm: { id: "llm", label: "LLM", r: 32, x: 1100, y: 460, color: COLORS.generation.mid, def: "大语言模型，自回归预测 token。", formula: "P(x_t | x_1..t-1)", children: [] },
+      rag: { id: "rag", label: "RAG", r: 30, x: 1140, y: 560, color: COLORS.generation.mid, def: "检索增强生成，先检索再生成。", formula: "Generate(q, Retrieved(q))", children: [] },
+      "prompt-layer": { id: "prompt-layer", label: "Prompt 分层", r: 28, x: 960, y: 620, color: COLORS.generation.leaf, def: "L0 系统 / L1 业务 / L2 用户。", formula: "final = L0 + L1 + L2 + slice", children: [] },
+      mcp: { id: "mcp", label: "MCP", r: 24, x: 880, y: 620, color: COLORS.generation.leaf, def: "Model Context Protocol，标准 Tool 协议。", formula: "Host ↔ Server", children: [] },
+      fewshot: { id: "fewshot", label: "Few-shot", r: 24, x: 840, y: 540, color: COLORS.generation.tiny, def: "Prompt 内给例子纠正格式。", formula: "示例 → 模仿", children: [] },
+      temperature: { id: "temperature", label: "Temperature", r: 24, x: 900, y: 480, color: COLORS.generation.tiny, def: "生成随机性参数，越低越确定。", formula: "softmax(logit / T)", children: [] },
+
+      // ===== 向量基础 - 绿色系 =====
+      "vector-basics": {
+        id: "vector-basics", label: "向量基础", r: 38, x: 500, y: 560, color: COLORS.vector.group,
+        def: "向量空间的基本概念。",
+        formula: "向量 = 数组",
+        children: ["chunk","vector-space","normalize","query-rewrite"]
+      },
+      chunk: { id: "chunk", label: "chunk / chunk_id", r: 26, x: 400, y: 640, color: COLORS.vector.mid, def: "文档切块主键，两路对齐。", formula: "doc → chunks", children: [] },
+      "vector-space": { id: "vector-space", label: "向量空间", r: 26, x: 480, y: 680, color: COLORS.vector.mid, def: "Embedding 所在高维空间。", formula: "v ∈ R^d", children: [] },
+      normalize: { id: "normalize", label: "归一化", r: 24, x: 560, y: 620, color: COLORS.vector.leaf, def: "L2 归一化后模长为 1。", formula: "v̂ = v / ||v||₂", children: [] },
+      "query-rewrite": { id: "query-rewrite", label: "Query 改写", r: 24, x: 440, y: 520, color: COLORS.vector.leaf, def: "检索前补全指代、纠错。", formula: "q → q'", children: [] },
+
+      // ===== 训练评估 - 紫色系 =====
+      "training-eval": {
+        id: "training-eval", label: "训练与评估", r: 38, x: 700, y: 680, color: COLORS.training.group,
+        def: "Embedding 训练目标与检索评估指标。",
+        formula: "训练 → 评估",
+        children: ["loss","metric","recall","precision","temp-scaling"]
+      },
+      loss: { id: "loss", label: "Loss", r: 28, x: 780, y: 740, color: COLORS.training.mid, def: "训练损失函数。", formula: "InfoNCE / Triplet", children: [] },
+      metric: { id: "metric", label: "Metric", r: 26, x: 640, y: 740, color: COLORS.training.mid, def: "检索距离度量，应与训练一致。", formula: "Cosine / IP / L2", children: [] },
+      recall: { id: "recall", label: "Recall", r: 24, x: 740, y: 600, color: COLORS.training.leaf, def: "召回率。", formula: "Recall = 命中相关 / 全部相关", children: [] },
+      precision: { id: "precision", label: "Precision", r: 24, x: 820, y: 660, color: COLORS.training.leaf, def: "精确率。", formula: "Precision = 命中相关 / 返回总数", children: [] },
+      "temp-scaling": { id: "temp-scaling", label: "Temperature Scaling", r: 26, x: 620, y: 620, color: COLORS.training.tiny, def: "置信度校准方法。", formula: "p_cal = σ(log p / T)", children: [] },
+
+      // ===== 异常 - 红色系 =====
+      exception: {
+        id: "exception", label: "异常", r: 36, x: 200, y: 680, color: COLORS.exception.group,
+        def: "Java / JS 运行时异常类型。",
+        formula: null,
+        children: ["npe","oom","npe-typeerror"]
+      },
+      npe: { id: "npe", label: "NPE", r: 28, x: 140, y: 760, color: COLORS.exception.mid, def: "NullPointerException 空指针异常：对 null 拆箱/调方法。", formula: "Integer i=null; int x=i;", children: [] },
+      oom: { id: "oom", label: "OOM", r: 26, x: 240, y: 780, color: COLORS.exception.mid, def: "OutOfMemoryError：堆/元空间/直接内存耗尽。", formula: "先分清是哪块内存", children: [] },
+      "npe-typeerror": { id: "npe-typeerror", label: "NPE vs TypeError", r: 24, x: 280, y: 720, color: COLORS.exception.leaf, def: "Java 空引用 NPE；JS null/undefined 取属性 TypeError。", formula: "本质：没有对象还当对象用", children: [] },
+
+      // ===== Java/JVM - 橙色系 =====
+      jvm: {
+        id: "jvm", label: "Java / JVM", r: 38, x: 100, y: 480, color: COLORS.jvm.group,
+        def: "Java 运行时、内存模型、GC。",
+        formula: null,
+        children: ["jvm-jdk","gc","minor-full","eden","boxing","wrapper","integer-cache"]
+      },
+      "jvm-jdk": { id: "jvm-jdk", label: "JVM / JDK", r: 26, x: 60, y: 400, color: COLORS.jvm.mid, def: "JVM 跑字节码；JDK 含编译器 javac。", formula: "JDK ⊃ JVM + javac", children: [] },
+      gc: { id: "gc", label: "GC", r: 26, x: 60, y: 560, color: COLORS.jvm.mid, def: "垃圾回收：自动回收无引用对象。", formula: "分代 + 标记清除/整理", children: [] },
+      "minor-full": { id: "minor-full", label: "Minor / Full GC", r: 24, x: 160, y: 520, color: COLORS.jvm.leaf, def: "Minor 收年轻代快；Full 收整堆停顿大。", formula: "频繁 Full 要查泄漏", children: [] },
+      eden: { id: "eden", label: "Eden / Survivor", r: 22, x: 120, y: 440, color: COLORS.jvm.leaf, def: "年轻代分区：新对象进 Eden，活过 Minor GC 进 Survivor。", formula: "晋升老年代", children: [] },
+      boxing: { id: "boxing", label: "装箱 / 拆箱", r: 26, x: 180, y: 400, color: COLORS.jvm.mid, def: "基本类型 ↔ 包装类。null 拆箱 → NPE。", formula: "int → Integer → int", children: [] },
+      wrapper: { id: "wrapper", label: "包装类", r: 22, x: 80, y: 640, color: COLORS.jvm.tiny, def: "Integer、Boolean 等，才能进集合。", formula: "可空 → 包装类", children: [] },
+      "integer-cache": { id: "integer-cache", label: "IntegerCache", r: 22, x: 240, y: 600, color: COLORS.jvm.tiny, def: "默认缓存 -128~127，== 可能为 true。", formula: "比值用 equals", children: [] },
+
+      // ===== 并发 - 玫红系 =====
+      concurrent: {
+        id: "concurrent", label: "并发", r: 38, x: 1200, y: 680, color: COLORS.concurrent.group,
+        def: "多线程、锁、并发问题。",
+        formula: null,
+        children: ["cas","chm","sync","volatile","deadlock","livelock","starvation","trylock","set-nx","watchdog","idempotent"]
+      },
+      cas: { id: "cas", label: "CAS", r: 26, x: 1280, y: 600, color: COLORS.concurrent.mid, def: "Compare-And-Swap，CPU 原子指令。", formula: "期望对才改", children: [] },
+      chm: { id: "chm", label: "CHM", r: 26, x: 1280, y: 760, color: COLORS.concurrent.mid, def: "ConcurrentHashMap，JDK8 CAS+锁桶头。", formula: "比 Hashtable 细", children: [] },
+      sync: { id: "sync", label: "synchronized", r: 26, x: 1120, y: 620, color: COLORS.concurrent.mid, def: "Java 内置锁，可重入，异常自动释放。", formula: "互斥 + 可见性", children: [] },
+      volatile: { id: "volatile", label: "volatile", r: 24, x: 1140, y: 740, color: COLORS.concurrent.leaf, def: "可见性 + 禁重排，不保证复合原子。", formula: "计数用 Atomic", children: [] },
+      deadlock: { id: "deadlock", label: "死锁", r: 30, x: 1220, y: 600, color: COLORS.concurrent.leaf, def: "互相持有对方要的锁，永远等。", formula: "互斥+持有等待+不可剥夺+循环等待", children: [] },
+      livelock: { id: "livelock", label: "活锁", r: 22, x: 1180, y: 780, color: COLORS.concurrent.tiny, def: "一直在动但没进展。", formula: "重试加随机退避", children: [] },
+      starvation: { id: "starvation", label: "饥饿", r: 22, x: 1320, y: 720, color: COLORS.concurrent.tiny, def: "长期抢不到锁或 CPU。", formula: "公平锁 / 限时", children: [] },
+      trylock: { id: "trylock", label: "tryLock", r: 22, x: 1300, y: 660, color: COLORS.concurrent.tiny, def: "拿不到就返回，打破死锁条件。", formula: "超时失败", children: [] },
+      "set-nx": { id: "set-nx", label: "SET NX EX", r: 24, x: 1200, y: 840, color: COLORS.concurrent.leaf, def: "Redis 占锁三要素：不存在才写+过期。", formula: "token 对上才删", children: [] },
+      watchdog: { id: "watchdog", label: "看门狗", r: 22, x: 1100, y: 800, color: COLORS.concurrent.tiny, def: "锁续期，业务没做完自动续 TTL。", formula: "Redisson 自带", children: [] },
+      idempotent: { id: "idempotent", label: "幂等", r: 24, x: 1120, y: 560, color: COLORS.concurrent.leaf, def: "同一请求执行一次和多次结果一样。", formula: "防双扣/双写", children: [] },
+
+      // ===== Spring - 黄绿系 =====
+      spring: {
+        id: "spring", label: "Spring", r: 36, x: 1400, y: 480, color: COLORS.spring.group,
+        def: "Spring 生态核心概念。",
+        formula: null,
+        children: ["ioc","di","aop","bean","autoconfig","cglib","bff"]
+      },
+      ioc: { id: "ioc", label: "IoC", r: 28, x: 1480, y: 420, color: COLORS.spring.mid, def: "控制反转：对象不自己 new，交给容器。", formula: "容器创建和注入", children: [] },
+      di: { id: "di", label: "DI", r: 26, x: 1480, y: 540, color: COLORS.spring.mid, def: "依赖注入：IoC 的实现手段。", formula: "@Autowired / 构造器", children: [] },
+      aop: { id: "aop", label: "AOP", r: 28, x: 1320, y: 420, color: COLORS.spring.mid, def: "面向切面：日志、事务用代理织入。", formula: "调用前后织入", children: [] },
+      bean: { id: "bean", label: "Bean", r: 24, x: 1400, y: 560, color: COLORS.spring.leaf, def: "Spring 管理的对象，默认单例。", formula: "别放请求级状态", children: [] },
+      autoconfig: { id: "autoconfig", label: "自动装配", r: 24, x: 1320, y: 560, color: COLORS.spring.leaf, def: "classpath 有类就自动配 Bean。", formula: "@ConditionalOnClass", children: [] },
+      cglib: { id: "cglib", label: "CGLIB", r: 22, x: 1460, y: 620, color: COLORS.spring.tiny, def: "代码生成库，无接口时 Spring AOP 用。", formula: "子类代理", children: [] },
+      bff: { id: "bff", label: "BFF", r: 22, x: 1340, y: 640, color: COLORS.spring.tiny, def: "Backend For Frontend，给某一端聚合接口。", formula: "低代码 Node 层", children: [] },
+
+      // ===== 网络 - 青色系 =====
+      network: {
+        id: "network", label: "网络", r: 36, x: 1400, y: 260, color: COLORS.network.group,
+        def: "RPC、协议、代理。",
+        formula: null,
+        children: ["rpc","idl","thrift","grpc","sts","sse","websocket","cdn","reverse-proxy","tls","http-code"]
+      },
+      rpc: { id: "rpc", label: "RPC", r: 28, x: 1480, y: 200, color: COLORS.network.mid, def: "Remote Procedure Call，像调本地一样调远程。", formula: "IDL + 超时重试", children: [] },
+      idl: { id: "idl", label: "IDL", r: 22, x: 1480, y: 320, color: COLORS.network.leaf, def: "接口定义语言，Thrift/gRPC 契约。", formula: "生成各语言客户端", children: [] },
+      thrift: { id: "thrift", label: "Thrift", r: 24, x: 1320, y: 200, color: COLORS.network.mid, def: "跨语言 RPC 框架，泛化调用动态调。", formula: "二进制序列化", children: [] },
+      grpc: { id: "grpc", label: "gRPC", r: 22, x: 1400, y: 340, color: COLORS.network.leaf, def: "HTTP/2 + Protobuf 现代 RPC。", formula: "流式支持好", children: [] },
+      sts: { id: "sts", label: "STS", r: 24, x: 1320, y: 320, color: COLORS.network.mid, def: "Security Token Service，发短时凭证。", formula: "比长期密钥安全", children: [] },
+      sse: { id: "sse", label: "SSE", r: 28, x: 1480, y: 260, color: COLORS.network.mid, def: "Server-Sent Events，服务器单向推流。", formula: "text/event-stream", children: [] },
+      websocket: { id: "websocket", label: "WebSocket", r: 24, x: 1280, y: 260, color: COLORS.network.leaf, def: "全双工长连接，双方随时发。", formula: "适合聊天/协作", children: [] },
+      cdn: { id: "cdn", label: "CDN", r: 22, x: 1440, y: 160, color: COLORS.network.tiny, def: "内容分发网，静态资源就近缓存。", formula: "减轻源站", children: [] },
+      "reverse-proxy": { id: "reverse-proxy", label: "反向代理", r: 22, x: 1360, y: 160, color: COLORS.network.tiny, def: "Nginx 对外网站，对内转 Java/Node。", formula: "TLS + 负载均衡", children: [] },
+      tls: { id: "tls", label: "TLS", r: 22, x: 1240, y: 320, color: COLORS.network.tiny, def: "传输加密（https 层）。", formula: "证书 / https", children: [] },
+      "http-code": { id: "http-code", label: "HTTP 2xx/5xx", r: 22, x: 1240, y: 200, color: COLORS.network.tiny, def: "2xx 成功，4xx 客户端，5xx 服务器。", formula: "重试只幂等 5xx", children: [] },
+
+      // ===== JS/浏览器 - 黄色系 =====
+      "js-browser": {
+        id: "js-browser", label: "JS / 浏览器", r: 36, x: 1100, y: 100, color: COLORS.js.group,
+        def: "JavaScript 语言与浏览器运行时。",
+        formula: null,
+        children: ["es6","ts","ieee754","nan","dom","closure","event-loop","task","libuv"]
+      },
+      es6: { id: "es6", label: "ES6+", r: 24, x: 1180, y: 40, color: COLORS.js.mid, def: "现代 JS 语法：let/const、箭头、Promise、class。", formula: "2015 及以后", children: [] },
+      ts: { id: "ts", label: "TS", r: 24, x: 1180, y: 160, color: COLORS.js.mid, def: "TypeScript，静态类型超集，编译后仍是 JS。", formula: "编译期类型", children: [] },
+      ieee754: { id: "ieee754", label: "IEEE 754", r: 22, x: 1020, y: 40, color: COLORS.js.leaf, def: "浮点标准，JS number 按此存双精度。", formula: "0.1+0.2!==0.3", children: [] },
+      nan: { id: "nan", label: "NaN", r: 22, x: 1020, y: 160, color: COLORS.js.leaf, def: "Not a Number，NaN===NaN 为 false。", formula: "用 Number.isNaN", children: [] },
+      dom: { id: "dom", label: "DOM", r: 24, x: 940, y: 100, color: COLORS.js.mid, def: "Document Object Model，页面树形对象。", formula: "节点多布局贵", children: [] },
+      closure: { id: "closure", label: "闭包", r: 26, x: 1100, y: 180, color: COLORS.js.mid, def: "内层函数抓住外层变量。", formula: "模块私有 / 内存不放", children: [] },
+      "event-loop": { id: "event-loop", label: "Event Loop", r: 26, x: 1100, y: 20, color: COLORS.js.mid, def: "单线程调度异步：栈空先清微任务再宏任务。", formula: "微任务插队", children: [] },
+      task: { id: "task", label: "宏任务 / 微任务", r: 22, x: 1000, y: 60, color: COLORS.js.leaf, def: "宏：setTimeout/I/O；微：Promise.then。", formula: "微任务总在宏任务后", children: [] },
+      libuv: { id: "libuv", label: "libuv", r: 22, x: 1000, y: 140, color: COLORS.js.leaf, def: "Node 异步 I/O 库，分 timers/poll/check。", formula: "另有线程池", children: [] },
+
+      // ===== 渲染 - 靛蓝系 =====
+      render: {
+        id: "render", label: "渲染", r: 36, x: 220, y: 480, color: COLORS.render.group,
+        def: "前端渲染模式与性能。",
+        formula: null,
+        children: ["csr","ssr","ssg","isr","rsc","hydration","seo","fiber","hooks"]
+      },
+      csr: { id: "csr", label: "CSR", r: 26, x: 160, y: 400, color: COLORS.render.mid, def: "Client-Side Rendering，浏览器拉 JS 再画。", formula: "SEO 差 / 首屏慢", children: [] },
+      ssr: { id: "ssr", label: "SSR", r: 26, x: 160, y: 560, color: COLORS.render.mid, def: "Server-Side Rendering，每请求服务器出 HTML。", formula: "首屏好 / 费服务器", children: [] },
+      ssg: { id: "ssg", label: "SSG", r: 22, x: 280, y: 420, color: COLORS.render.leaf, def: "Static Site Generation，构建时出 HTML。", formula: "CDN 直出", children: [] },
+      isr: { id: "isr", label: "ISR", r: 22, x: 280, y: 540, color: COLORS.render.leaf, def: "Incremental Static Regeneration，过期后再生。", formula: "SSG + 新鲜度", children: [] },
+      rsc: { id: "rsc", label: "RSC", r: 24, x: 220, y: 620, color: COLORS.render.leaf, def: "React Server Components，服务端跑组件。", formula: "不能用 state/effect", children: [] },
+      hydration: { id: "hydration", label: "水合", r: 22, x: 140, y: 640, color: COLORS.render.tiny, def: "Hydration，浏览器接 HTML 上事件。", formula: "SSR → 可交互", children: [] },
+      seo: { id: "seo", label: "SEO", r: 22, x: 320, y: 480, color: COLORS.render.tiny, def: "搜索引擎优化，内部后台通常不需要。", formula: null, children: [] },
+      fiber: { id: "fiber", label: "Fiber", r: 24, x: 220, y: 360, color: COLORS.render.mid, def: "React 协调架构，更新可中断。", formula: "并发渲染基础", children: [] },
+      hooks: { id: "hooks", label: "Hooks", r: 22, x: 300, y: 380, color: COLORS.render.leaf, def: "React 钩子：useState、useEffect 等。", formula: "只在顶层调用", children: [] },
+
+      // ===== 工程化 - 翠绿系 =====
+      engineering: {
+        id: "engineering", label: "工程化", r: 36, x: 580, y: 900, color: COLORS.engineering.group,
+        def: "构建、测试、CI、部署。",
+        formula: null,
+        children: ["hmr","esm","treeshaking","mf","qiankun","cicd","docker","oidc","pv","gray","monorepo","husky","jest"]
+      },
+      hmr: { id: "hmr", label: "HMR", r: 22, x: 500, y: 960, color: COLORS.engineering.mid, def: "Hot Module Replacement，热更新不整页刷新。", formula: "保组件状态", children: [] },
+      esm: { id: "esm", label: "ESM", r: 22, x: 580, y: 980, color: COLORS.engineering.mid, def: "ECMAScript Module，原生 import/export。", formula: "静态结构", children: [] },
+      treeshaking: { id: "treeshaking", label: "Tree Shaking", r: 24, x: 660, y: 960, color: COLORS.engineering.mid, def: "打包丢未引用导出。", formula: "副作用 import 失效", children: [] },
+      mf: { id: "mf", label: "MF", r: 24, x: 740, y: 900, color: COLORS.engineering.mid, def: "Module Federation，模块联邦。", formula: "构建时联邦", children: [] },
+      qiankun: { id: "qiankun", label: "qiankun", r: 24, x: 500, y: 860, color: COLORS.engineering.mid, def: "蚂蚁微前端，运行时装子应用。", formula: "HTML entry + 沙箱", children: [] },
+      cicd: { id: "cicd", label: "CI/CD", r: 26, x: 580, y: 840, color: COLORS.engineering.mid, def: "持续集成/交付：lint→test→build→deploy。", formula: ".gitlab-ci.yml", children: [] },
+      docker: { id: "docker", label: "Docker 镜像/容器", r: 24, x: 660, y: 860, color: COLORS.engineering.leaf, def: "Image 只读模板，Container 运行实例。", formula: "一次构建到处跑", children: [] },
+      oidc: { id: "oidc", label: "OIDC", r: 22, x: 740, y: 840, color: COLORS.engineering.leaf, def: "OpenID Connect，基于 OAuth2 登录。", formula: "CI 换 STS", children: [] },
+      pv: { id: "pv", label: "PV", r: 22, x: 540, y: 920, color: COLORS.engineering.leaf, def: "Page View，页面浏览量。", formula: "灰度分级依据", children: [] },
+      gray: { id: "gray", label: "灰度", r: 22, x: 620, y: 920, color: COLORS.engineering.leaf, def: "Canary，先放一小部分再全量。", formula: "失败按 tag 回滚", children: [] },
+      monorepo: { id: "monorepo", label: "Monorepo", r: 22, x: 700, y: 920, color: COLORS.engineering.leaf, def: "单一仓库多包。", formula: "管清依赖方向", children: [] },
+      husky: { id: "husky", label: "Husky / lint-staged", r: 22, x: 780, y: 880, color: COLORS.engineering.tiny, def: "Git hook 工具，提交前只扫暂存文件。", formula: "避免全仓 lint 卡死", children: [] },
+      jest: { id: "jest", label: "Jest", r: 22, x: 460, y: 920, color: COLORS.engineering.tiny, def: "JS 测试框架，覆盖率是门禁。", formula: "不是目标", children: [] },
+
+      // ===== 可视化 - 紫红系 =====
+      visualization: {
+        id: "visualization", label: "可视化", r: 34, x: 340, y: 820, color: COLORS.visualization.group,
+        def: "图表、画布、渲染优化。",
+        formula: null,
+        children: ["svg","canvas","culling","raf","virtual-scroll"]
+      },
+      svg: { id: "svg", label: "SVG", r: 24, x: 280, y: 900, color: COLORS.visualization.mid, def: "矢量图，每图形是 DOM 节点。", formula: "节点多就卡", children: [] },
+      canvas: { id: "canvas", label: "Canvas", r: 26, x: 400, y: 900, color: COLORS.visualization.mid, def: "位图画布，吞吐高，点选要自做碰撞。", formula: "HAAP 2k 节点迁此", children: [] },
+      culling: { id: "culling", label: "culling", r: 22, x: 280, y: 760, color: COLORS.visualization.leaf, def: "视口裁剪，屏幕外不画。", formula: "同虚拟列表思路", children: [] },
+      raf: { id: "raf", label: "rAF", r: 22, x: 400, y: 760, color: COLORS.visualization.leaf, def: "requestAnimationFrame，合并更新。", formula: "避免每帧强制 layout", children: [] },
+      "virtual-scroll": { id: "virtual-scroll", label: "虚拟滚动", r: 24, x: 340, y: 720, color: COLORS.visualization.mid, def: "只挂载可视区几行 DOM。", formula: "减 DOM 不减网络", children: [] },
+
+      // ===== 扩展 - 青绿系 =====
+      extension: {
+        id: "extension", label: "扩展", r: 32, x: 100, y: 820, color: COLORS.extension.group,
+        def: "Chrome 扩展与浏览器存储。",
+        formula: null,
+        children: ["mv2-mv3","indexeddb","mojo"]
+      },
+      "mv2-mv3": { id: "mv2-mv3", label: "MV2 / MV3", r: 24, x: 60, y: 900, color: COLORS.extension.mid, def: "Chrome Extension Manifest 版本。", formula: "MV3 后台短命 SW", children: [] },
+      indexeddb: { id: "indexeddb", label: "IndexedDB", r: 24, x: 140, y: 900, color: COLORS.extension.mid, def: "浏览器索引数据库，异步大容量。", formula: "比 localStorage 适合配置", children: [] },
+      mojo: { id: "mojo", label: "Mojo", r: 22, x: 100, y: 760, color: COLORS.extension.leaf, def: "Chrome 内部 IPC 绑定，调系统能力。", formula: "Vibe 亮度调节", children: [] },
+
+      // ===== 数据库 - 天蓝系 =====
+      database: {
+        id: "database", label: "数据库", r: 36, x: 920, y: 780, color: COLORS.database.group,
+        def: "MySQL、Redis、MongoDB 核心概念。",
+        formula: null,
+        children: ["btree","clustered","covering","mvcc","rc-rr","dirty-phantom","ttl","cache-issue","bloom","cache-aside","lua"]
+      },
+      btree: { id: "btree", label: "B+ 树", r: 26, x: 1000, y: 720, color: COLORS.database.mid, def: "MySQL InnoDB 索引结构，适合范围查询。", formula: "非叶存键，叶串链表", children: [] },
+      clustered: { id: "clustered", label: "聚簇索引", r: 26, x: 1000, y: 840, color: COLORS.database.mid, def: "InnoDB 主键索引，叶子就是整行。", formula: "二级索引回表", children: [] },
+      covering: { id: "covering", label: "回表", r: 22, x: 920, y: 860, color: COLORS.database.leaf, def: "二级索引找到主键后再取完整行。", formula: "覆盖索引可避免", children: [] },
+      mvcc: { id: "mvcc", label: "MVCC", r: 26, x: 840, y: 720, color: COLORS.database.mid, def: "多版本并发控制，读不加锁看快照。", formula: "InnoDB RR 靠它", children: [] },
+      "rc-rr": { id: "rc-rr", label: "RC / RR", r: 24, x: 840, y: 840, color: COLORS.database.leaf, def: "读已提交 / 可重复读（InnoDB 默认）。", formula: "隔离级别取舍", children: [] },
+      "dirty-phantom": { id: "dirty-phantom", label: "脏读 / 幻读", r: 22, x: 920, y: 700, color: COLORS.database.tiny, def: "读到未提交 / 后来多出行。", formula: "一致性 vs 并发", children: [] },
+      ttl: { id: "ttl", label: "TTL", r: 22, x: 1080, y: 780, color: COLORS.database.leaf, def: "Time To Live，key 过期秒数。", formula: "雪崩防 TTL 加随机", children: [] },
+      "cache-issue": { id: "cache-issue", label: "缓存穿透/击穿/雪崩", r: 24, x: 1080, y: 860, color: COLORS.database.mid, def: "穿透：查无；击穿：热点过期；雪崩：大量同过期。", formula: "布隆 / 互斥 / 随机 TTL", children: [] },
+      bloom: { id: "bloom", label: "布隆过滤器", r: 22, x: 1160, y: 820, color: COLORS.database.leaf, def: "Bloom Filter，判断「一定不存在」。", formula: "防穿透，有误判无漏拦", children: [] },
+      "cache-aside": { id: "cache-aside", label: "Cache Aside", r: 22, x: 1160, y: 740, color: COLORS.database.leaf, def: "旁路缓存：先 DB 再删缓存。", formula: "最常见模式", children: [] },
+      lua: { id: "lua", label: "Lua", r: 22, x: 760, y: 780, color: COLORS.database.leaf, def: "Redis 内嵌脚本，原子执行多条命令。", formula: "扣额度「够才减」", children: [] },
+
+      // ===== AI - 粉红系 =====
+      ai: {
+        id: "ai", label: "AI", r: 34, x: 1260, y: 860, color: COLORS.ai.group,
+        def: "RAG、LLM、向量数据库。",
+        formula: null,
+        children: ["rag2","embedding2","llm2","hallucination","milvus","bm252","rerank2","ttft","faq"]
+      },
+      rag2: { id: "rag2", label: "RAG", r: 26, x: 1340, y: 800, color: COLORS.ai.mid, def: "检索增强生成，先查知识库再生成。", formula: "降幻觉", children: [] },
+      embedding2: { id: "embedding2", label: "Embedding", r: 26, x: 1340, y: 920, color: COLORS.ai.mid, def: "嵌入向量，文本变高维坐标。", formula: "语义近距离近", children: [] },
+      llm2: { id: "llm2", label: "LLM", r: 26, x: 1180, y: 800, color: COLORS.ai.mid, def: "大语言模型，只靠它易幻觉。", formula: "生产要 RAG + 权限", children: [] },
+      hallucination: { id: "hallucination", label: "幻觉", r: 24, x: 1180, y: 920, color: COLORS.ai.leaf, def: "Hallucination，模型编造内容。", formula: "靠检索约束压", children: [] },
+      milvus: { id: "milvus", label: "Milvus", r: 26, x: 1260, y: 940, color: COLORS.ai.mid, def: "开源向量数据库，存 Embedding 做 ANN。", formula: "与 MySQL/Redis 分工", children: [] },
+      bm252: { id: "bm252", label: "BM25", r: 24, x: 1260, y: 780, color: COLORS.ai.leaf, def: "关键词检索算法，专名/错误码靠它。", formula: "和向量混合效果好", children: [] },
+      rerank2: { id: "rerank2", label: "Rerank", r: 24, x: 1180, y: 860, color: COLORS.ai.leaf, def: "重排序，粗召回后再精排。", formula: "更准更慢", children: [] },
+      ttft: { id: "ttft", label: "TTFT", r: 22, x: 1340, y: 860, color: COLORS.ai.tiny, def: "Time To First Token，首字时间。", formula: "流式/冷启动影响", children: [] },
+      faq: { id: "faq", label: "FAQ", r: 22, x: 1100, y: 880, color: COLORS.ai.tiny, def: "高频问答，可先精确匹配/MySQL。", formula: "命中不花 LLM", children: [] },
+
+      // ===== 项目 - 紫罗兰系 =====
+      project: {
+        id: "project", label: "简历项目", r: 34, x: 1460, y: 760, color: COLORS.project.group,
+        def: "面试挂钩的项目名词。",
+        formula: null,
+        children: ["haap","mtdv","g6","zustand","cf-workers"]
+      },
+      haap: { id: "haap", label: "HAAP", r: 26, x: 1540, y: 700, color: COLORS.project.mid, def: "服务高可用保障平台，容灾演练/链路可视化。", formula: "面试抓 G6 性能", children: [] },
+      mtdv: { id: "mtdv", label: "MTDV", r: 26, x: 1540, y: 820, color: COLORS.project.mid, def: "美团数据可视化，ECharts/G2 双适配。", formula: "面试抓复用/Tree Shaking", children: [] },
+      g6: { id: "g6", label: "G6", r: 24, x: 1380, y: 700, color: COLORS.project.leaf, def: "AntV 图可视化引擎。", formula: "大数据量简化节点/Canvas/裁剪", children: [] },
+      zustand: { id: "zustand", label: "Zustand", r: 24, x: 1380, y: 820, color: COLORS.project.leaf, def: "轻量 React 状态库，外部 store + selector。", formula: "别当全局垃圾桶", children: [] },
+      "cf-workers": { id: "cf-workers", label: "Cloudflare Workers", r: 24, x: 1460, y: 860, color: COLORS.project.leaf, def: "边缘 Serverless，请求来了才跑。", formula: "适合鉴权/额度/透传流", children: [] }
+    };
+
+    const EDGES = [
+      ["root","retrieval"],["root","similarity"],["root","fusion-rerank"],["root","generation"],["root","vector-basics"],["root","training-eval"],
+      ["retrieval","embedding"],["retrieval","ann"],["retrieval","sparse"],["retrieval","hybrid"],["retrieval","tokenizer"],
+      ["embedding","bge"],["embedding","dimension"],
+      ["ann","hnsw"],["ann","ivf"],["ann","ivf-pq"],["ann","flat"],
+      ["sparse","jieba"],["sparse","bm25"],["sparse","tfidf"],["sparse","es"],
+      ["similarity","cosine"],["similarity","ip"],["similarity","l2"],["similarity","l1"],
+      ["fusion-rerank","fusion"],["fusion-rerank","rerank"],["fusion-rerank","cross-encoder"],
+      ["fusion","rrf"],["fusion","weighted-fusion"],
+      ["generation","llm"],["generation","rag"],["generation","prompt-layer"],["generation","mcp"],["generation","fewshot"],["generation","temperature"],
+      ["vector-basics","chunk"],["vector-basics","vector-space"],["vector-basics","normalize"],["vector-basics","query-rewrite"],
+      ["training-eval","loss"],["training-eval","metric"],["training-eval","recall"],["training-eval","precision"],["training-eval","temp-scaling"],
+      ["root","exception"],["root","jvm"],["root","concurrent"],["root","spring"],["root","network"],["root","js-browser"],["root","render"],["root","engineering"],["root","visualization"],["root","extension"],["root","database"],["root","ai"],["root","project"],
+      ["exception","npe"],["exception","oom"],["exception","npe-typeerror"],
+      ["jvm","jvm-jdk"],["jvm","gc"],["jvm","minor-full"],["jvm","eden"],["jvm","boxing"],["jvm","wrapper"],["jvm","integer-cache"],
+      ["concurrent","cas"],["concurrent","chm"],["concurrent","sync"],["concurrent","volatile"],["concurrent","deadlock"],["concurrent","livelock"],["concurrent","starvation"],["concurrent","trylock"],["concurrent","set-nx"],["concurrent","watchdog"],["concurrent","idempotent"],
+      ["spring","ioc"],["spring","di"],["spring","aop"],["spring","bean"],["spring","autoconfig"],["spring","cglib"],["spring","bff"],
+      ["network","rpc"],["network","idl"],["network","thrift"],["network","grpc"],["network","sts"],["network","sse"],["network","websocket"],["network","cdn"],["network","reverse-proxy"],["network","tls"],["network","http-code"],
+      ["js-browser","es6"],["js-browser","ts"],["js-browser","ieee754"],["js-browser","nan"],["js-browser","dom"],["js-browser","closure"],["js-browser","event-loop"],["js-browser","task"],["js-browser","libuv"],
+      ["render","csr"],["render","ssr"],["render","ssg"],["render","isr"],["render","rsc"],["render","hydration"],["render","seo"],["render","fiber"],["render","hooks"],
+      ["engineering","hmr"],["engineering","esm"],["engineering","treeshaking"],["engineering","mf"],["engineering","qiankun"],["engineering","cicd"],["engineering","docker"],["engineering","oidc"],["engineering","pv"],["engineering","gray"],["engineering","monorepo"],["engineering","husky"],["engineering","jest"],
+      ["visualization","svg"],["visualization","canvas"],["visualization","culling"],["visualization","raf"],["visualization","virtual-scroll"],
+      ["extension","mv2-mv3"],["extension","indexeddb"],["extension","mojo"],
+      ["database","btree"],["database","clustered"],["database","covering"],["database","mvcc"],["database","rc-rr"],["database","dirty-phantom"],["database","ttl"],["database","cache-issue"],["database","bloom"],["database","cache-aside"],["database","lua"],
+      ["ai","rag2"],["ai","embedding2"],["ai","llm2"],["ai","hallucination"],["ai","milvus"],["ai","bm252"],["ai","rerank2"],["ai","ttft"],["ai","faq"],
+      ["project","haap"],["project","mtdv"],["project","g6"],["project","zustand"],["project","cf-workers"]
+    ];
+
+    const RELATED = {
+      ann: ["hnsw","ivf","flat","cosine"],
+      hnsw: ["ann","cosine","ivf"],
+      ivf: ["ann","ivf-pq","flat"],
+      bm25: ["jieba","sparse","hybrid","bm252"],
+      hybrid: ["sparse","embedding","fusion"],
+      fusion: ["rrf","weighted-fusion","rerank"],
+      rrf: ["fusion"],
+      rerank: ["cross-encoder","fusion","rerank2"],
+      cosine: ["ip","l2","similarity"],
+      temperature: ["temp-scaling","fewshot"],
+      rag: ["retrieval","generation","hybrid","rag2"],
+      loss: ["metric","training-eval"],
+      metric: ["cosine","loss","similarity"],
+      "temp-scaling": ["temperature","precision"],
+      npe: ["boxing","oom","exception"],
+      gc: ["jvm","minor-full","concurrent"],
+      deadlock: ["concurrent","trylock","starvation"],
+      sse: ["network","websocket","sse"],
+      milvus: ["ann","vector-basics","rag2"],
+      mvcc: ["database","concurrent"],
+      cache: ["database","cache-issue","cache-aside"],
+      lua: ["database","concurrent","idempotent"]
+    };
+
+    const svg = document.getElementById("svg-root");
+    const viewport = document.getElementById("viewport");
+    const infoTitle = document.getElementById("info-title");
+    const infoBadge = document.getElementById("info-badge");
+    const infoDef = document.getElementById("info-def");
+    const infoFormula = document.getElementById("info-formula");
+    const infoParent = document.getElementById("info-parent");
+    const infoRelated = document.getElementById("info-related");
+    const searchInput = document.getElementById("search");
+
+    // draw edges
+    EDGES.forEach(([a, b]) => {
+      const A = DATA[a], B = DATA[b];
+      if (!A || !B) return;
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", A.x);
+      line.setAttribute("y1", A.y);
+      line.setAttribute("x2", B.x);
+      line.setAttribute("y2", B.y);
+      line.classList.add("edge");
+      viewport.appendChild(line);
+    });
+
+    // draw nodes
+    Object.values(DATA).forEach((n) => {
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      const isGroup = n.id === "root" || (n.children && n.children.length > 0);
+      g.classList.add("node", isGroup ? "group" : n.r < 22 ? "tiny" : "leaf");
+      g.dataset.id = n.id;
+      g.setAttribute("transform", `translate(${n.x}, ${n.y})`);
+      g.style.color = n.color;
+
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("r", n.r);
+      c.setAttribute("fill", n.color);
+      c.setAttribute("fill-opacity", n.id === "root" ? 0.15 : 0.9);
+      c.setAttribute("stroke", n.color);
+      c.setAttribute("stroke-opacity", 0.9);
+      c.setAttribute("stroke-width", n.id === "root" ? 2 : 1.5);
+
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.textContent = n.label;
+      if (n.id === "root") t.setAttribute("fill", "#404040");
+      if (n.label.length > 6 && n.r < 24) t.setAttribute("font-size", "7");
+      else if (n.label.length > 4 && n.r < 26) t.setAttribute("font-size", "8");
+
+      g.appendChild(c);
+      g.appendChild(t);
+      viewport.appendChild(g);
+
+      g.addEventListener("click", () => selectNode(n.id));
+      g.addEventListener("mouseenter", () => selectNode(n.id));
+    });
+
+    function findParent(id) {
+      const p = Object.values(DATA).find((d) => d.children && d.children.includes(id));
+      return p ? p.label : "—";
+    }
+
+    function selectNode(id) {
+      const d = DATA[id];
+      if (!d) return;
+      document.querySelectorAll(".node").forEach((el) => el.classList.toggle("active", el.dataset.id === id));
+      infoTitle.textContent = d.label;
+      infoBadge.textContent = d.id === "root" ? "Universe" : findParent(id);
+      infoDef.textContent = d.def;
+      if (d.formula) {
+        infoFormula.style.display = "block";
+        infoFormula.textContent = d.formula;
+      } else {
+        infoFormula.style.display = "none";
+      }
+      infoParent.innerHTML = `<li><strong>${findParent(id)}</strong></li>`;
+      const rel = (RELATED[id] || d.children || []).slice(0, 6);
+      infoRelated.innerHTML = rel.length
+        ? rel.map((r) => `<li>${DATA[r] ? DATA[r].label : r}</li>`).join("")
+        : "<li>—</li>";
+    }
+
+    // search
+    searchInput.addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      if (!q) return;
+      const match = Object.values(DATA).find((d) => 
+        d.label.toLowerCase().includes(q) || 
+        d.id.toLowerCase().includes(q) ||
+        d.def.toLowerCase().includes(q)
+      );
+      if (match) {
+        selectNode(match.id);
+        const n = match;
+        tx = 600 - n.x * scale;
+        ty = 400 - n.y * scale;
+        updateTransform();
+      }
+    });
+
+    // zoom & pan
+    let scale = 0.85, tx = 200, ty = 100;
+    let isPanning = false, startX = 0, startY = 0;
+
+    function updateTransform() {
+      viewport.setAttribute("transform", `translate(${tx},${ty}) scale(${scale})`);
+    }
+
+    svg.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? 0.92 : 1.08;
+      scale = Math.min(Math.max(0.3, scale * delta), 3);
+      updateTransform();
+    }, { passive: false });
+
+    svg.addEventListener("mousedown", (e) => {
+      isPanning = true;
+      startX = e.clientX - tx;
+      startY = e.clientY - ty;
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!isPanning) return;
+      tx = e.clientX - startX;
+      ty = e.clientY - startY;
+      updateTransform();
+    });
+    window.addEventListener("mouseup", () => { isPanning = false; });
+
+    updateTransform();
+    selectNode("ann");
+  </script>
+</body>
+</html>

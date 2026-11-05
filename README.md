@@ -1,6 +1,12 @@
 # Resume Editor
 
-A local-first resume editor: fill in the form on the left, see a live **A4 preview** on the right, then export a PDF. Edits stay in this browser’s `localStorage` and are never uploaded.
+## Resume import & mobile light editor
+
+Web now supports importing text PDFs and DOCX files, reviewing extracted text and modules, and saving as a new local resume. A uni-app Vue 3 mini-program provides basic information, experience editing, module rename/reorder, local drafts, and the same import flow. Start the import API with `pnpm dev:import` alongside `pnpm dev`.
+
+See [第一版运行、微信构建与部署说明](docs/resume-light-v1.md). Uploaded files are processed in memory by the import API; ordinary editing remains local. Scanned PDFs require OCR and are not supported in this version.
+
+A local-first resume editor: fill in the form on the left, see a live **A4 preview** on the right, then export a PDF. Ordinary edits stay in this browser’s `localStorage`. File import uploads the selected file to the parsing service for in-memory processing; AI requests are optional.
 
 Screenshots use placeholder data (not real personal information).
 

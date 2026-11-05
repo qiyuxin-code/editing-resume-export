@@ -78,8 +78,25 @@ export async function saveVariant(req: SaveVariantRequest): Promise<{ ok: boolea
 
 /* ---------------- mock ---------------- */
 
+function mockTranslateText(value: string): string {
+  const plain = value.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  if (!plain) return value;
+  if (/<[^>]+>/.test(value)) {
+    return value
+      .replace(/前端/g, "Frontend")
+      .replace(/后端/g, "Backend")
+      .replace(/全栈/g, "Full-Stack")
+      .replace(/工程化/g, "Engineering")
+      .replace(/协作/g, "Collaboration")
+      .replace(/负责/g, "Led")
+      .replace(/项目/g, "project")
+      .replace(/工程师/g, "Engineer");
+  }
+  return `${plain} (EN)`;
+}
+
 function mockOptimize(req: OptimizeRequest): Promise<OptimizeResponse> {
-  const { instruction, context } = req;
+  const { instruction, context, document } = req;
   const target = context?.fieldValue ?? "";
   const isAsk = /^(介绍|你是谁|能干什么|help|帮助)/.test(instruction.trim());
 
@@ -87,6 +104,18 @@ function mockOptimize(req: OptimizeRequest): Promise<OptimizeResponse> {
     return Promise.resolve({
       text: "我是简历助手,可以帮你优化简历文本。选中编辑区里的文字右键点「AI 优化」,或直接在下方输入指令(如「用 STAR 法则重写这段」「精简描述」「突出量化成果」),我会给出修改建议,你逐条确认后应用。",
     });
+  }
+
+  if (document?.length) {
+    const isTranslate = /翻译|英文|English/i.test(instruction);
+    const suggestions = document.map((field, index) => ({
+      id: `mock-doc-${Date.now()}-${index}`,
+      path: field.path,
+      original: field.value,
+      suggested: isTranslate ? mockTranslateText(field.value) : `${field.value}(optimized)`,
+      reason: isTranslate ? "Mock: translated to English." : "Mock: optimized wording.",
+    }));
+    return new Promise((resolve) => setTimeout(() => resolve({ suggestions }), 900));
   }
 
   if (!target && !context?.selection) {

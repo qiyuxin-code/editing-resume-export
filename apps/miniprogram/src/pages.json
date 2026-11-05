@@ -1,0 +1,4 @@
+{
+  "pages": [{ "path": "pages/index/index", "style": { "navigationBarTitleText": "简历轻编辑" } }],
+  "globalStyle": { "navigationBarTextStyle": "black", "navigationBarBackgroundColor": "#f4f5f7", "backgroundColor": "#f4f5f7" }
+}

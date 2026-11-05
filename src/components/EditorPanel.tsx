@@ -202,24 +202,39 @@ export function EditorPanel({ data, onChange, focusTarget }: Props) {
     onChange((prev) => {
       const list = sectionsOf(prev);
       if (list.some((s) => s.kind === kind)) return prev;
-      const section: ResumeSection = { id: kind, kind, title: meta.title };
-      if (kind === "summary") section.html = "<p></p>";
+      const section: ResumeSection = prev.hiddenSections?.find((s) => s.kind === kind) ?? { id: kind, kind, title: meta.title };
+      if (kind === "summary" && !section.html) section.html = "<p></p>";
       return {
         ...prev,
         orgs: kind === "orgs" && !prev.orgs?.length ? [emptyWork()] : prev.orgs,
         research: kind === "research" && !prev.research?.length ? [emptyWork()] : prev.research,
         portfolio: kind === "portfolio" && !prev.portfolio?.length ? [emptyPortfolio()] : prev.portfolio,
         sections: [...list, section],
+        hiddenSections: prev.hiddenSections?.filter((s) => s.id !== section.id),
       };
     });
   }
 
   function removeCatalogModule(kind: SectionKind) {
     if (kind === "profile") return;
-    onChange((prev) => ({
-      ...prev,
-      sections: sectionsOf(prev).filter((s) => s.kind !== kind),
-    }));
+    const section = sections.find((s) => s.kind === kind);
+    if (section) removeSection(section.id);
+  }
+
+  function removeSection(id: string) {
+    onChange((prev) => {
+      const section = sectionsOf(prev).find((s) => s.id === id);
+      if (!section || section.kind === "profile") return prev;
+      return { ...prev, sections: sectionsOf(prev).filter((s) => s.id !== id), hiddenSections: [...(prev.hiddenSections ?? []).filter((s) => s.id !== id), section] };
+    });
+  }
+
+  function restoreSection(id: string) {
+    onChange((prev) => {
+      const section = prev.hiddenSections?.find((s) => s.id === id);
+      if (!section) return prev;
+      return { ...prev, sections: [...sectionsOf(prev), section], hiddenSections: prev.hiddenSections?.filter((s) => s.id !== id) };
+    });
   }
 
   const itemUi = {
@@ -258,6 +273,8 @@ export function EditorPanel({ data, onChange, focusTarget }: Props) {
                 </div>
             );
           })}
+          {data.hiddenSections?.length ? <div className="px-2 text-xs opacity-60">已移除的模块</div> : null}
+          {data.hiddenSections?.map((section) => <button key={section.id} className="btn btn-ghost btn-sm justify-start" onClick={() => restoreSection(section.id)}>恢复：{section.title || "未命名模块"}</button>)}
           </div>
         </div>
       </Popover>
@@ -272,7 +289,7 @@ export function EditorPanel({ data, onChange, focusTarget }: Props) {
           onDelete={
             section.kind === "profile"
               ? undefined
-              : () => removeCatalogModule(section.kind)
+              : () => removeSection(section.id)
           }
           dragging={ghost?.id === section.id}
           sortable={section.kind !== "profile"}

@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>技术知识分布图 · RAG & 智能评测</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a2e;
+      --panel-2: #1a2540;
+      --border: rgba(120, 160, 255, 0.18);
+      --text: #e8eeff;
+      --muted: #8fa3c8;
+      --accent: #6ea8ff;
+      --accent-2: #a78bfa;
+      --accent-3: #34d399;
+      --accent-4: #fbbf24;
+      --accent-5: #f472b6;
+      --glow: 0 0 40px rgba(110, 168, 255, 0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "SF Pro Display", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background: radial-gradient(ellipse 120% 80% at 50% -20%, #1a2a55 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      padding: 2rem 2rem 1rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--accent-2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header p {
+      margin-top: 0.5rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 1rem 1.25rem;
+    }
+
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      transition: all 0.2s ease;
+    }
+
+    .tab:hover { color: var(--text); border-color: var(--accent); }
+    .tab.active {
+      background: linear-gradient(135deg, rgba(110,168,255,0.25), rgba(167,139,250,0.2));
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: var(--glow);
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1.5rem 3rem;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+      .detail-panel { order: -1; }
+    }
+
+    .canvas-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: var(--glow);
+      min-height: 620px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .canvas-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 20%, rgba(110,168,255,0.08), transparent 50%),
+                  radial-gradient(circle at 70% 80%, rgba(167,139,250,0.08), transparent 50%);
+      pointer-events: none;
+    }
+
+    .view { display: none; width: 100%; height: 100%; }
+    .view.active { display: block; }
+
+    svg { width: 100%; max-width: 720px; height: auto; display: block; margin: 0 auto; }
+
+    .ring-label {
+      fill: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .node {
+      cursor: pointer;
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+
+    .node:hover { filter: brightness(1.15) drop-shadow(0 0 12px rgba(110,168,255,0.5)); }
+    .node.active circle { stroke: #fff; stroke-width: 2.5; }
+
+    .node text {
+      fill: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      pointer-events: none;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+
+    .node.small text { font-size: 10px; }
+    .node.tiny text { font-size: 9px; }
+
+    .detail-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.25rem;
+      position: sticky;
+      top: 1rem;
+    }
+
+    .detail-panel h2 {
+      font-size: 1.1rem;
+      margin-bottom: 0.35rem;
+      color: #fff;
+    }
+
+    .detail-panel .tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      background: rgba(110,168,255,0.2);
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .detail-panel p {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .detail-panel ul {
+      list-style: none;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .detail-panel li {
+      padding: 0.35rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-panel li:last-child { border-bottom: none; }
+
+    .detail-panel li strong { color: var(--text); }
+
+    .legend {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .legend-title {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .legend-dot {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .legend-dot span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>技术知识分布图</h1>
+    <p>大圈包小圈 · 点击节点查看说明 · RAG 检索栈 & 智能评测平台</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="rag">检索与 RAG</button>
+    <button class="tab" data-view="ann">ANN 详解</button>
+    <button class="tab" data-view="hybrid">Hybrid 链路</button>
+    <button class="tab" data-view="eval">智能评测</button>
+    <button class="tab" data-view="overview">总览</button>
+  </nav>
+
+  <main>
+    <div class="canvas-wrap">
+      <!-- RAG -->
+      <div class="view active" id="view-rag">
+        <svg viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="g-rag" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.05"/>
+            </radialGradient>
+            <radialGradient id="g-dense" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#6366f1" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#6366f1" stop-opacity="0.08"/>
+            </radialGradient>
+            <radialGradient id="g-sparse" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#10b981" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0.08"/>
+            </radialGradient>
+            <radialGradient id="g-ann" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.1"/>
+            </radialGradient>
+          </defs>
+
+          <!-- 最外圈 RAG -->
+          <circle cx="360" cy="360" r="320" fill="url(#g-rag)" stroke="#6ea8ff" stroke-width="1.5" stroke-opacity="0.4"/>
+          <text class="ring-label" x="360" y="52" text-anchor="middle">RAG 检索增强生成</text>
+
+          <!-- Dense 大圈 -->
+          <circle cx="240" cy="380" r="200" fill="url(#g-dense)" stroke="#818cf8" stroke-width="1.5" stroke-opacity="0.5"/>
+          <text class="ring-label" x="240" y="195" text-anchor="middle">Dense 稠密</text>
+
+          <!-- Sparse 大圈 -->
+          <circle cx="500" cy="380" r="170" fill="url(#g-sparse)" stroke="#34d399" stroke-width="1.5" stroke-opacity="0.5"/>
+          <text class="ring-label" x="500" y="225" text-anchor="middle">Sparse 稀疏</text>
+
+          <!-- ANN 圈 (在 Dense 内) -->
+          <circle cx="240" cy="400" r="120" fill="url(#g-ann)" stroke="#a78bfa" stroke-width="1.5" stroke-opacity="0.6"/>
+          <text class="ring-label" x="240" y="295" text-anchor="middle">ANN</text>
+
+          <!-- 生成层 -->
+          <ellipse cx="360" cy="600" rx="200" ry="55" fill="rgba(251,191,36,0.12)" stroke="#fbbf24" stroke-width="1" stroke-opacity="0.4"/>
+          <text class="ring-label" x="360" y="588" text-anchor="middle" fill="#fbbf24">LLM 生成 · Tool · MCP · 拒识</text>
+
+          <!-- 节点 -->
+          <g class="node" data-id="bge" transform="translate(240,360)">
+            <circle r="36" fill="#4f46e5"/>
+            <text>BGE</text>
+          </g>
+          <g class="node" data-id="milvus" transform="translate(150,450)">
+            <circle r="30" fill="#4338ca"/>
+            <text>Milvus</text>
+          </g>
+          <g class="node small" data-id="hnsw" transform="translate(240,455)">
+            <circle r="26" fill="#7c3aed"/>
+            <text>HNSW</text>
+          </g>
+          <g class="node small" data-id="ivf" transform="translate(310,420)">
+            <circle r="24" fill="#6d28d9"/>
+            <text>IVF</text>
+          </g>
+          <g class="node small" data-id="flat" transform="translate(180,340)">
+            <circle r="22" fill="#5b21b6"/>
+            <text>FLAT</text>
+          </g>
+          <g class="node small" data-id="cosine" transform="translate(300,350)">
+            <circle r="24" fill="#8b5cf6"/>
+            <text>Cosine</text>
+          </g>
+          <g class="node" data-id="jieba" transform="translate(500,360)">
+            <circle r="32" fill="#059669"/>
+            <text>jieba</text>
+          </g>
+          <g class="node" data-id="bm25" transform="translate(500,450)">
+            <circle r="34" fill="#047857"/>
+            <text>BM25</text>
+          </g>
+          <g class="node small" data-id="es" transform="translate(560,390)">
+            <circle r="26" fill="#065f46"/>
+            <text>ES</text>
+          </g>
+          <g class="node" data-id="hybrid" transform="translate(360,480)">
+            <circle r="38" fill="#d97706"/>
+            <text>Hybrid</text>
+          </g>
+          <g class="node small" data-id="fusion" transform="translate(300,530)">
+            <circle r="28" fill="#b45309"/>
+            <text>Fusion</text>
+          </g>
+          <g class="node small" data-id="rerank" transform="translate(420,530)">
+            <circle r="28" fill="#92400e"/>
+            <text>Rerank</text>
+          </g>
+          <g class="node tiny" data-id="chunk" transform="translate(360,400)">
+            <circle r="20" fill="#64748b"/>
+            <text>chunk_id</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- ANN 详解 -->
+      <div class="view" id="view-ann">
+        <svg viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="ann-0" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.05"/>
+            </radialGradient>
+          </defs>
+
+          <circle cx="360" cy="360" r="300" fill="url(#ann-0)" stroke="#a78bfa" stroke-width="2" stroke-opacity="0.5"/>
+          <text class="ring-label" x="360" y="80" text-anchor="middle" font-size="14" fill="#c4b5fd">ANN 近似最近邻</text>
+
+          <circle cx="360" cy="360" r="220" fill="none" stroke="#7c3aed" stroke-width="1" stroke-opacity="0.35" stroke-dasharray="6 4"/>
+          <text class="ring-label" x="360" y="155" text-anchor="middle">索引 Index</text>
+
+          <circle cx="360" cy="360" r="140" fill="rgba(99,102,241,0.15)" stroke="#6366f1" stroke-width="1.5" stroke-opacity="0.5"/>
+          <text class="ring-label" x="360" y="235" text-anchor="middle">Metric 度量</text>
+
+          <circle cx="360" cy="360" r="60" fill="#4f46e5" stroke="#fff" stroke-width="2" stroke-opacity="0.3"/>
+          <text x="360" y="365" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">Query 向量</text>
+
+          <g class="node" data-id="hnsw-detail" transform="translate(360,200)">
+            <circle r="42" fill="#7c3aed"/>
+            <text>HNSW</text>
+          </g>
+          <g class="node" data-id="ivf-detail" transform="translate(520,360)">
+            <circle r="40" fill="#6d28d9"/>
+            <text>IVF</text>
+          </g>
+          <g class="node" data-id="ivf-pq" transform="translate(360,520)">
+            <circle r="38" fill="#5b21b6"/>
+            <text>IVF_PQ</text>
+          </g>
+          <g class="node" data-id="flat-detail" transform="translate(200,360)">
+            <circle r="38" fill="#4c1d95"/>
+            <text>FLAT</text>
+          </g>
+
+          <g class="node small" data-id="cosine-d" transform="translate(300,320)">
+            <circle r="28" fill="#8b5cf6"/>
+            <text>Cosine</text>
+          </g>
+          <g class="node small" data-id="ip" transform="translate(360,300)">
+            <circle r="26" fill="#7c3aed"/>
+            <text>IP</text>
+          </g>
+          <g class="node small" data-id="l2" transform="translate(420,320)">
+            <circle r="26" fill="#6d28d9"/>
+            <text>L2</text>
+          </g>
+
+          <g class="node small" data-id="ef" transform="translate(280,420)">
+            <circle r="24" fill="#a78bfa"/>
+            <text>ef</text>
+          </g>
+          <g class="node small" data-id="topk" transform="translate(440,420)">
+            <circle r="24" fill="#a78bfa"/>
+            <text>topK</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Hybrid -->
+      <div class="view" id="view-hybrid">
+        <svg viewBox="0 0 720 520" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#6ea8ff"/>
+            </marker>
+          </defs>
+
+          <rect x="20" y="20" width="680" height="480" rx="16" fill="rgba(110,168,255,0.06)" stroke="var(--border)" stroke-width="1"/>
+
+          <g class="node" data-id="query" transform="translate(360,70)">
+            <circle r="32" fill="#3b82f6"/>
+            <text>Query</text>
+          </g>
+
+          <line x1="360" y1="102" x2="200" y2="160" stroke="#6ea8ff" stroke-width="1.5" marker-end="url(#arrow)" opacity="0.6"/>
+          <line x1="360" y1="102" x2="520" y2="160" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrow)" opacity="0.6"/>
+
+          <ellipse cx="200" cy="200" rx="130" ry="70" fill="rgba(99,102,241,0.2)" stroke="#818cf8" stroke-width="1.5"/>
+          <text class="ring-label" x="200" y="175" text-anchor="middle">Dense 路</text>
+          <g class="node small" data-id="bge-h" transform="translate(160,210)"><circle r="22" fill="#4f46e5"/><text>BGE</text></g>
+          <g class="node small" data-id="ann-h" transform="translate(240,210)"><circle r="22" fill="#7c3aed"/><text>ANN</text></g>
+
+          <ellipse cx="520" cy="200" rx="130" ry="70" fill="rgba(16,185,129,0.15)" stroke="#34d399" stroke-width="1.5"/>
+          <text class="ring-label" x="520" y="175" text-anchor="middle">Sparse 路</text>
+          <g class="node small" data-id="jieba-h" transform="translate(480,210)"><circle r="22" fill="#059669"/><text>jieba</text></g>
+          <g class="node small" data-id="bm25-h" transform="translate(560,210)"><circle r="22" fill="#047857"/><text>BM25</text></g>
+
+          <line x1="200" y1="270" x2="360" y2="320" stroke="#6ea8ff" stroke-width="1.5" marker-end="url(#arrow)" opacity="0.5"/>
+          <line x1="520" y1="270" x2="360" y2="320" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrow)" opacity="0.5"/>
+
+          <g class="node" data-id="fusion-h" transform="translate(360,350)">
+            <circle r="36" fill="#d97706"/>
+            <text>Fusion</text>
+          </g>
+          <g class="node small" data-id="rrf" transform="translate(300,350)">
+            <circle r="22" fill="#b45309"/>
+            <text>RRF</text>
+          </g>
+
+          <line x1="360" y1="386" x2="360" y2="420" stroke="#f472b6" stroke-width="1.5" marker-end="url(#arrow)" opacity="0.6"/>
+
+          <g class="node" data-id="rerank-h" transform="translate(360,450)">
+            <circle r="32" fill="#be185d"/>
+            <text>Rerank</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- 评测平台 -->
+      <div class="view" id="view-eval">
+        <svg viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="360" cy="360" r="300" fill="rgba(110,168,255,0.08)" stroke="#6ea8ff" stroke-width="1.5" stroke-opacity="0.4"/>
+          <text class="ring-label" x="360" y="75" text-anchor="middle" font-size="13">智能评测平台</text>
+
+          <circle cx="360" cy="200" r="90" fill="rgba(52,211,153,0.15)" stroke="#34d399" stroke-width="1.5" stroke-opacity="0.5"/>
+          <text class="ring-label" x="360" y="125" text-anchor="middle">控制面</text>
+          <g class="node small" data-id="orch" transform="translate(360,200)"><circle r="32" fill="#059669"/><text>编排主控</text></g>
+
+          <circle cx="180" cy="400" r="110" fill="rgba(167,139,250,0.12)" stroke="#a78bfa" stroke-width="1.5" stroke-opacity="0.5"/>
+          <text class="ring-label" x="180" y="305" text-anchor="middle">Prompt</text>
+          <g class="node tiny" data-id="l0" transform="translate(150,380)"><circle r="18" fill="#7c3aed"/><text>L0</text></g>
+          <g class="node tiny" data-id="l1" transform="translate(180,410)"><circle r="18" fill="#6d28d9"/><text>L1</text></g>
+          <g class="node tiny" data-id="l2" transform="translate(210,380)"><circle r="18" fill="#5b21b6"/><text>L2</text></g>
+
+          <circle cx="540" cy="400" r="110" fill="rgba(244,114,182,0.12)" stroke="#f472b6" stroke-width="1.5" stroke-opacity="0.5"/>
+          <text class="ring-label" x="540" y="305" text-anchor="middle">Rubric</text>
+          <g class="node small" data-id="rubric" transform="translate(540,400)"><circle r="30" fill="#db2777"/><text>评分标准</text></g>
+
+          <circle cx="360" cy="480" r="130" fill="rgba(251,191,36,0.1)" stroke="#fbbf24" stroke-width="1.5" stroke-opacity="0.5"/>
+          <text class="ring-label" x="360" y="365" text-anchor="middle">流水线 Agent</text>
+
+          <g class="node tiny" data-id="eval-agent" transform="translate(280,470)"><circle r="20" fill="#d97706"/><text>评测</text></g>
+          <g class="node tiny" data-id="l1-agent" transform="translate(320,500)"><circle r="20" fill="#b45309"/><text>L1</text></g>
+          <g class="node tiny" data-id="l2-agent" transform="translate(360,520)"><circle r="20" fill="#92400e"/><text>L2</text></g>
+          <g class="node tiny" data-id="l3-agent" transform="translate(400,500)"><circle r="20" fill="#78350f"/><text>L3</text></g>
+          <g class="node tiny" data-id="hist-agent" transform="translate(440,470)"><circle r="20" fill="#a16207"/><text>历史</text></g>
+
+          <circle cx="360" cy="580" r="55" fill="rgba(239,68,68,0.2)" stroke="#ef4444" stroke-width="1.5"/>
+          <g class="node small" data-id="rule-engine" transform="translate(360,580)"><circle r="28" fill="#dc2626"/><text>规则引擎</text></g>
+        </svg>
+      </div>
+
+      <!-- 总览 -->
+      <div class="view" id="view-overview">
+        <svg viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="360" cy="360" r="280" fill="none" stroke="#6ea8ff" stroke-width="2" stroke-opacity="0.3"/>
+          <text x="360" y="100" text-anchor="middle" fill="#6ea8ff" font-size="16" font-weight="700">技术宇宙</text>
+
+          <g class="node" data-id="universe-rag" transform="translate(360,220)">
+            <circle r="55" fill="#3b82f6"/>
+            <text>检索栈</text>
+          </g>
+          <g class="node" data-id="universe-model" transform="translate(520,360)">
+            <circle r="50" fill="#8b5cf6"/>
+            <text>模型栈</text>
+          </g>
+          <g class="node" data-id="universe-agent" transform="translate(360,500)">
+            <circle r="50" fill="#d97706"/>
+            <text>Agent栈</text>
+          </g>
+          <g class="node" data-id="universe-eng" transform="translate(200,360)">
+            <circle r="50" fill="#059669"/>
+            <text>工程栈</text>
+          </g>
+
+          <g class="node tiny" data-id="u-dense" transform="translate(300,180)"><circle r="16" fill="#4f46e5"/><text>Dense</text></g>
+          <g class="node tiny" data-id="u-sparse" transform="translate(420,180)"><circle r="16" fill="#047857"/><text>Sparse</text></g>
+          <g class="node tiny" data-id="u-bge" transform="translate(480,320)"><circle r="16" fill="#6366f1"/><text>BGE</text></g>
+          <g class="node tiny" data-id="u-llm" transform="translate(560,400)"><circle r="16" fill="#7c3aed"/><text>LLM</text></g>
+          <g class="node tiny" data-id="u-orch-o" transform="translate(360,440)"><circle r="16" fill="#b45309"/><text>编排</text></g>
+          <g class="node tiny" data-id="u-spring" transform="translate(160,320)"><circle r="16" fill="#065f46"/><text>Spring</text></g>
+          <g class="node tiny" data-id="u-react" transform="translate(240,400)"><circle r="16" fill="#10b981"/><text>React</text></g>
+        </svg>
+      </div>
+    </div>
+
+    <aside class="detail-panel">
+      <h2 id="detail-title">点击图中节点</h2>
+      <span class="tag" id="detail-tag">说明</span>
+      <p id="detail-desc">悬停或点击左侧任意圆点，查看该技术点的定义、所属模块和与其他概念的关系。</p>
+      <ul id="detail-list"></ul>
+      <div class="legend">
+        <div class="legend-title">图例</div>
+        <div class="legend-items">
+          <div class="legend-dot"><span style="background:#4f46e5"></span>Dense / 向量</div>
+          <div class="legend-dot"><span style="background:#059669"></span>Sparse / 关键词</div>
+          <div class="legend-dot"><span style="background:#7c3aed"></span>ANN / 索引</div>
+          <div class="legend-dot"><span style="background:#d97706"></span>融合 / 流程</div>
+          <div class="legend-dot"><span style="background:#db2777"></span>评测 / Rubric</div>
+          <div class="legend-dot"><span style="background:#dc2626"></span>规则引擎</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>本地打开：docs/tech-knowledge-map.html · 面试复习用</footer>
+
+  <script>
+    const DICT = {
+      bge: { title: "BGE", tag: "Dense · Embedding", desc: "BAAI 开源文本向量模型。把句子编成稠密向量，用于语义检索。入库与查询必须用同一套 BGE。", list: ["属于：Dense 管线", "配合：Milvus + Cosine", "≠ jieba，有自己的 Tokenizer"] },
+      milvus: { title: "Milvus", tag: "向量库", desc: "存储 BGE embedding，提供 ANN 近邻搜索。", list: ["索引：HNSW / IVF / FLAT", "度量：Cosine / IP / L2", "存 chunk_id + 元数据"] },
+      hnsw: { title: "HNSW", tag: "ANN · 索引", desc: "分层近邻图索引。查询时从稀疏上层跳到密集下层，毫秒级近似 topK。", list: ["高召回、查询快", "吃内存", "参数：M、ef", "⊂ ANN"] },
+      ivf: { title: "IVF", tag: "ANN · 索引", desc: "先聚类分桶，查询只搜最近的 nprobe 个桶。", list: ["省内存", "桶没探到会漏", "参数：nlist、nprobe", "⊂ ANN"] },
+      flat: { title: "FLAT", tag: "ANN · 精确", desc: "暴力全表扫描，最准最慢，用作基线对比。", list: ["⊂ ANN", "小库或评测用"] },
+      cosine: { title: "Cosine 余弦", tag: "Metric · 度量", desc: "看向量夹角/方向，对长度不敏感。文本 embedding 主用。", list: ["≠ ANN（ANN 是索引，Cosine 是度量）", "BGE 训练常对齐 Cosine", "归一化后 ≈ IP"] },
+      jieba: { title: "jieba", tag: "Sparse · 分词", desc: "中文分词，把句子切成词，供 BM25 倒排使用。", list: ["只走 Sparse 路", "≠ BGE Tokenizer", "≠ LLM Tokenizer"] },
+      bm25: { title: "BM25", tag: "Sparse · 打分", desc: "关键词匹配公式：词频、文档长度、IDF。专名精确，不懂同义。", list: ["走 ES 倒排", "与 Dense 互补", "⊂ Hybrid"] },
+      es: { title: "Elasticsearch", tag: "存储", desc: "倒排索引库，存 jieba 切词结果，执行 BM25 检索。", list: ["Sparse 管线终点", "与 Milvus 共用 chunk_id"] },
+      hybrid: { title: "Hybrid", tag: "混合召回", desc: "Dense 与 Sparse 并行召回，再融合。不是二选一。", list: ["Dense：BGE+ANN", "Sparse：jieba+BM25", "→ Fusion → Rerank"] },
+      fusion: { title: "Fusion 融合", tag: "合并多路", desc: "把两路 topK 合成一条名单。BM25 分与余弦分不可直接相加。", list: ["常用：RRF 按排名融合", "按 chunk_id 去重", "⊂ Hybrid 之后"] },
+      rerank: { title: "Rerank 精排", tag: "精排", desc: "融合后用 Cross-Encoder（如 bge-reranker）对 query+doc 精打分，截 5~8 条进 LLM。", list: ["召回保覆盖，精排保精度", "≠ Fusion", "≠ 简单余弦"] },
+      chunk: { title: "chunk_id", tag: "对齐键", desc: "文档切块主键。Milvus 与 ES 两边共用，Fusion 去重和引用出处都靠它。", list: ["离线切块时生成", "贯穿入库与检索"] },
+      "hnsw-detail": { title: "HNSW", tag: "ANN 详解", desc: "多层图：上层边疏跳远，下层边密精搜。ef 越大召回越高越慢。", list: ["构建慢、查询快", "客服知识库默认推荐", "与 Cosine 同时配置"] },
+      "ivf-detail": { title: "IVF", tag: "ANN 详解", desc: "向量聚类成桶，查询只搜近桶。", list: ["内存紧、数据量大时考虑", "可加 PQ 压缩"] },
+      "ivf-pq": { title: "IVF_PQ", tag: "ANN · 压缩", desc: "IVF + 向量量化，更省内存，精度略降。", list: ["⊂ IVF 家族"] },
+      "flat-detail": { title: "FLAT", tag: "ANN 详解", desc: "精确最近邻，每条都算，用作 HNSW 召回率基线。", list: ["⊂ ANN"] },
+      "cosine-d": { title: "Cosine", tag: "Metric", desc: "稠密向量相似度主度量。", list: ["与 HNSW 独立配置", "文本主用"] },
+      ip: { title: "Inner Product 内积", tag: "Metric", desc: "a·b。向量 L2 归一化后与 Cosine 等价。", list: ["未归一化时长向量占优"] },
+      l2: { title: "L2 欧氏", tag: "Metric", desc: "直线距离。归一化后排序常接近 Cosine。", list: ["图像/聚类更常见"] },
+      ef: { title: "ef", tag: "HNSW 参数", desc: "查询时候选池大小，≥ topK。越大越准越慢。", list: ["调参核心之一"] },
+      topk: { title: "topK", tag: "召回", desc: "每路先取前 K 条。常见 20~50。", list: ["太大噪声多，太小易漏"] },
+      query: { title: "Query", tag: "入口", desc: "用户问题。可先改写再并行走 Dense/Sparse。", list: ["≠ 先 jieba 再 BGE"] },
+      "bge-h": { title: "BGE", tag: "Dense 路", desc: "整句 encode → 向量 → ANN。", list: [] },
+      "ann-h": { title: "ANN", tag: "Dense 路", desc: "Milvus 里 HNSW 近似搜 topK。", list: [] },
+      "jieba-h": { title: "jieba", tag: "Sparse 路", desc: "切词后查倒排。", list: [] },
+      "bm25-h": { title: "BM25", tag: "Sparse 路", desc: "关键词打分 topK。", list: [] },
+      "fusion-h": { title: "Fusion", tag: "融合", desc: "两路名单合并去重。", list: [] },
+      rrf: { title: "RRF", tag: "Fusion 算法", desc: "倒数排名融合：score = Σ 1/(k+rank)。不依赖分数量纲。", list: ["⊂ Fusion", "最常用"] },
+      "rerank-h": { title: "Rerank", tag: "精排", desc: "Cross-Encoder 精打分后进 LLM。", list: [] },
+      orch: { title: "编排主控", tag: "控制面", desc: "拆 Job、推队列、SSE 进度、多任务并行。不管业务打分。", list: ["≠ 主从业务 Agent", "对接前端监控"] },
+      l0: { title: "L0 系统 Prompt", tag: "Prompt", desc: "平台级：角色、JSON schema、安全。全员前缀。", list: ["用户不可删"] },
+      l1: { title: "L1 业务模板", tag: "Prompt", desc: "任务类型模板，如搜索相关性 rubric。", list: ["含维度定义和示例"] },
+      l2: { title: "L2 用户 Prompt", tag: "Prompt", desc: "本次任务补充说明，增量追加。", list: ["不能破坏 schema"] },
+      rubric: { title: "Rubric", tag: "评分标准", desc: "定义维度和分档含义，给 Agent 读。管「标什么分」。", list: ["≠ 规则引擎", "进 Prompt，非 if-then 执行"] },
+      "eval-agent": { title: "评测 Agent", tag: "流水线", desc: "按 rubric 对样本打分，输出 score/reason/confidence。", list: [] },
+      "l1-agent": { title: "L1 质检 Agent", tag: "流水线", desc: "规则+轻量复核，硬违规驳回。", list: ["配合规则引擎"] },
+      "l2-agent": { title: "L2 质检 Agent", tag: "流水线", desc: "换 prompt/模型二遍检，非转人工。", list: [] },
+      "l3-agent": { title: "L3 仲裁 Agent", tag: "流水线", desc: "写仲裁说明；分数由规则引擎投票加权算。", list: [] },
+      "hist-agent": { title: "历史消解 Agent", tag: "流水线", desc: "处理数据集里矛盾历史标注，归一 votes。", list: [] },
+      "rule-engine": { title: "规则引擎", tag: "执行层", desc: "if-then 硬规则、投票加权、escalate。管「走哪条路、终局分怎么算」。", list: ["≠ Rubric", "程序执行，可审计"] },
+      "universe-rag": { title: "检索栈", tag: "总览", desc: "Dense+Sparse+Hybrid+Fusion+Rerank 全链路。", list: [] },
+      "universe-model": { title: "模型栈", tag: "总览", desc: "BGE、LLM、Cross-Encoder、点小评/豆包。", list: [] },
+      "universe-agent": { title: "Agent 栈", tag: "总览", desc: "编排主控 + 流水线 Worker + Tool/MCP。", list: [] },
+      "universe-eng": { title: "工程栈", tag: "总览", desc: "Spring Cloud、React SSE、MySQL/Redis/Mongo、CI。", list: [] },
+    };
+
+    const titleEl = document.getElementById("detail-title");
+    const tagEl = document.getElementById("detail-tag");
+    const descEl = document.getElementById("detail-desc");
+    const listEl = document.getElementById("detail-list");
+
+    function showDetail(id) {
+      const d = DICT[id];
+      if (!d) return;
+      titleEl.textContent = d.title;
+      tagEl.textContent = d.tag;
+      descEl.textContent = d.desc;
+      listEl.innerHTML = d.list.map((li) => `<li>${li}</li>`).join("");
+      document.querySelectorAll(".node").forEach((n) => n.classList.toggle("active", n.dataset.id === id));
+    }
+
+    document.querySelectorAll(".node").forEach((node) => {
+      node.addEventListener("click", () => showDetail(node.dataset.id));
+      node.addEventListener("mouseenter", () => showDetail(node.dataset.id));
+    });
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById("view-" + tab.dataset.view).classList.add("active");
+      });
+    });
+
+    showDetail("hnsw");
+  </script>
+</body>
+</html>
